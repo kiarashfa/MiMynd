@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import Progress from '../../games/progress/Progress.svelte';
+import { useT } from '../../i18n/index.ts';
+
+const t = useT();
+---
+
+<Base title={t('progress.title')} description={t('progress.description')}>
+  <main id="main" class="mx-auto w-full max-w-3xl px-5 pt-6 pb-12 md:px-12 md:pt-12">
+    <h1 class="text-[2.25rem] leading-tight font-extrabold tracking-[-0.015em]">
+      {t('progress.title')}
+    </h1>
+    <p class="mt-2 mb-6 text-lg text-muted">{t('progress.lede')}</p>
+    <Progress client:only="svelte" />
+  </main>
+</Base>

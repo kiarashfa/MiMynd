@@ -10,8 +10,8 @@ export interface SpeedMathResult {
   g: 'speed-math';
   /** Sheet: format, problem count, level, seed. */
   c: { f: Format; n: number; l: number; s: string };
-  /** Metrics: active ms, right first time (0 to 1, 3 decimals), wrong tries, pauses. */
-  m: { ms: number; ft: number; w: number; pz: number };
+  /** Metrics: active ms, right first time (0 to 1, 3 decimals), wrong tries, pauses, medal won. */
+  m: { ms: number; ft: number; w: number; pz: number; md?: 'g' | 's' | 'b' };
   im: InputMethod;
   pace: Pace;
   ok: boolean;
@@ -38,6 +38,14 @@ export const RESULT_VERSION = 1;
 
 export function recordResult(result: GameResult): Promise<LogEvent<GameResult>> {
   return appendEvent('result.recorded', result, RESULT_VERSION);
+}
+
+/** Every result of every game, oldest first. */
+export async function listAllResults(): Promise<StoredResult[]> {
+  const events = await listEvents();
+  return events
+    .filter((e) => e.t === 'result.recorded')
+    .map((e) => ({ id: e.id, ts: e.ts, day: e.day, r: e.p as GameResult }));
 }
 
 /** Every result of one game, oldest first. */

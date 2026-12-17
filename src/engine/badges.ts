@@ -1,0 +1,85 @@
+// Badges, worked out again every time from facts in the event log, so they never get lost and
+// never depend on where they were earned. Each badge knows the day it was earned; one that is not
+// earned yet shows how far along it is.
+
+import { addDays } from './sessions.ts';
+
+export interface BadgeFacts {
+  /** Completed daily plans, oldest first. */
+  sessions: { day: string }[];
+  /** Medals won, oldest first. */
+  medals: { day: string; medal: 'gold' | 'silver' | 'bronze' }[];
+  /** Personal bests, oldest first; `leap` marks one after a long plateau. */
+  bests: { day: string; leap: boolean }[];
+  /** Self-checks, oldest first. */
+  checks: { day: string }[];
+  /** Weeks that reached the streak threshold, with the run length then. */
+  streak: { day: string; run: number }[];
+}
+
+export interface Badge {
+  id: string;
+  /** Day earned. */
+  earned?: string;
+  have: number;
+  need: number;
+}
+
+/** Days away after which coming back earns the Comeback badge. */
+export const COMEBACK_DAYS = 14;
+
+const SESSIONS = [1, 10, 50, 100, 250, 365, 500, 1000];
+const WEEKS = [4, 12, 26, 52];
+const CHECKS = [5, 10, 25];
+
+/** A count badge: earned on the day of the n-th fact. */
+function count(id: string, facts: readonly { day: string }[], need: number): Badge {
+  return { id, earned: facts[need - 1]?.day, have: Math.min(facts.length, need), need };
+}
+
+function daysBetween(a: string, b: string): number {
+  let n = 0;
+  for (let d = a; d < b && n <= COMEBACK_DAYS; d = addDays(d, 1)) n++;
+  return n;
+}
+
+export function badges(f: BadgeFacts): Badge[] {
+  const list: Badge[] = [];
+  for (const n of SESSIONS) list.push(count(`sessions-${n}`, f.sessions, n));
+  for (const medal of ['gold', 'silver', 'bronze'] as const) {
+    list.push(
+      count(
+        `first-${medal}`,
+        f.medals.filter((m) => m.medal === medal),
+        1,
+      ),
+    );
+  }
+  const golds = f.medals.filter((m) => m.medal === 'gold');
+  list.push(count('gold-10', golds, 10), count('gold-50', golds, 50));
+  list.push(count('best-1', f.bests, 1), count('best-10', f.bests, 10));
+  list.push(
+    count(
+      'leap',
+      f.bests.filter((b) => b.leap),
+      1,
+    ),
+  );
+  for (const n of WEEKS) {
+    const step = f.streak.find((s) => s.run >= n);
+    list.push({
+      id: `weeks-${n}`,
+      earned: step?.day,
+      have: Math.min(n, Math.max(0, ...f.streak.map((s) => s.run))),
+      need: n,
+    });
+  }
+  for (const n of CHECKS) list.push(count(`checks-${n}`, f.checks, n));
+  const days = [...new Set(f.sessions.map((s) => s.day))].sort();
+  let comeback: string | undefined;
+  for (let i = 1; i < days.length && !comeback; i++) {
+    if (daysBetween(days[i - 1] as string, days[i] as string) >= COMEBACK_DAYS) comeback = days[i];
+  }
+  list.push({ id: 'comeback', earned: comeback, have: comeback ? 1 : 0, need: 1 });
+  return list;
+}

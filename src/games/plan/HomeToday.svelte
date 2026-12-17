@@ -5,6 +5,8 @@
   import { listActivity, type SessionPayload, type Stored } from '../../data/sessions.ts';
   import { planMinutes, type PlanSlot } from '../../engine/plan.ts';
   import { checkDue, localeWeekStart, weekOf } from '../../engine/sessions.ts';
+  import { DEFAULT_THRESHOLD, streak as weekStreak } from '../../engine/streak.ts';
+  import type { VacationPayload } from '../../data/sessions.ts';
   import { localDate } from '../../engine/time.ts';
   import { localePath } from '../../i18n/config.ts';
   import { useT, type MessageKey } from '../../i18n/index.ts';
@@ -18,6 +20,7 @@
 
   let sessions = $state<Stored<SessionPayload>[]>([]);
   let checks = $state<number[]>([]);
+  let vacations = $state<VacationPayload[]>([]);
   let slots = $state<PlanSlot[]>([]);
   let step = $state(0);
   let snoozed = $state(false);
@@ -27,6 +30,9 @@
   const doneToday = $derived(practiced.has(today));
   const week = $derived(weekOf(today, localeWeekStart(locale)));
   const daysThisWeek = $derived(week.filter((d) => practiced.has(d)).length);
+  const streak = $derived(
+    weekStreak(practiced, today, localeWeekStart(locale), DEFAULT_THRESHOLD, vacations),
+  );
   const due = $derived(
     checkDue(
       sessions.map((s) => s.ts),
@@ -39,6 +45,7 @@
     const activity = await listActivity();
     sessions = activity.sessions;
     checks = activity.checks.map((c) => c.ts);
+    vacations = activity.vacations;
     slots = buildPlan('standard', sessions, today);
     const saved = loadProgress(today);
     step = saved?.mode === 'standard' ? saved.step : 0;
@@ -113,6 +120,22 @@
       <p class="text-sm text-muted">{t('home.week.days', { count: daysThisWeek })}</p>
     </div>
     <WeekRow days={week} {practiced} {today} {locale} />
+    {#if streak.current > 0 || streak.best > 0}
+      <p class="mt-3 text-[0.9375rem]">
+        <b
+          >{streak.current > 0
+            ? t('streak.weeks', { count: streak.current })
+            : t('streak.none', { count: DEFAULT_THRESHOLD })}</b
+        >
+        <span class="text-muted">
+          {#if streak.onVacation}{t('streak.vacation')}{:else if streak.qualified}{t(
+              'streak.done',
+            )}{:else}{t('streak.needed', {
+              count: streak.needed,
+            })}{/if}
+        </span>
+      </p>
+    {/if}
   </section>
 
   {#if due}

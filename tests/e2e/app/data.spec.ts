@@ -1,7 +1,7 @@
 // The event log in a real browser. The source modules are served as plain JavaScript (types
 // stripped) under the site's own address, so IndexedDB runs on the same origin as the app.
 
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { serveSource } from '../helpers/source.ts';
 
 test.beforeEach(async ({ page }) => {

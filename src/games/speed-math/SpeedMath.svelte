@@ -272,6 +272,7 @@
         ft: Math.round(run.firstTry * 1000) / 1000,
         w: run.wrong,
         pz: run.pauses,
+        ...(medal ? { md: medal[0] as 'g' | 's' | 'b' } : {}),
       },
       im: run.input,
       pace: 'standard',

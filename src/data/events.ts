@@ -90,6 +90,23 @@ export async function appendEvent<P>(t: EventType, p: P, v = 1): Promise<LogEven
   return event;
 }
 
+/**
+ * Stores events that already exist (from an import or another device). Events with an id that is
+ * already stored are skipped, so the same events can be added any number of times.
+ */
+export async function putEvents(events: readonly LogEvent[]): Promise<number> {
+  let added = 0;
+  await transact('events', 'readwrite', async (tx) => {
+    const store = tx.objectStore('events');
+    for (const event of events) {
+      if ((await done(store.getKey(event.id))) !== undefined) continue;
+      await done(store.add(event));
+      added += 1;
+    }
+  });
+  return added;
+}
+
 /** Every event, oldest first. */
 export function listEvents(): Promise<LogEvent[]> {
   return transact('events', 'readonly', (tx) => done(tx.objectStore('events').getAll()));
