@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro';
+import { localePath } from '../i18n/config.ts';
+import { useT } from '../i18n/index.ts';
+
+const t = useT();
+const steps = [
+  ['home.how.math', 'home.how.math.detail', 'bg-tint text-accent'],
+  ['home.how.game', 'home.how.game.detail', 'bg-tint-memory text-memory'],
+  ['home.how.read', 'home.how.read.detail', 'bg-tint text-accent'],
+] as const;
+const greetings = {
+  morning: t('home.greeting.morning'),
+  afternoon: t('home.greeting.afternoon'),
+  evening: t('home.greeting.evening'),
+};
+---
+
+<Base description={t('app.description')}>
+  <main id="main" class="mx-auto w-full max-w-3xl px-5 pt-6 pb-12 md:px-12 md:pt-12">
+    <p class="min-h-5 text-sm text-muted" data-today></p>
+    <h1
+      class="mt-1 text-[2.25rem] leading-tight font-extrabold tracking-[-0.015em] md:text-[2.75rem]"
+      data-greeting={JSON.stringify(greetings)}
+    >
+      {t('home.greeting.default')}
+    </h1>
+    <p class="mt-2 max-w-xl text-lg text-muted">{t('home.lede')}</p>
+
+    <section class="card mt-8 px-5 pt-2 pb-5" aria-labelledby="how">
+      <h2 id="how" class="pt-4 pb-1 text-sm font-bold text-muted">
+        {t('home.how.title')}
+      </h2>
+      <ol>
+        {steps.map(([name, detail, tone], i) => (
+          <li class="flex items-center gap-4 border-b border-line py-3.5 last:border-b-0">
+            <span
+              class:list={[
+                'grid size-10 shrink-0 place-items-center rounded-[0.875rem] font-bold',
+                tone,
+              ]}
+              aria-hidden="true"
+            >
+              {i + 1}
+            </span>
+            <span>
+              <strong class="block text-[1.0625rem] font-bold">{t(name)}</strong>
+              <span class="text-[0.9375rem] text-muted">{t(detail)}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <p class="mt-6">
+      <a class="text-link" href={localePath('en', 'about/', import.meta.env.BASE_URL)}>
+        {t('home.more')}
+      </a>
+    </p>
+  </main>
+</Base>
+
+<script>
+  // Greeting and date in the visitor's own time and language.
+  const heading = document.querySelector<HTMLElement>('[data-greeting]');
+  const today = document.querySelector<HTMLElement>('[data-today]');
+  const now = new Date();
+  if (heading?.dataset['greeting']) {
+    const words = JSON.parse(heading.dataset['greeting']) as Record<string, string>;
+    const hour = now.getHours();
+    const part =
+      hour >= 4 && hour < 12 ? 'morning' : hour >= 12 && hour < 18 ? 'afternoon' : 'evening';
+    heading.textContent = words[part] ?? heading.textContent;
+  }
+  if (today) {
+    today.textContent = new Intl.DateTimeFormat(document.documentElement.lang, {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+    }).format(now);
+  }
+</script>

@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+import { useT } from '../../i18n/index.ts';
+
+const t = useT();
+---
+
+<Base title={t('about.title')} description={t('about.description')}>
+  <main id="main" class="mx-auto w-full max-w-2xl px-5 pt-6 pb-12 md:px-12 md:pt-12">
+    <h1 class="text-[2.25rem] leading-tight font-extrabold tracking-[-0.015em]">About MiMynd</h1>
+    <div class="mt-4 space-y-4 text-[1.0625rem] leading-relaxed">
+      <p>
+        MiMynd is a short daily practice for adults: quick, simple math, reading aloud, and games
+        for memory and attention. It works offline and keeps everything in the browser. Free,
+        without ads, and no signup.
+      </p>
+
+      <h2 class="pt-4 text-xl font-extrabold">A wellness habit, not medical advice</h2>
+      <p>
+        MiMynd is a wellness habit app for adults 18 and over. It is not a medical device and not
+        medical advice. Results compare you only with your own earlier results, never with other
+        people or with norms. If you have real concerns about your memory, talk to a doctor.
+      </p>
+
+      <h2 class="pt-4 text-xl font-extrabold">Where the idea comes from</h2>
+      <p>
+        MiMynd is inspired by the research and workbook{' '}
+        <cite>Train Your Brain: 60 Days to a Better Brain</cite> by Prof. Ryuta Kawashima of Tohoku
+        University. It is an independent project and is not affiliated with or endorsed by him.
+      </p>
+      <p>
+        The book describes how solving simple arithmetic quickly and reading aloud engage wide areas
+        of the brain, especially the prefrontal cortex, while hard calculations engage it far less.
+        It suggests a few minutes of practice every day, ideally at the same time.
+      </p>
+      <p>
+        In the book, the author reports two of his own findings: schoolchildren who did a two-minute
+        calculation warm-up recalled more words afterward (8.3 to 9.8 words on average), and in a
+        small study of 12 people with Alzheimer-type dementia, daily calculation with reading aloud
+        and writing was followed by a slower decline. These are the author's reports. Whether brain
+        training brings broad benefits is still debated among researchers.
+      </p>
+    </div>
+  </main>
+</Base>

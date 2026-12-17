@@ -1,1 +1,7 @@
 .internal/
+node_modules/
+.env
+dist/
+.astro/
+tests/e2e/.results/
+tests/e2e/.report/

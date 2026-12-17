@@ -1,0 +1,116 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import Wordmark from '../components/Wordmark.astro';
+import { mainNav, moreNav } from '../config/nav.ts';
+import { defaultLocale, dirOf, localePath, type Locale } from '../i18n/config.ts';
+import { useT } from '../i18n/index.ts';
+
+interface Props {
+  /** The page part of the title; omit on the home page. */
+  title?: string;
+  description: string;
+  noindex?: boolean;
+  locale?: Locale;
+}
+const { title, description, noindex = false, locale = defaultLocale } = Astro.props;
+const t = useT(locale);
+const name = t('app.name');
+const fullTitle = title ? `${title} · ${name}` : name;
+const base = (import.meta.env.BASE_URL + '/').replace('//', '/');
+const site = Astro.site ?? new URL('https://kiarashfa.github.io');
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogImage = new URL(`${base}og-image.jpg`, site).href;
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+const href = (path: string) => localePath(locale, path, import.meta.env.BASE_URL);
+---
+
+<!doctype html>
+<html lang={locale} dir={dirOf(locale)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
+    <link rel="icon" href={`${base}favicon.ico`} sizes="32x32" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+    <link rel="manifest" href={`${base}site.webmanifest`} />
+    <meta name="theme-color" content="#121810" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">
+      {t('a11y.skip')}
+    </a>
+    <div class="min-h-dvh md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
+      <aside class="hidden border-e border-line bg-bar md:flex md:flex-col md:gap-8 md:px-5 md:py-7 md:sticky md:top-0 md:h-dvh">
+        <div class="ps-3">
+          <Wordmark locale={locale} />
+        </div>
+        <nav aria-label={t('nav.main')}>
+          <ul class="flex flex-col gap-1">
+            {mainNav.map((item) => {
+              const target = href(item.path);
+              const current = target === here;
+              return (
+                <li>
+                  <a
+                    href={target}
+                    aria-current={current ? 'page' : undefined}
+                    class:list={[
+                      'flex min-h-12 items-center gap-3 rounded-[0.875rem] px-3 text-base no-underline',
+                      current ? 'bg-tint font-bold text-accent' : 'text-muted hover:text-ink',
+                    ]}
+                  >
+                    <Icon name={item.icon} />
+                    {t(item.key)}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </aside>
+      <div class="flex min-h-dvh min-w-0 flex-col">
+        <header class="flex items-center justify-between px-5 pt-5 md:hidden">
+          <Wordmark locale={locale} />
+        </header>
+        <slot />
+        <footer class="mt-auto flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line px-5 py-6 text-sm text-muted md:px-12">
+          <nav aria-label={t('nav.more')}>
+            <ul class="flex gap-5">
+              {moreNav.map((item) => (
+                <li>
+                  <a
+                    href={href(item.path)}
+                    class="inline-flex min-h-6 items-center underline-offset-4 hover:underline"
+                  >
+                    {t(item.key)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <p>{t('app.promise')}</p>
+        </footer>
+      </div>
+    </div>
+    <script>
+      import { registerServiceWorker } from '../lib/pwa.ts';
+      void registerServiceWorker();
+    </script>
+  </body>
+</html>
