@@ -9,6 +9,11 @@ const greetings = {
   morning: t('home.greeting.morning'),
   afternoon: t('home.greeting.afternoon'),
   evening: t('home.greeting.evening'),
+  default: t('home.greeting.default'),
+  'morning.name': t('home.greeting.morning.name'),
+  'afternoon.name': t('home.greeting.afternoon.name'),
+  'evening.name': t('home.greeting.evening.name'),
+  'default.name': t('home.greeting.default.name'),
 };
 ---
 
@@ -43,7 +48,14 @@ const greetings = {
     const hour = now.getHours();
     const part =
       hour >= 4 && hour < 12 ? 'morning' : hour >= 12 && hour < 18 ? 'afternoon' : 'evening';
-    heading.textContent = words[part] ?? heading.textContent;
+    let name = '';
+    try {
+      name = String(JSON.parse(localStorage.getItem('mimynd:prefs') ?? '{}').name ?? '').trim();
+    } catch {
+      name = '';
+    }
+    const text = name ? words[`${part}.name`]?.replace('{name}', name) : words[part];
+    heading.textContent = text ?? heading.textContent;
   }
   if (today) {
     today.textContent = new Intl.DateTimeFormat(document.documentElement.lang, {

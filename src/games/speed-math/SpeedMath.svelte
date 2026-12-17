@@ -22,9 +22,11 @@
     type Format,
     type InputMethod,
     type Medal,
+    type Pace,
     type RunSummary,
   } from '../../engine/math/scoring.ts';
   import { newSeed } from '../../engine/rng.ts';
+  import { readSettings } from '../../data/settings.ts';
   import { useT, type MessageKey } from '../../i18n/index.ts';
   import {
     bestFor,
@@ -58,7 +60,11 @@
     '/': 'math.divided',
   };
   const LENGTHS = [10, 20, 50] as const;
-  const likelyInput: InputMethod = matchMedia('(pointer: coarse)').matches ? 'touch' : 'keyboard';
+  let likelyInput = $state<InputMethod>(
+    matchMedia('(pointer: coarse)').matches ? 'touch' : 'keyboard',
+  );
+  let pace = $state<Pace>('standard');
+  let showKeypad = $state(true);
 
   type Phase = 'intro' | 'countdown' | 'running' | 'paused' | 'done';
 
@@ -69,7 +75,7 @@
   let history = $state<StoredResult<SpeedMathResult>[]>([]);
 
   const level = $derived(levelFor(history));
-  const introKey = $derived<SheetKey>({ format, count, input: likelyInput, pace: 'standard' });
+  const introKey = $derived<SheetKey>({ format, count, input: likelyInput, pace });
   const best = $derived(bestFor(history, introKey));
   const goal = $derived(goalFor(history, introKey));
 
@@ -112,6 +118,11 @@
 
   onMount(() => {
     void listResults('speed-math').then((r) => (history = r));
+    void readSettings().then((s) => {
+      pace = s.pace;
+      if (s.input !== 'auto') likelyInput = s.input;
+      showKeypad = s.input !== 'keyboard';
+    });
     const onVisibility = () => {
       if (document.hidden && phase === 'running') pause();
     };
@@ -249,9 +260,9 @@
     activeMs += performance.now() - segmentStart;
     elapsed = activeMs;
     const run = summarizeRun(answers, activeMs, pauses);
-    const key: SheetKey = { format, count: sheet.length, input: run.input, pace: 'standard' };
+    const key: SheetKey = { format, count: sheet.length, input: run.input, pace };
     const earlier = history;
-    const targets = targetsFor(format, run.input, 'standard');
+    const targets = targetsFor(format, run.input, pace);
     const previousBest = bestFor(earlier, key);
     summary = run;
     medal = run.valid ? medalFor(run.secondsPerProblem, targets) : null;
@@ -275,7 +286,7 @@
         ...(medal ? { md: medal[0] as 'g' | 's' | 'b' } : {}),
       },
       im: run.input,
-      pace: 'standard',
+      pace,
       ok: run.valid,
     };
     try {
@@ -408,9 +419,11 @@
   {:else if phase === 'running' || phase === 'paused'}
     <section aria-label={t('game.speedMath')} bind:this={stage} tabindex="-1" class="outline-none">
       <div class="flex items-baseline gap-3">
-        <span class="text-[2.75rem] leading-none font-bold tabular-nums" aria-hidden="true">
-          {formatClock(elapsed)}
-        </span>
+        {#if pace === 'standard'}
+          <span class="text-[2.75rem] leading-none font-bold tabular-nums" aria-hidden="true">
+            {formatClock(elapsed)}
+          </span>
+        {/if}
         <span class="text-muted tabular-nums"
           >{t('speed.progress', {
             n: Math.min(index + 1, sheet.length),
@@ -485,18 +498,20 @@
           </div>
         {/if}
 
-        <div class="mt-5 grid grid-cols-3 gap-2" role="group" aria-label={t('speed.keypad')}>
-          {#each ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as k (k)}
-            <button type="button" class="key" onclick={() => press(k, 'touch')}>{k}</button>
-          {/each}
-          <button type="button" class="key fn" onclick={() => press('back', 'touch')}
-            >{t('speed.delete')}</button
-          >
-          <button type="button" class="key" onclick={() => press('0', 'touch')}>0</button>
-          <button type="button" class="key go" onclick={() => press('enter', 'touch')}
-            >{t('speed.enter')}</button
-          >
-        </div>
+        {#if showKeypad}
+          <div class="mt-5 grid grid-cols-3 gap-2" role="group" aria-label={t('speed.keypad')}>
+            {#each ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as k (k)}
+              <button type="button" class="key" onclick={() => press(k, 'touch')}>{k}</button>
+            {/each}
+            <button type="button" class="key fn" onclick={() => press('back', 'touch')}
+              >{t('speed.delete')}</button
+            >
+            <button type="button" class="key" onclick={() => press('0', 'touch')}>0</button>
+            <button type="button" class="key go" onclick={() => press('enter', 'touch')}
+              >{t('speed.enter')}</button
+            >
+          </div>
+        {/if}
       {/if}
     </section>
   {:else if phase === 'done' && summary}

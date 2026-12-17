@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
 import Wordmark from '../components/Wordmark.astro';
+import { MARK_SVGS } from '../lib/avatar.ts';
 import { mainNav, moreNav } from '../config/nav.ts';
 import { defaultLocale, dirOf, localePath, type Locale } from '../i18n/config.ts';
 import { useT } from '../i18n/index.ts';
@@ -57,6 +58,22 @@ const tabs = mainNav.length > 1;
     <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
     <link rel="manifest" href={`${base}site.webmanifest`} />
     <meta name="theme-color" content="#121810" />
+    <script is:inline>
+      // Saved display preferences, applied before the first paint.
+      (() => {
+        try {
+          const p = JSON.parse(localStorage.getItem('mimynd:prefs') || '{}');
+          const r = document.documentElement;
+          if (p.theme === 'light' || p.theme === 'dark') r.dataset.theme = p.theme;
+          if (p.contrast === 'more') r.dataset.contrast = 'more';
+          if (p.motion === 'reduce') r.dataset.motion = 'reduce';
+          const size = ['100%', '112.5%', '125%', '150%'][p.textSize];
+          if (size) r.style.fontSize = size;
+        } catch {
+          // Defaults apply.
+        }
+      })();
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">
@@ -89,10 +106,28 @@ const tabs = mainNav.length > 1;
             })}
           </ul>
         </nav>
+        <a
+          href={href('user/')}
+          class:list={[
+            'mt-auto flex min-h-12 items-center gap-3 rounded-[0.875rem] px-2 py-2 no-underline',
+            isCurrent('user/') ? 'bg-tint' : 'hover:bg-surface-2',
+          ]}
+        >
+          <span class="avatar" style="--av: 2.5rem" data-avatar aria-hidden="true"></span>
+          <span class="min-w-0">
+            <span class="block truncate font-bold" data-profile-name data-fallback={t('nav.you')}>
+              {t('nav.you')}
+            </span>
+            <span class="block text-sm text-muted">{t('nav.profile')}</span>
+          </span>
+        </a>
       </aside>
       <div class="flex min-h-dvh min-w-0 flex-col">
         <header class="focus-hide flex items-center justify-between px-5 pt-5 md:hidden">
           <Wordmark locale={locale} />
+          <a href={href('user/')} class="rounded-full" aria-label={t('nav.profile')}>
+            <span class="avatar" style="--av: 2.25rem" data-avatar aria-hidden="true"></span>
+          </a>
         </header>
         <slot />
         <footer
@@ -146,6 +181,46 @@ const tabs = mainNav.length > 1;
         </ul>
       </nav>
     )}
+    <script is:inline define:vars={{ marks: MARK_SVGS }}>
+      // Paints the profile picture and name from the saved preferences; runs again after changes.
+      window.__paintAvatars = () => {
+        let p = {};
+        try {
+          p = JSON.parse(localStorage.getItem('mimynd:prefs') || '{}');
+        } catch {
+          p = {};
+        }
+        const pic =
+          p.picture && typeof p.picture === 'object' ? p.picture : { kind: 'mark', id: 'sprout' };
+        for (const el of document.querySelectorAll('[data-avatar]')) {
+          el.replaceChildren();
+          el.dataset.kind = pic.kind;
+          delete el.dataset.mono;
+          if (
+            pic.kind === 'photo' &&
+            /^data:image\/(webp|jpeg|png);base64,/.test(String(pic.data))
+          ) {
+            const img = document.createElement('img');
+            img.src = pic.data;
+            img.alt = '';
+            el.append(img);
+          } else if (pic.kind === 'mono') {
+            el.dataset.mono = String(pic.color);
+            const span = document.createElement('span');
+            span.textContent = String(pic.letters).slice(0, 2);
+            el.append(span);
+          } else {
+            el.dataset.kind = 'mark';
+            el.innerHTML = marks[pic.id] || marks.sprout;
+          }
+        }
+        const name = typeof p.name === 'string' ? p.name.trim() : '';
+        for (const el of document.querySelectorAll('[data-profile-name]')) {
+          el.textContent = name || el.dataset.fallback || '';
+        }
+      };
+      window.__paintAvatars();
+    </script>
     <script>
       import { registerServiceWorker } from '../lib/pwa.ts';
       void registerServiceWorker();

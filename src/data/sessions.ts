@@ -40,13 +40,27 @@ export function recordSelfCheck(payload: SelfCheckPayload) {
   return appendEvent('selfcheck.recorded', payload);
 }
 
+/** A vacation: from a day, until a day or open-ended. A later event with the same start replaces it. */
+export interface VacationPayload {
+  from: string;
+  to?: string;
+}
+
+export function recordVacation(payload: VacationPayload) {
+  return appendEvent('vacation.set', payload);
+}
+
 export async function listActivity(): Promise<{
   sessions: Stored<SessionPayload>[];
   checks: Stored<SelfCheckPayload>[];
+  vacations: VacationPayload[];
 }> {
   const events = await listEvents();
+  const vacations = new Map<string, VacationPayload>();
+  for (const v of pick<VacationPayload>(events, 'vacation.set')) vacations.set(v.p.from, v.p);
   return {
     sessions: pick<SessionPayload>(events, 'session.completed'),
     checks: pick<SelfCheckPayload>(events, 'selfcheck.recorded'),
+    vacations: [...vacations.values()],
   };
 }

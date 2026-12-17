@@ -90,19 +90,52 @@ export async function appendEvent<P>(t: EventType, p: P, v = 1): Promise<LogEven
   return event;
 }
 
+/** Payload of an `event.deleted` tombstone: the events it removes, on this device and on merge. */
+export interface Tombstone {
+  ids: string[];
+}
+
+/** Ids removed by the tombstones among `events`. */
+export function tombstoned(events: readonly LogEvent[]): Set<string> {
+  const ids = new Set<string>();
+  for (const e of events)
+    if (e.t === 'event.deleted') for (const id of (e.p as Tombstone).ids ?? []) ids.add(id);
+  return ids;
+}
+
+/**
+ * Removes events for good: the events go, and a tombstone stays so a merge with an older copy
+ * never brings them back. Used for data that is replaced, such as an earlier profile photo.
+ */
+export async function removeEvents(ids: readonly string[]): Promise<void> {
+  if (ids.length === 0) return;
+  const stone = makeEvent<Tombstone>(await getDeviceId(), 'event.deleted', { ids: [...ids] });
+  await transact('events', 'readwrite', async (tx) => {
+    const store = tx.objectStore('events');
+    await done(store.add(stone));
+    for (const id of ids) await done(store.delete(id));
+  });
+  for (const fn of listeners) fn(stone);
+}
+
 /**
  * Stores events that already exist (from an import or another device). Events with an id that is
- * already stored are skipped, so the same events can be added any number of times.
+ * already stored are skipped, so the same events can be added any number of times. Tombstones on
+ * either side win: removed events are neither added nor kept.
  */
 export async function putEvents(events: readonly LogEvent[]): Promise<number> {
   let added = 0;
   await transact('events', 'readwrite', async (tx) => {
     const store = tx.objectStore('events');
+    const existing = (await done(store.getAll())) as LogEvent[];
+    const gone = tombstoned([...existing, ...events]);
     for (const event of events) {
+      if (gone.has(event.id)) continue;
       if ((await done(store.getKey(event.id))) !== undefined) continue;
       await done(store.add(event));
       added += 1;
     }
+    for (const e of existing) if (gone.has(e.id)) await done(store.delete(e.id));
   });
   return added;
 }

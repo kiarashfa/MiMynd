@@ -1,6 +1,6 @@
 {
   "name": "mimynd",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -12,7 +12,7 @@
     "preview": "astro preview",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "astro check && node scripts/check-text.mjs && npm run format:check",
+    "check": "astro check && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && node scripts/check-text.mjs && npm run format:check",
     "brand": "node scripts/brand/brand.ts",
     "test:e2e": "playwright test --config tests/e2e/playwright.config.ts"
   },
@@ -36,6 +36,7 @@
     "prettier": "3.9.10",
     "prettier-plugin-astro": "1.1.2",
     "prettier-plugin-svelte": "4.1.1",
+    "svelte-check": "^4.8.1",
     "typescript": "^6.0.3"
   },
   "description": "A short daily practice of simple math, reading aloud, and memory and attention games that works offline."

@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { readSettings } from '../../data/settings.ts';
+  import { weekStartFrom } from '../../lib/week.ts';
+  import { downloadBackup, lastBackup } from '../../data/backup.ts';
   import { onMount } from 'svelte';
   import WeekRow from '../../components/WeekRow.svelte';
   import { gameName, games } from '../../config/games.ts';
@@ -16,7 +19,16 @@
   const locale = document.documentElement.lang || 'en';
   const href = (path: string) => localePath(locale, path, import.meta.env.BASE_URL);
   const today = localDate(new Date());
+  let weekStart = $state(localeWeekStart(locale));
   const SNOOZE = 'mimynd:check-snooze';
+  const BACKUP_SNOOZE = 'mimynd:backup-snooze';
+  const DAY = 86_400_000;
+  /** A saved copy older than this is stale. */
+  const STALE_DAYS = 30;
+  /** "Later" hides the backup reminder for this long. */
+  const LATER_DAYS = 7;
+  /** No reminder before there is something worth keeping. */
+  const BACKUP_AFTER_SESSIONS = 3;
 
   let sessions = $state<Stored<SessionPayload>[]>([]);
   let checks = $state<number[]>([]);
@@ -25,14 +37,14 @@
   let step = $state(0);
   let snoozed = $state(false);
   let ready = $state(false);
+  let backedUp = $state<number | undefined>();
+  let backupLater = $state(false);
 
   const practiced = $derived(new Set(sessions.map((s) => s.day)));
   const doneToday = $derived(practiced.has(today));
-  const week = $derived(weekOf(today, localeWeekStart(locale)));
+  const week = $derived(weekOf(today, weekStart));
   const daysThisWeek = $derived(week.filter((d) => practiced.has(d)).length);
-  const streak = $derived(
-    weekStreak(practiced, today, localeWeekStart(locale), DEFAULT_THRESHOLD, vacations),
-  );
+  const streak = $derived(weekStreak(practiced, today, weekStart, DEFAULT_THRESHOLD, vacations));
   const due = $derived(
     checkDue(
       sessions.map((s) => s.ts),
@@ -42,6 +54,7 @@
   const detail = (id: string): MessageKey | undefined => games.find((g) => g.id === id)?.detail;
 
   onMount(async () => {
+    weekStart = weekStartFrom((await readSettings()).weekStart, locale);
     const activity = await listActivity();
     sessions = activity.sessions;
     checks = activity.checks.map((c) => c.ts);
@@ -54,8 +67,34 @@
     } catch {
       snoozed = false;
     }
+    backedUp = lastBackup();
+    try {
+      backupLater = Number(localStorage.getItem(BACKUP_SNOOZE)) > Date.now() - LATER_DAYS * DAY;
+    } catch {
+      backupLater = false;
+    }
     ready = true;
   });
+
+  const backupDue = $derived(
+    sessions.length >= BACKUP_AFTER_SESSIONS &&
+      !backupLater &&
+      (backedUp === undefined || Date.now() - backedUp > STALE_DAYS * DAY),
+  );
+
+  async function saveCopy() {
+    await downloadBackup(today);
+    backedUp = lastBackup();
+  }
+
+  function later() {
+    backupLater = true;
+    try {
+      localStorage.setItem(BACKUP_SNOOZE, String(Date.now()));
+    } catch {
+      // Hidden for this visit only.
+    }
+  }
 
   function snooze() {
     snoozed = true;
@@ -68,6 +107,19 @@
 </script>
 
 {#if ready}
+  {#if backupDue}
+    <section class="card mt-8 px-5 py-4" aria-labelledby="today-backup">
+      <h2 id="today-backup" class="font-bold">{t('home.backup.title')}</h2>
+      <p class="mt-1 text-muted">{backedUp ? t('home.backup.stale') : t('home.backup.body')}</p>
+      <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <button type="button" class="btn-primary" onclick={saveCopy}>{t('home.backup.save')}</button
+        >
+        <button type="button" class="text-link min-h-12" onclick={later}
+          >{t('home.backup.later')}</button
+        >
+      </div>
+    </section>
+  {/if}
   <section class="card mt-8 px-5 pt-2 pb-5" aria-labelledby="today-plan">
     <div class="flex items-baseline justify-between gap-4 pt-4 pb-1">
       <h2 id="today-plan" class="text-sm font-bold text-muted">{t('home.plan')}</h2>

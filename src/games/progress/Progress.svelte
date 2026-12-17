@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { readSettings } from '../../data/settings.ts';
+  import { weekStartFrom } from '../../lib/week.ts';
   import { onMount } from 'svelte';
   import Radar from '../../components/Radar.svelte';
   import Sparkline from '../../components/Sparkline.svelte';
@@ -41,7 +43,7 @@
   });
   const asDate = (day: string) => shortDate.format(new Date(`${day}T00:00:00Z`));
   const today = localDate(new Date());
-  const weekStart = localeWeekStart(locale);
+  let weekStart = $state(localeWeekStart(locale));
 
   let results = $state<StoredResult[]>([]);
   let sessions = $state<Stored<SessionPayload>[]>([]);
@@ -50,6 +52,7 @@
   let ready = $state(false);
 
   onMount(async () => {
+    weekStart = weekStartFrom((await readSettings()).weekStart, locale);
     const [r, a] = await Promise.all([listAllResults(), listActivity()]);
     results = r;
     sessions = a.sessions;

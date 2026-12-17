@@ -6,8 +6,8 @@
     locale: string;
   }
   let { days, practiced, today, locale }: Props = $props();
-  const short = new Intl.DateTimeFormat(locale, { weekday: 'narrow', timeZone: 'UTC' });
-  const long = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
+  const short = $derived(new Intl.DateTimeFormat(locale, { weekday: 'narrow', timeZone: 'UTC' }));
+  const long = $derived(new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }));
   const label = (day: string) => new Date(`${day}T00:00:00Z`);
 </script>
 

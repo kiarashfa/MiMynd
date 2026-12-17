@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { readSettings } from '../../data/settings.ts';
+  import { weekStartFrom } from '../../lib/week.ts';
   import { onMount, tick } from 'svelte';
   import WeekRow from '../../components/WeekRow.svelte';
   import { gameName } from '../../config/games.ts';
@@ -24,6 +26,7 @@
   const mode: SessionMode =
     new URLSearchParams(location.search).get('mode') === 'quick' ? 'quick' : 'standard';
   const today = localDate(new Date());
+  let weekStart = $state(localeWeekStart(locale));
 
   let slots = $state<PlanSlot[]>([]);
   let step = $state(0);
@@ -42,6 +45,7 @@
   );
 
   onMount(async () => {
+    weekStart = weekStartFrom((await readSettings()).weekStart, locale);
     const activity = await listActivity();
     sessions = activity.sessions;
     checks = activity.checks.map((c) => c.ts);
@@ -82,7 +86,7 @@
       <p class="text-lg text-muted">{t('plan.finished.body')}</p>
       <div class="card px-5 py-4">
         <p class="mb-3 text-sm font-bold text-muted">{t('home.week')}</p>
-        <WeekRow days={weekOf(today, localeWeekStart(locale))} {practiced} {today} {locale} />
+        <WeekRow days={weekOf(today, weekStart)} {practiced} {today} {locale} />
       </div>
       {#if due}
         <div class="card px-5 py-4">
