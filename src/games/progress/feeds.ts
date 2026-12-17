@@ -3,6 +3,7 @@
 
 import type {
   GameResult,
+  NameFaceResult,
   ReadAloudResult,
   SpeedMathResult,
   StoredResult,
@@ -34,6 +35,8 @@ export function speedMathMedal(r: SpeedMathResult): Medal | null {
   return medalFor(r.m.ms / r.c.n / 1000, targetsFor(r.c.f, r.im, r.pace));
 }
 
+const nameFaceSeries = (r: NameFaceResult) =>
+  r.c.m === 'recall' ? `name-face:recall:${r.c.tr ?? 1}:${r.pace}` : `name-face:${r.c.n}:${r.pace}`;
 const smKey = (r: SpeedMathResult) => `speed-math:${r.c.f}:${r.c.n}:${r.im}:${r.pace}`;
 const raKey = (r: ReadAloudResult) => `read-aloud:${r.c.len}`;
 
@@ -61,7 +64,9 @@ export function bestEntries(r: GameResult): BestEntry[] {
     case 'word-list':
       return [{ key: `word-list:${r.c.n}:${r.pace}`, value: r.m.f }];
     case 'name-face':
-      return [{ key: `name-face:${r.c.n}:${r.pace}`, value: r.m.f }];
+      return [{ key: nameFaceSeries(r), value: r.m.f }];
+    case 'picture-recall':
+      return [{ key: `picture-recall:${r.c.l}:${r.pace}`, value: r.m.h - r.m.fa }];
   }
 }
 
@@ -115,11 +120,20 @@ export function points(
             ts,
           });
       }
+    } else if (r.g === 'picture-recall') {
+      out.push({
+        axis: 'recall',
+        group: 'picture-recall',
+        series: `picture-recall:${r.c.l}:${r.pace}`,
+        better: 'higher',
+        value: Math.max(0, r.m.h - r.m.fa),
+        ts,
+      });
     } else if (r.g === 'name-face') {
       out.push({
         axis: 'recall',
-        group: 'name-face',
-        series: `name-face:${r.c.n}:${r.pace}`,
+        group: `name-face-${r.c.m}`,
+        series: nameFaceSeries(r),
         better: 'higher',
         value: r.m.f,
         ts,

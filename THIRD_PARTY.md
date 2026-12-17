@@ -2,6 +2,10 @@
 
 MiMynd includes or relies on the third-party material listed here. Each item stays under its own license, and the KFA Source-Available License does not apply to it.
 
+## Required notices
+
+This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
+
 ## Software
 
 | Name | Used for | License |
@@ -27,6 +31,27 @@ MiMynd includes or relies on the third-party material listed here. Each item sta
 | --- | --- | --- |
 | Google Identity Services and Google Drive API | Optional cloud save of the visitor's own data to the visitor's own Google Drive (app data folder only) | [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy) |
 | Dropbox API | Optional cloud save of the visitor's own data to the visitor's own Dropbox (the app's own folder) | Dropbox's own terms for its API and accounts |
+| [TMDB](https://www.themoviedb.org) (The Movie Database) | The list of well-known actors in `src/content/people/tmdb.json` (names, TMDB ids, photo paths), built by `scripts/tmdb/curate.mjs`; their photos load from TMDB's image server when the famous faces mode of Name and Face is played. The list is refreshed at least every six months and is not used once it is older. Photos belong to their rights holders. | [TMDB API Terms of Use](https://www.themoviedb.org/api-terms-of-use); non-commercial use with attribution |
+
+## Media
+
+### Picture Recall
+
+The pictures come from three sister sites by the same author on kiarashfa.github.io, which keep the credit (author, source, license and changes) of every picture in their own records. MiMynd does not repeat those credits: `src/content/pictures/pool.json` links each picture to the page that carries its credit, and the game shows those links after every round. When online, the game loads the pictures from the sister sites themselves; 60 of them are also copied into `public/images/recall/` for use without a connection, resized to 360 px wide and re-encoded as WebP, under the same license as the source picture.
+
+| Source | Copies in this repository | Licenses of the copies | Where the credits are |
+| --- | --- | --- | --- |
+| [Xefy](https://kiarashfa.github.io/Xefy/) (food) | 20 in `public/images/recall/food/` | CC BY-SA 14, CC BY 4, CC0 2 | Xefy's [image credits page](https://kiarashfa.github.io/Xefy/attributions/) and its `src/data/image-credits.json` |
+| [eXir](https://kiarashfa.github.io/eXir/) (drinks) | 20 in `public/images/recall/drinks/` | CC BY-SA 10, CC BY 6, CC0 4 | Each drink page on eXir and its `src/data/image-attributions.json` |
+| [Markey](https://kiarashfa.github.io/Markey/) (cars) | 20 in `public/images/recall/cars/` | CC BY-SA 9, CC BY 6, public domain 5 | Each car page on Markey and its `profile-photos.json` |
+
+### Name and Face
+
+The faces of new people are drawn by MiMynd's own code (`src/engine/face-art.ts`) for each round. The photos of famous faces belong to their rights holders and load from TMDB (see Data and services).
+
+### TMDB logo
+
+`public/images/tmdb.svg` is TMDB's approved "Alt short (blue)" logo from its [logos and attribution page](https://www.themoviedb.org/about/logos-attribution), unchanged. It is a mark of TMDB, shown only to credit TMDB next to its photos and on the About page.
 
 ## License texts
 

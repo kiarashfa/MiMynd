@@ -1,8 +1,12 @@
 ---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import Base from '../../layouts/Base.astro';
 import { useT } from '../../i18n/index.ts';
 
 const t = useT();
+// Famous faces (TMDB photos) are offered only once the TMDB logo is in place.
+const famous = existsSync(join(process.cwd(), 'public', 'images', 'tmdb.svg'));
 ---
 
 <Base title={t('about.title')} description={t('about.description')}>
@@ -66,6 +70,15 @@ const t = useT();
         , including the Limited Use requirements.
       </p>
 
+      <h3 class="pt-2 text-lg font-extrabold">Pictures and photos</h3>
+      <p>
+        The pictures in Picture Recall load from three sister sites on this same website: Xefy
+        (food), eXir (drinks) and Markey (cars). A small set is kept in MiMynd for use without a
+        connection.
+        {famous &&
+          ' The photos of famous faces in Name and Face load from the image server of TMDB (image.tmdb.org) only when you play that mode. Like any website, that server sees the internet address of your device; nothing about you or your results is sent.'}
+      </p>
+
       <h3 class="pt-2 text-lg font-extrabold">Contact</h3>
       <p>
         Questions about privacy? Open an issue on{' '}
@@ -78,6 +91,39 @@ const t = useT();
         </a>
         .
       </p>
+
+      <h2 id="credits" class="scroll-mt-6 pt-4 text-xl font-extrabold">
+        Credits
+      </h2>
+      <p>
+        Every picture in Picture Recall keeps its credit on the site it comes from: the
+        <a class="text-link" href="/Xefy/attributions/">
+          image credits of Xefy
+        </a>
+        , the drink pages of{' '}
+        <a class="text-link" href="/eXir/">
+          eXir
+        </a>
+        , and the car pages of
+        <a class="text-link" href="/Markey/">
+          Markey
+        </a>
+        . After each round, Picture Recall links each picture to its credit.
+      </p>
+      {famous && (
+        <div class="flex items-center gap-3">
+          <a href="https://www.themoviedb.org" class="shrink-0">
+            <img
+              src={`${import.meta.env.BASE_URL}images/tmdb.svg`}
+              alt="TMDB"
+              width="273"
+              height="36"
+              class="tmdb-logo"
+            />
+          </a>
+          <p class="text-[0.9375rem]">{t('tmdb.notice')}</p>
+        </div>
+      )}
     </div>
   </main>
 </Base>

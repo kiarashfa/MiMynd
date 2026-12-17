@@ -278,6 +278,7 @@ test('Practice lists the memory games', async ({ page }) => {
     ['Spatial Span', 'games/spatial-span/'],
     ['Word List', 'games/word-list/'],
     ['Name and Face', 'games/name-face/'],
+    ['Picture Recall', 'games/picture-recall/'],
   ])
     await expect(page.getByRole('link', { name: new RegExp(`^${name}`) })).toHaveAttribute(
       'href',

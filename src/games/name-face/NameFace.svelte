@@ -24,14 +24,22 @@
   } from '../../engine/namefaces.ts';
   import { newSeed } from '../../engine/rng.ts';
   import { useT, type MessageKey } from '../../i18n/index.ts';
+  import people from '../../content/people/tmdb.json';
+  import { isFresh } from '../../engine/famous.ts';
+  import FamousFaces from './FamousFaces.svelte';
 
   interface Props {
     /** `plan`: one round inside the daily plan, then `onDone`. `quick` uses the smallest set. */
     mode?: 'free' | 'plan';
     quick?: boolean;
     onDone?: () => void;
+    /** Famous faces can be offered (the TMDB credit is in place). */
+    famous?: boolean;
   }
-  let { mode = 'free', quick = false, onDone }: Props = $props();
+  let { mode = 'free', quick = false, onDone, famous = false }: Props = $props();
+  // Famous faces need TMDB data under six months old, and are offered outside the daily plan.
+  const famousOpen = $derived(famous && mode === 'free' && isFresh(people.fetched, new Date()));
+  let kind = $state<'learn' | 'famous'>('learn');
 
   const t = useT();
 
@@ -247,219 +255,247 @@
   </svg>
 {/snippet}
 
-<div class="mx-auto w-full max-w-xl">
-  <p class="sr-only" aria-live="polite">{announce}</p>
+{#if kind === 'famous'}
+  <FamousFaces onLeave={() => (kind = 'learn')} />
+{:else}
+  <div class="mx-auto w-full max-w-xl">
+    <p class="sr-only" aria-live="polite">{announce}</p>
 
-  {#if phase === 'intro'}
-    <section aria-labelledby="nf-intro" class="space-y-6">
-      <h2 id="nf-intro" class="sr-only">{t('game.nameFace')}</h2>
-      <p class="text-lg text-muted">{t('nf.intro')}</p>
-      <ul class="card space-y-2 px-5 py-4 text-[0.9375rem]">
-        <li>{t('nf.tip.hooks')}</li>
-        <li>{t('nf.tip.say')}</li>
-        <li>{t('nf.tip.keys')}</li>
-      </ul>
-      {#if mode === 'free'}
-        <fieldset>
-          <legend class="mb-2 text-sm font-bold text-muted">{t('nf.size')}</legend>
-          <div class="grid grid-cols-4 gap-2">
-            {#each SIZES as n (n)}
+    {#if phase === 'intro'}
+      <section aria-labelledby="nf-intro" class="space-y-6">
+        <h2 id="nf-intro" class="sr-only">{t('game.nameFace')}</h2>
+        {#if famousOpen}
+          <fieldset>
+            <legend class="mb-2 text-sm font-bold text-muted">{t('nf.kind')}</legend>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="choice">
+                <input type="radio" name="nf-kind" class="sr-only" checked />
+                <span>{t('nf.kind.learn')}</span>
+              </label>
               <label class="choice">
                 <input
                   type="radio"
-                  name="nf-size"
-                  value={n}
-                  bind:group={size}
-                  onchange={() => (chosen = true)}
+                  name="nf-kind"
                   class="sr-only"
+                  onchange={() => (kind = 'famous')}
                 />
-                <span
-                  >{n}{#if n === suggested}<span class="sr-only">, {t('words.suggested')}</span
-                    >{/if}</span
-                >
+                <span>{t('nf.kind.famous')}</span>
               </label>
-            {/each}
+            </div>
+          </fieldset>
+        {/if}
+        <p class="text-lg text-muted">{t('nf.intro')}</p>
+        <ul class="card space-y-2 px-5 py-4 text-[0.9375rem]">
+          <li>{t('nf.tip.hooks')}</li>
+          <li>{t('nf.tip.say')}</li>
+          <li>{t('nf.tip.keys')}</li>
+        </ul>
+        {#if mode === 'free'}
+          <fieldset>
+            <legend class="mb-2 text-sm font-bold text-muted">{t('nf.size')}</legend>
+            <div class="grid grid-cols-4 gap-2">
+              {#each SIZES as n (n)}
+                <label class="choice">
+                  <input
+                    type="radio"
+                    name="nf-size"
+                    value={n}
+                    bind:group={size}
+                    onchange={() => (chosen = true)}
+                    class="sr-only"
+                  />
+                  <span
+                    >{n}{#if n === suggested}<span class="sr-only">, {t('words.suggested')}</span
+                      >{/if}</span
+                  >
+                </label>
+              {/each}
+            </div>
+            <p class="mt-2 text-sm text-muted">{t('nf.suggestedNote', { count: suggested })}</p>
+          </fieldset>
+        {/if}
+        <dl class="card divide-y divide-line px-5">
+          <div class="flex justify-between gap-4 py-3">
+            <dt class="text-muted">{t('speed.best')}</dt>
+            <dd class="font-bold tabular-nums">
+              {best === undefined ? t('speed.none') : t('words.score', { n: best, total: size })}
+            </dd>
           </div>
-          <p class="mt-2 text-sm text-muted">{t('nf.suggestedNote', { count: suggested })}</p>
-        </fieldset>
-      {/if}
-      <dl class="card divide-y divide-line px-5">
-        <div class="flex justify-between gap-4 py-3">
-          <dt class="text-muted">{t('speed.best')}</dt>
-          <dd class="font-bold tabular-nums">
-            {best === undefined ? t('speed.none') : t('words.score', { n: best, total: size })}
-          </dd>
-        </div>
-      </dl>
-      <button type="button" class="btn-primary w-full text-lg" onclick={start}
-        >{t('nf.start', { count: size })}</button
-      >
-    </section>
-  {:else if phase === 'study' && round && studied}
-    <section aria-labelledby="nf-study">
-      <div class="flex items-baseline gap-3">
-        <span class="font-bold text-muted tabular-nums"
-          >{t('nf.studyStep', { n: index + 1, total: round.pairs.length })}</span
+        </dl>
+        <button type="button" class="btn-primary w-full text-lg" onclick={start}
+          >{t('nf.start', { count: size })}</button
         >
-        <button
-          type="button"
-          class="ms-auto min-h-12 rounded-[0.875rem] bg-surface-2 px-4 font-bold"
-          onclick={stop}>{t('speed.stop')}</button
-        >
-      </div>
-      <div class="mt-3 h-1 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
-        <div
-          class="h-full rounded-full bg-memory"
-          style:width="{((index + 1) / round.pairs.length) * 100}%"
-        ></div>
-      </div>
-      <h2
-        id="nf-study"
-        bind:this={heading}
-        tabindex="-1"
-        class="mt-5 text-2xl font-extrabold outline-none"
-      >
-        {t('nf.study')}
-      </h2>
-      <p class="mt-1 text-muted">{t('nf.study.how')}</p>
-      {#key index}
-        <div class="card mt-4 px-5 py-5 text-center">
-          {@render portrait(studied.face, 's')}
-          <p class="mt-2 text-[2.125rem] font-extrabold" data-name>{studied.name}</p>
-        </div>
-      {/key}
-      <button type="button" class="btn-primary mt-5 w-full text-lg" onclick={nextStudy}
-        >{index + 1 < round.pairs.length ? t('nf.next') : t('nf.done')}</button
-      >
-    </section>
-  {:else if phase === 'switch' && round}
-    <section class="space-y-5">
-      <h2 bind:this={heading} tabindex="-1" class="text-2xl font-extrabold outline-none">
-        {t('nf.switch.title')}
-      </h2>
-      <p class="text-lg">{t('nf.switch.body', { count: round.pairs.length })}</p>
-      <button type="button" class="btn-primary w-full text-lg" onclick={quiz}
-        >{t('nf.switch.go')}</button
-      >
-    </section>
-  {:else if (phase === 'quiz' || phase === 'feedback') && round && asked}
-    <section aria-labelledby="nf-quiz">
-      <div class="flex items-baseline gap-3">
-        <span class="font-bold text-muted tabular-nums"
-          >{t('nf.quizStep', { n: index + 1, total: round.order.length })}</span
-        >
-        <button
-          type="button"
-          class="ms-auto min-h-12 rounded-[0.875rem] bg-surface-2 px-4 font-bold"
-          onclick={stop}>{t('speed.stop')}</button
-        >
-      </div>
-      <div class="mt-3 h-1 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
-        <div
-          class="h-full rounded-full bg-memory"
-          style:width="{(index / round.order.length) * 100}%"
-        ></div>
-      </div>
-      <h2
-        id="nf-quiz"
-        bind:this={heading}
-        tabindex="-1"
-        class="mt-5 text-2xl font-extrabold outline-none"
-      >
-        {t('nf.who')}
-      </h2>
-      {#key index}
-        <div class="card mt-4 px-5 py-5 text-center">{@render portrait(asked.face, 'q')}</div>
-      {/key}
-      {#if phase === 'feedback'}
-        <p
-          class={['mt-5 text-center text-xl font-bold', lastRight ? 'text-accent' : 'text-memory']}
-          data-feedback
-        >
-          {lastRight ? t('nf.right', { name: asked.name }) : t('nf.wrong', { name: asked.name })}
-        </p>
-        <button
-          type="button"
-          bind:this={nextButton}
-          class="btn-primary mt-4 w-full text-lg"
-          onclick={nextQuestion}
-          >{index + 1 < round.order.length ? t('nf.nextFace') : t('nf.finish')}</button
-        >
-      {:else if typing}
-        <form class="mt-5 flex gap-2" onsubmit={submitTyped}>
-          <label for="nf-name" class="sr-only">{t('nf.typeLabel')}</label>
-          <input
-            id="nf-name"
-            bind:this={input}
-            bind:value={typed}
-            autocomplete="off"
-            autocapitalize="words"
-            spellcheck="false"
-            class="min-h-12 flex-1 rounded-[1.125rem] border border-line bg-surface px-4 text-lg"
-          />
-          <button type="submit" class="min-h-12 rounded-[1.125rem] bg-surface-2 px-5 font-bold"
-            >{t('nf.check')}</button
+      </section>
+    {:else if phase === 'study' && round && studied}
+      <section aria-labelledby="nf-study">
+        <div class="flex items-baseline gap-3">
+          <span class="font-bold text-muted tabular-nums"
+            >{t('nf.studyStep', { n: index + 1, total: round.pairs.length })}</span
           >
-        </form>
-      {:else}
-        <div class="mt-5 grid grid-cols-2 gap-2" role="group" aria-label={t('nf.choices')}>
-          {#each round.choices[index] ?? [] as name, i (name)}
-            <button type="button" class="pick" onclick={() => answer(name, false)}>
-              <span class="sr-only">{i + 1}. </span>{name}
-            </button>
-          {/each}
-          <button type="button" class="pick type col-span-2" onclick={typeInstead}
-            >{t('nf.type')}</button
-          >
-        </div>
-      {/if}
-    </section>
-  {:else if phase === 'done' && round}
-    <section aria-labelledby="nf-result" class="space-y-5">
-      <div class="card px-6 py-7 text-center">
-        <p class="font-bold text-muted">{t('nf.pairs', { count: round.pairs.length })}</p>
-        <h2
-          id="nf-result"
-          bind:this={heading}
-          tabindex="-1"
-          class="mt-1 text-[3.5rem] leading-none font-extrabold tabular-nums outline-none"
-        >
-          <span class="sr-only">{t('nf.result')}: </span>{t('words.score', {
-            n: found,
-            total: round.pairs.length,
-          })}
-        </h2>
-        {#if foundTyped}
-          <p class="mt-3 text-muted">{t('nf.typedCount', { count: foundTyped })}</p>
-        {/if}
-        {#if isBest}
-          <p
-            class="mt-4 inline-flex items-center gap-2 rounded-[0.875rem] bg-tint-memory px-4 py-2 font-bold text-memory"
-          >
-            {t('speed.newBest')}
-          </p>
-        {/if}
-      </div>
-      <p>
-        {suggested > round.pairs.length ? t('nf.grow', { count: suggested }) : t('nf.keep')}
-      </p>
-      {#if mode === 'plan'}
-        <button type="button" class="btn-primary w-full" onclick={() => onDone?.()}
-          >{t('plan.continue')}</button
-        >
-      {:else}
-        <div class="flex flex-col gap-3 sm:flex-row">
-          <button type="button" class="btn-primary flex-1" onclick={start}>{t('nf.again')}</button>
           <button
             type="button"
-            class="min-h-12 flex-1 rounded-[1.125rem] bg-surface-2 px-6 font-bold"
-            onclick={stop}>{t('nback.back')}</button
+            class="ms-auto min-h-12 rounded-[0.875rem] bg-surface-2 px-4 font-bold"
+            onclick={stop}>{t('speed.stop')}</button
           >
         </div>
-      {/if}
-    </section>
-  {/if}
-</div>
+        <div class="mt-3 h-1 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
+          <div
+            class="h-full rounded-full bg-memory"
+            style:width="{((index + 1) / round.pairs.length) * 100}%"
+          ></div>
+        </div>
+        <h2
+          id="nf-study"
+          bind:this={heading}
+          tabindex="-1"
+          class="mt-5 text-2xl font-extrabold outline-none"
+        >
+          {t('nf.study')}
+        </h2>
+        <p class="mt-1 text-muted">{t('nf.study.how')}</p>
+        {#key index}
+          <div class="card mt-4 px-5 py-5 text-center">
+            {@render portrait(studied.face, 's')}
+            <p class="mt-2 text-[2.125rem] font-extrabold" data-name>{studied.name}</p>
+          </div>
+        {/key}
+        <button type="button" class="btn-primary mt-5 w-full text-lg" onclick={nextStudy}
+          >{index + 1 < round.pairs.length ? t('nf.next') : t('nf.done')}</button
+        >
+      </section>
+    {:else if phase === 'switch' && round}
+      <section class="space-y-5">
+        <h2 bind:this={heading} tabindex="-1" class="text-2xl font-extrabold outline-none">
+          {t('nf.switch.title')}
+        </h2>
+        <p class="text-lg">{t('nf.switch.body', { count: round.pairs.length })}</p>
+        <button type="button" class="btn-primary w-full text-lg" onclick={quiz}
+          >{t('nf.switch.go')}</button
+        >
+      </section>
+    {:else if (phase === 'quiz' || phase === 'feedback') && round && asked}
+      <section aria-labelledby="nf-quiz">
+        <div class="flex items-baseline gap-3">
+          <span class="font-bold text-muted tabular-nums"
+            >{t('nf.quizStep', { n: index + 1, total: round.order.length })}</span
+          >
+          <button
+            type="button"
+            class="ms-auto min-h-12 rounded-[0.875rem] bg-surface-2 px-4 font-bold"
+            onclick={stop}>{t('speed.stop')}</button
+          >
+        </div>
+        <div class="mt-3 h-1 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
+          <div
+            class="h-full rounded-full bg-memory"
+            style:width="{(index / round.order.length) * 100}%"
+          ></div>
+        </div>
+        <h2
+          id="nf-quiz"
+          bind:this={heading}
+          tabindex="-1"
+          class="mt-5 text-2xl font-extrabold outline-none"
+        >
+          {t('nf.who')}
+        </h2>
+        {#key index}
+          <div class="card mt-4 px-5 py-5 text-center">{@render portrait(asked.face, 'q')}</div>
+        {/key}
+        {#if phase === 'feedback'}
+          <p
+            class={[
+              'mt-5 text-center text-xl font-bold',
+              lastRight ? 'text-accent' : 'text-memory',
+            ]}
+            data-feedback
+          >
+            {lastRight ? t('nf.right', { name: asked.name }) : t('nf.wrong', { name: asked.name })}
+          </p>
+          <button
+            type="button"
+            bind:this={nextButton}
+            class="btn-primary mt-4 w-full text-lg"
+            onclick={nextQuestion}
+            >{index + 1 < round.order.length ? t('nf.nextFace') : t('nf.finish')}</button
+          >
+        {:else if typing}
+          <form class="mt-5 flex gap-2" onsubmit={submitTyped}>
+            <label for="nf-name" class="sr-only">{t('nf.typeLabel')}</label>
+            <input
+              id="nf-name"
+              bind:this={input}
+              bind:value={typed}
+              autocomplete="off"
+              autocapitalize="words"
+              spellcheck="false"
+              class="min-h-12 flex-1 rounded-[1.125rem] border border-line bg-surface px-4 text-lg"
+            />
+            <button type="submit" class="min-h-12 rounded-[1.125rem] bg-surface-2 px-5 font-bold"
+              >{t('nf.check')}</button
+            >
+          </form>
+        {:else}
+          <div class="mt-5 grid grid-cols-2 gap-2" role="group" aria-label={t('nf.choices')}>
+            {#each round.choices[index] ?? [] as name, i (name)}
+              <button type="button" class="pick" onclick={() => answer(name, false)}>
+                <span class="sr-only">{i + 1}. </span>{name}
+              </button>
+            {/each}
+            <button type="button" class="pick type col-span-2" onclick={typeInstead}
+              >{t('nf.type')}</button
+            >
+          </div>
+        {/if}
+      </section>
+    {:else if phase === 'done' && round}
+      <section aria-labelledby="nf-result" class="space-y-5">
+        <div class="card px-6 py-7 text-center">
+          <p class="font-bold text-muted">{t('nf.pairs', { count: round.pairs.length })}</p>
+          <h2
+            id="nf-result"
+            bind:this={heading}
+            tabindex="-1"
+            class="mt-1 text-[3.5rem] leading-none font-extrabold tabular-nums outline-none"
+          >
+            <span class="sr-only">{t('nf.result')}: </span>{t('words.score', {
+              n: found,
+              total: round.pairs.length,
+            })}
+          </h2>
+          {#if foundTyped}
+            <p class="mt-3 text-muted">{t('nf.typedCount', { count: foundTyped })}</p>
+          {/if}
+          {#if isBest}
+            <p
+              class="mt-4 inline-flex items-center gap-2 rounded-[0.875rem] bg-tint-memory px-4 py-2 font-bold text-memory"
+            >
+              {t('speed.newBest')}
+            </p>
+          {/if}
+        </div>
+        <p>
+          {suggested > round.pairs.length ? t('nf.grow', { count: suggested }) : t('nf.keep')}
+        </p>
+        {#if mode === 'plan'}
+          <button type="button" class="btn-primary w-full" onclick={() => onDone?.()}
+            >{t('plan.continue')}</button
+          >
+        {:else}
+          <div class="flex flex-col gap-3 sm:flex-row">
+            <button type="button" class="btn-primary flex-1" onclick={start}>{t('nf.again')}</button
+            >
+            <button
+              type="button"
+              class="min-h-12 flex-1 rounded-[1.125rem] bg-surface-2 px-6 font-bold"
+              onclick={stop}>{t('nback.back')}</button
+            >
+          </div>
+        {/if}
+      </section>
+    {/if}
+  </div>
+{/if}
 
 <style>
   .face {

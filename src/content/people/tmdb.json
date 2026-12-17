@@ -1,0 +1,2165 @@
+{
+  "fetched": "2026-12-17",
+  "people": [
+    {
+      "id": 3223,
+      "name": "Robert Downey Jr.",
+      "gender": "m",
+      "path": "/5qHNjhtjMD4YWH3UP0rm4tKwxCL.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 3,
+      "name": "Harrison Ford",
+      "gender": "m",
+      "path": "/pjBMJVPpcZK23Vt1nzr1zEBTWrP.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 10980,
+      "name": "Daniel Radcliffe",
+      "gender": "m",
+      "path": "/uUFfo8RANo7tuckB6AZAnESne55.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 6193,
+      "name": "Leonardo DiCaprio",
+      "gender": "m",
+      "path": "/wo2hJpn04vbtmh0B9utCFdsQhxM.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 16828,
+      "name": "Chris Evans",
+      "gender": "m",
+      "path": "/3bOGNsHlrswhyW79uvIHH1V43JI.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 10989,
+      "name": "Rupert Grint",
+      "gender": "m",
+      "path": "/hYSX3RIxe2nA6A9EBfEDYZ36mYF.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 31,
+      "name": "Tom Hanks",
+      "gender": "m",
+      "path": "/oFvZoKI6lvU03n4YoNGAll9rkas.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 3894,
+      "name": "Christian Bale",
+      "gender": "m",
+      "path": "/7Pxez9J8fuPd2Mn9kex13YALrCQ.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 2,
+      "name": "Mark Hamill",
+      "gender": "m",
+      "path": "/zMQ93JTLW8KxusKhOlHFZhih3YQ.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 287,
+      "name": "Brad Pitt",
+      "gender": "m",
+      "path": "/ajNaPmXVVMJFg9GWmu6MJzTaXdV.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 10990,
+      "name": "Emma Watson",
+      "gender": "f",
+      "path": "/mf0OANvWYSzU1d8yggrhyw8IbIz.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 109,
+      "name": "Elijah Wood",
+      "gender": "m",
+      "path": "/7UKRbJBNG7mxBl2QQc5XsAh6F8B.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 1136406,
+      "name": "Tom Holland",
+      "gender": "m",
+      "path": "/jXNUz2higjqhQhf10TV9lMyJSce.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 3895,
+      "name": "Michael Caine",
+      "gender": "m",
+      "path": "/hFyjoAH6Lxcc0nZo3w1fZe1uf1X.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 10205,
+      "name": "Sigourney Weaver",
+      "gender": "f",
+      "path": "/wTSnfktNBLd6kwQxgvkqYw6vEon.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 71580,
+      "name": "Benedict Cumberbatch",
+      "gender": "m",
+      "path": "/wz3MRiMmoz6b5X3oSzMRC9nLxY1.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 1158,
+      "name": "Al Pacino",
+      "gender": "m",
+      "path": "/m8HAAjq1T75JypKk0v1FFQn4ysZ.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 2524,
+      "name": "Tom Hardy",
+      "gender": "m",
+      "path": "/d81K0RH8UX7tZj49tZaQhZ9ewH.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 514,
+      "name": "Jack Nicholson",
+      "gender": "m",
+      "path": "/6h12pZsgj3WWjMtykUgfLkLEBWz.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 234352,
+      "name": "Margot Robbie",
+      "gender": "f",
+      "path": "/rvkpaosyMm5tyVIs7mkmBNT0xx2.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 10859,
+      "name": "Ryan Reynolds",
+      "gender": "m",
+      "path": "/trzgptffGvAlAT6MEu01fz47cLW.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 521,
+      "name": "Michael J. Fox",
+      "gender": "m",
+      "path": "/2JB4FMgQmnhbBlQ4SxWFN9EIVDi.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 8691,
+      "name": "Zoe Saldaña",
+      "gender": "f",
+      "path": "/vQBwmsSOAd0JDaEcZ5p43J9xzsY.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 103,
+      "name": "Mark Ruffalo",
+      "gender": "m",
+      "path": "/iYzEb3Aaz294F9QwXjqwNfXjLiG.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 65731,
+      "name": "Sam Worthington",
+      "gender": "m",
+      "path": "/vM1WIfYQ1HUBtlVPwB9Hp9fLcn8.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 1100,
+      "name": "Arnold Schwarzenegger",
+      "gender": "m",
+      "path": "/4jM3vsHIEQVeNFifiTAUDVAmiUo.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 1327,
+      "name": "Ian McKellen",
+      "gender": "m",
+      "path": "/5cnnnpnJG6TiYUSS7qgJheUZgnv.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 380,
+      "name": "Robert De Niro",
+      "gender": "m",
+      "path": "/cT8htcckIuyI1Lqwt1CvD02ynTh.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 190,
+      "name": "Clint Eastwood",
+      "gender": "m",
+      "path": "/8TwdCfeOZH7ucRlfLZ6wObxa7cO.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 3084,
+      "name": "Marlon Brando",
+      "gender": "m",
+      "path": "/yIvLpf9U9NfAvC7fuAgOQ8tu51T.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 192,
+      "name": "Morgan Freeman",
+      "gender": "m",
+      "path": "/jPsLqiYGSofU4s6BjrxnefMfabb.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 74568,
+      "name": "Chris Hemsworth",
+      "gender": "m",
+      "path": "/piQGdoIQOF3C1EI5cbYZLAW1gfj.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 3896,
+      "name": "Liam Neeson",
+      "gender": "m",
+      "path": "/sRLev3wJioBgun3ZoeAUFpkLy0D.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 854,
+      "name": "James Stewart",
+      "gender": "m",
+      "path": "/3CU3yG3rCTlG3SwxI9iUOzfHtfX.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 4,
+      "name": "Carrie Fisher",
+      "gender": "f",
+      "path": "/of4yHmryKPy92eeskUQ7MRmjC3l.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 500,
+      "name": "Tom Cruise",
+      "gender": "m",
+      "path": "/maf8PhSvDCdEwjEMbYfGpojR5RP.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 738,
+      "name": "Sean Connery",
+      "gender": "m",
+      "path": "/hbB676mW62gjsh0f51ICYE11niG.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 1813,
+      "name": "Anne Hathaway",
+      "gender": "f",
+      "path": "/s6tflSD20MGz04ZR2R1lZvhmC4Y.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 11288,
+      "name": "Robert Pattinson",
+      "gender": "m",
+      "path": "/aQr7LOIBe15krp0SMbtKAEVUGrT.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 8891,
+      "name": "John Travolta",
+      "gender": "m",
+      "path": "/ap8eEYfBKTLixmVVpRlq4NslDD5.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 1062,
+      "name": "Christopher Lloyd",
+      "gender": "m",
+      "path": "/nxVjpyb3UrfbPZnEyDNlQVlFAs5.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 1245,
+      "name": "Scarlett Johansson",
+      "gender": "f",
+      "path": "/2I2xAQmL87k5YswCnc4vHjpXxE0.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 1892,
+      "name": "Matt Damon",
+      "gender": "m",
+      "path": "/aCvBXTAR9B1qRjIRzMBYhhbm1fR.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 85,
+      "name": "Johnny Depp",
+      "gender": "m",
+      "path": "/k2xt6EUxQDwYRKIyI4IBdZxfs8n.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 73421,
+      "name": "Joaquin Phoenix",
+      "gender": "m",
+      "path": "/u38k3hQBDwNX0VA22aQceDp9Iyv.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 110,
+      "name": "Viggo Mortensen",
+      "gender": "m",
+      "path": "/vH5gVSpHAMhDaFWfh0Q7BG61O1y.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 72129,
+      "name": "Jennifer Lawrence",
+      "gender": "f",
+      "path": "/6WTY6HjXMGxnHilJRVC3eLnu43F.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 505710,
+      "name": "Zendaya",
+      "gender": "f",
+      "path": "/cc5gOrkI2vO1sAWynTjCJ1S9qIn.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 54882,
+      "name": "Morena Baccarin",
+      "gender": "f",
+      "path": "/4gyHyg6FJ1oFczOm5pmMkdEEo2J.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 1190668,
+      "name": "Timothée Chalamet",
+      "gender": "m",
+      "path": "/dFxpwRpmzpVfP1zjluH68DeQhyj.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 1936,
+      "name": "Martin Balsam",
+      "gender": "m",
+      "path": "/2q7xs6j6vGll3pc9Mm6TUEvvwBf.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 245,
+      "name": "Keir Dullea",
+      "gender": "m",
+      "path": "/5QyrGWxujX8XA3Ny3M8D18TWupi.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 819,
+      "name": "Edward Norton",
+      "gender": "m",
+      "path": "/8nytsqL59SFJTVYVrN72k6qkGgJ.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 10297,
+      "name": "Matthew McConaughey",
+      "gender": "m",
+      "path": "/lCySuYjhXix3FzQdS4oceDDrXKI.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 139,
+      "name": "Uma Thurman",
+      "gender": "f",
+      "path": "/sBgAZWi3o4FsnaTvnTNtK6jpQcF.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 1038,
+      "name": "Jodie Foster",
+      "gender": "f",
+      "path": "/5emVgsLFlU6SmeBIFsF2Y7aqwtG.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 504,
+      "name": "Tim Robbins",
+      "gender": "m",
+      "path": "/djLVFETFTvPyVUdrd7aLVykobof.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 2157,
+      "name": "Robin Williams",
+      "gender": "m",
+      "path": "/lu0gIoH4Bi2CiuMc6WHF9ZIK4PS.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 6384,
+      "name": "Keanu Reeves",
+      "gender": "m",
+      "path": "/8RZLOyYGsoRe9p44q3xin9QkMHv.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 7301,
+      "name": "Anthony Perkins",
+      "gender": "m",
+      "path": "/7FipKwmg2woHNvt5ATeXLBirHXs.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 27319,
+      "name": "Christoph Waltz",
+      "gender": "m",
+      "path": "/jMvLGCVXLaBqjRLf5olyvEucZob.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 10017,
+      "name": "Charlton Heston",
+      "gender": "m",
+      "path": "/mJabHWZrjlFiF8U8Bbr8lSFtLX6.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 16483,
+      "name": "Sylvester Stallone",
+      "gender": "m",
+      "path": "/gn3pDWthJqR0VDYGViGD3048og7.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 2232,
+      "name": "Michael Keaton",
+      "gender": "m",
+      "path": "/tYSja1KByFnZ4Hkp3stPqkKHnNL.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 6968,
+      "name": "Hugh Jackman",
+      "gender": "m",
+      "path": "/4Xujtewxqt6aU0Y81tsS9gkjizk.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 12052,
+      "name": "Gwyneth Paltrow",
+      "gender": "f",
+      "path": "/r4wbWWEEjmtRFZ0GU10XbLTgp47.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 30614,
+      "name": "Ryan Gosling",
+      "gender": "m",
+      "path": "/9VNFtyuhEe1yx2uG5ZIjF4EFbLS.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 933238,
+      "name": "Rebecca Ferguson",
+      "gender": "f",
+      "path": "/lJloTOheuQSirSLXNA3JHsrMNfH.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 73457,
+      "name": "Chris Pratt",
+      "gender": "m",
+      "path": "/cRH6HPAQ98PlOwwEvhYO4CM9lwu.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 2712,
+      "name": "Michael Biehn",
+      "gender": "m",
+      "path": "/9oFLsADWQm2TvU8XzLIzBbjdMkU.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 4139,
+      "name": "Tom Skerritt",
+      "gender": "m",
+      "path": "/oWFCyBLm1lsbsbT5Nmx3SPMaqFZ.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 2282,
+      "name": "Ben Kingsley",
+      "gender": "m",
+      "path": "/vQtBqpF2HDdzbfXHDzR4u37i1Ac.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 5247,
+      "name": "John Fiedler",
+      "gender": "m",
+      "path": "/27sXisLWQJQ49PD40j89miNhL73.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 246,
+      "name": "Gary Lockwood",
+      "gender": "m",
+      "path": "/1tfGE7RW8GgCLEFFJUXETq9Td1T.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 1810,
+      "name": "Heath Ledger",
+      "gender": "m",
+      "path": "/p2z2bURSg7nuMsN9P2s61e2RvNz.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 880,
+      "name": "Ben Affleck",
+      "gender": "m",
+      "path": "/aTcqu8cI4wMohU17xTdqmXKTGrw.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 73968,
+      "name": "Henry Cavill",
+      "gender": "m",
+      "path": "/kN3A5oLgtKYAxa9lAkpsIGYKYVo.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 4070,
+      "name": "Grace Kelly",
+      "gender": "f",
+      "path": "/gnz3NGJrUERwklqfuPWXxcOPs0Q.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 134,
+      "name": "Jamie Foxx",
+      "gender": "m",
+      "path": "/zD8Nsy4Xrghp7WunwpCj5JKBPeU.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 5823,
+      "name": "Julie Andrews",
+      "gender": "f",
+      "path": "/91g4bXFAEq3l6fBxUSBVlRAfSZd.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 24045,
+      "name": "Joseph Gordon-Levitt",
+      "gender": "m",
+      "path": "/dhv9f3AaozOjpvjAwVzOWlmmT2V.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 7450,
+      "name": "Toshirō Mifune",
+      "gender": "m",
+      "path": "/cZ5ybA7cDA0EBMaM5jX2f7RNBVb.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 64,
+      "name": "Gary Oldman",
+      "gender": "m",
+      "path": "/yhaSM5habNNI1Tf4ALRwRk3VvSZ.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 2713,
+      "name": "Linda Hamilton",
+      "gender": "f",
+      "path": "/7FNn9Z5xkRS9EFbGL2tpmpph9xV.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 2231,
+      "name": "Samuel L. Jackson",
+      "gender": "m",
+      "path": "/qdfRtvPCj51C9Uy5VEgjgj69JyV.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 32,
+      "name": "Robin Wright",
+      "gender": "f",
+      "path": "/d3rIv0y2p0jMsQ7ViR7O1606NZa.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 206,
+      "name": "Jim Carrey",
+      "gender": "m",
+      "path": "/y3U9QfPN6sJaGl6l68xjwWj28ig.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 4078,
+      "name": "Lee Van Cleef",
+      "gender": "m",
+      "path": "/yQc5wjNCdRZzPp5E2wRPRYsEq9a.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 57755,
+      "name": "Woody Harrelson",
+      "gender": "m",
+      "path": "/igxYDQBbTEdAqaJxaW6ffqswmUU.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 2975,
+      "name": "Laurence Fishburne",
+      "gender": "m",
+      "path": "/2GbXERENPpl5MmlqOLlPVaVtifD.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 7302,
+      "name": "Janet Leigh",
+      "gender": "f",
+      "path": "/2dv9IqJEx31RSoH7xAHlJZXF5uB.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 10409,
+      "name": "Shelley Duvall",
+      "gender": "f",
+      "path": "/zwscEWl7QLiOsfsvzGXFjAQCVp3.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 524,
+      "name": "Natalie Portman",
+      "gender": "f",
+      "path": "/edPU5HxncLWa1YkgRPNkSd68ONG.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 56890,
+      "name": "Malcolm McDowell",
+      "gender": "m",
+      "path": "/hL8ep4Hqj6izX7IlzE7Bbcfq62w.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 204,
+      "name": "Kate Winslet",
+      "gender": "f",
+      "path": "/cPRq7uH3PIFcHilP15BrMKunink.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 934,
+      "name": "Russell Crowe",
+      "gender": "m",
+      "path": "/3IBZF0qCZMZ7zJYlgrH0sQzNZV.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 2219,
+      "name": "Tobey Maguire",
+      "gender": "m",
+      "path": "/s6PwSvq6gC7PGEjIku69tPbvR8M.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 172069,
+      "name": "Chadwick Boseman",
+      "gender": "m",
+      "path": "/nL16SKfyP1b7Hk6LsuWiqMfbdb8.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 62,
+      "name": "Bruce Willis",
+      "gender": "m",
+      "path": "/w3aXr1e7gQCn8MSp1vW4sXHn99P.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 1373737,
+      "name": "Florence Pugh",
+      "gender": "f",
+      "path": "/qqDsryavx9rwSMhDAxW6OC7oNQg.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 4783,
+      "name": "Sam Neill",
+      "gender": "m",
+      "path": "/iIfuxalf37xUayuGyK0zG7z6WEZ.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 2037,
+      "name": "Cillian Murphy",
+      "gender": "m",
+      "path": "/llkbyWKwpfowZ6C8peBjIV9jj99.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 18288,
+      "name": "Terrence Howard",
+      "gender": "m",
+      "path": "/eZ6uRZOYWZAyjNmWpDKGdLL6WUC.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 9976,
+      "name": "Henry Thomas",
+      "gender": "m",
+      "path": "/tyTcpTMIAyIIy30u8N59G0PI06f.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 3265,
+      "name": "Eli Wallach",
+      "gender": "m",
+      "path": "/tX1kYpW1K8XjEA3i9FXrgFqNAaw.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 8252,
+      "name": "William Holden",
+      "gender": "m",
+      "path": "/eMdXRtJVvescfdxHAINVf7dcpAV.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 8654,
+      "name": "Matthew Modine",
+      "gender": "m",
+      "path": "/z974QEHL12qUvLyk6hlWGAmDgom.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 1932,
+      "name": "Audrey Hepburn",
+      "gender": "f",
+      "path": "/wg3RRHA5jV755dV0ksQ9g0Nc2xE.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 1003,
+      "name": "Jean Reno",
+      "gender": "m",
+      "path": "/mw0EZJYz3kiFq9fNxsML773gotF.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 1117313,
+      "name": "John David Washington",
+      "gender": "m",
+      "path": "/27C77ni5XmlgkJVbomXPC4tHWVd.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 6355,
+      "name": "Roy Scheider",
+      "gender": "m",
+      "path": "/yyZ0DwUz3qAelJIUGVoOktGgMIh.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 51329,
+      "name": "Bradley Cooper",
+      "gender": "m",
+      "path": "/5Dhy50qOMOHfR1NZifKIfffjV9X.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 5248,
+      "name": "Lee J. Cobb",
+      "gender": "m",
+      "path": "/yxMxBvM0PZwu7YXQamG0kFwt9DZ.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 247,
+      "name": "William Sylvester",
+      "gender": "m",
+      "path": "/4NaExzBKqv4GPEfJ2w7S16MYS2y.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 3085,
+      "name": "James Caan",
+      "gender": "m",
+      "path": "/z2Lz3rtxZ7aJjzBUkCnExvo8stn.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 1064,
+      "name": "Crispin Glover",
+      "gender": "m",
+      "path": "/imBnLpSXvg61qDDdEfvL6R4ITKt.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 1283,
+      "name": "Helena Bonham Carter",
+      "gender": "f",
+      "path": "/hJMbNSPJ2PCahsP3rNEU39C8GWU.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 6383,
+      "name": "Aaron Eckhart",
+      "gender": "m",
+      "path": "/5EFQvRHlpP1Iaw2e6vjOaBny6DV.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 10722,
+      "name": "Graham Chapman",
+      "gender": "m",
+      "path": "/qmTXDGNxuuwQ4IGNHwxmCdjuTGk.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 12446,
+      "name": "Peter Sellers",
+      "gender": "m",
+      "path": "/sCVIv2DGoC9U16anTjLwMxKBPZ.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 3899,
+      "name": "Ken Watanabe",
+      "gender": "m",
+      "path": "/AqK1DSCibb8VuMO6t5qH1LVMIYG.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 585,
+      "name": "Rutger Hauer",
+      "gender": "m",
+      "path": "/xyag0LbjocTwx2Ht7B3RofvCNMT.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 1037,
+      "name": "Harvey Keitel",
+      "gender": "m",
+      "path": "/7P30hza1neYWW3r7rSQOC736K2Z.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 4029,
+      "name": "Bob Gunton",
+      "gender": "m",
+      "path": "/ulbVvuBToBN3aCGcV028hwO0MOP.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 19119,
+      "name": "Mélanie Laurent",
+      "gender": "f",
+      "path": "/i99ogEo4gQyanCmHWYYoS6hsUqL.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1489211,
+      "name": "Simu Liu",
+      "gender": "m",
+      "path": "/cCx2OghLj9KN73oyRZe92i2p3Ih.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 33,
+      "name": "Gary Sinise",
+      "gender": "m",
+      "path": "/olRjiV8ZhBixQiTvrGwXhpVXxsV.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 2176,
+      "name": "Tommy Lee Jones",
+      "gender": "m",
+      "path": "/mCiZNRAzbnPojJEZwVZWLw9kzxR.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 28846,
+      "name": "Alexander Skarsgård",
+      "gender": "m",
+      "path": "/yOzQcgu2y1ABr7azSCRqFxBMFdq.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 3037,
+      "name": "Richard Dreyfuss",
+      "gender": "m",
+      "path": "/q2BPu6zWwFtnzQfpl4fgbKqURXM.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 8487,
+      "name": "Gregory Peck",
+      "gender": "m",
+      "path": "/8EkjKu6OJPpEwpARpxVh6yd1f9k.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 222121,
+      "name": "Ben Schwartz",
+      "gender": "m",
+      "path": "/hWEQe66jXUAGVhbU5dy8s0IrrAQ.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 21007,
+      "name": "Jonah Hill",
+      "gender": "m",
+      "path": "/cymlWttB83MsAGR2EkTgANtjeRH.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1532,
+      "name": "Bill Murray",
+      "gender": "m",
+      "path": "/nnCsJc9x3ZiG3AFyiyc3FPehppy.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 228,
+      "name": "Ed Harris",
+      "gender": "m",
+      "path": "/kUbUA70WPiosPT4kBJMWtGk0ASd.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 2638,
+      "name": "Cary Grant",
+      "gender": "m",
+      "path": "/lcNAirMFcyM7WIiCmaabjbNZVOJ.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 54693,
+      "name": "Emma Stone",
+      "gender": "f",
+      "path": "/mstXxlDqhoK0s0molsNpskJ1wLH.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 530,
+      "name": "Carrie-Anne Moss",
+      "gender": "f",
+      "path": "/9zya72vRZYBQILfetACsnmCBgdj.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 650,
+      "name": "Karen Allen",
+      "gender": "f",
+      "path": "/eJszpndpRzrXbSlz7RUlApoTykn.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 2639,
+      "name": "Eva Marie Saint",
+      "gender": "f",
+      "path": "/nJgTHDaCA3yl8vDu3nP8S6qjhIx.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 5729,
+      "name": "Kim Novak",
+      "gender": "f",
+      "path": "/wQYlkzNBJkvFAY3R0FQZfwLhTDx.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 7303,
+      "name": "Vera Miles",
+      "gender": "f",
+      "path": "/9PDTsJnBfrAlvVPOBBFS3ehN8lD.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 10410,
+      "name": "Danny Lloyd",
+      "gender": "m",
+      "path": "/5pEmugZ6m25RB0cXbL4t5D4kZAO.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 118,
+      "name": "Geoffrey Rush",
+      "gender": "m",
+      "path": "/npXFjaFQzBNroCEPllGPTZ5IisA.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 3087,
+      "name": "Robert Duvall",
+      "gender": "m",
+      "path": "/xLDmYmyh3eZEarmJcpin7NlY8zu.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 52,
+      "name": "David Morse",
+      "gender": "m",
+      "path": "/A6zGbkFjM3uajIakgsSeNTmSKqY.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 7453,
+      "name": "Takashi Shimura",
+      "gender": "m",
+      "path": "/ydyAm2vyBbEPZRICIMqqjDm0NM9.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 1159,
+      "name": "Steven Bauer",
+      "gender": "m",
+      "path": "/eMSeKPgfilE2v5VcmwSt5pxbp0x.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 1954,
+      "name": "Billy Zane",
+      "gender": "m",
+      "path": "/wr4fuwLzQvW1G0MS7cmQ3ObFjvL.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 2264,
+      "name": "Patrick Magee",
+      "gender": "m",
+      "path": "/99xStF5zQy6qkDxLnIVaKD3urzI.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 6885,
+      "name": "Charlize Theron",
+      "gender": "f",
+      "path": "/gd7ShD0yt4bsR2STeQ19KQ6hvXL.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 3094,
+      "name": "Talia Shire",
+      "gender": "f",
+      "path": "/oktJmlLeyYKBCWPNjHskDwAfjct.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 4958,
+      "name": "Henry Fonda",
+      "gender": "m",
+      "path": "/6wXWsqSXF3wCsGcwVqiszy6RX9X.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 5293,
+      "name": "Willem Dafoe",
+      "gender": "m",
+      "path": "/ui8e4sgZAwMPi3hzEO53jyBJF9B.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 543261,
+      "name": "Karen Gillan",
+      "gender": "f",
+      "path": "/qYx8CflXVq48nGKX1IJsDrAj0sT.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 2692,
+      "name": "Robert Sean Leonard",
+      "gender": "m",
+      "path": "/jXehZM0AWLJ2OIz4o0jFtHEzcMI.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 135651,
+      "name": "Michael B. Jordan",
+      "gender": "m",
+      "path": "/515xNvaMC6xOEOlo0sFqW69ZqUH.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 5294,
+      "name": "Chiwetel Ejiofor",
+      "gender": "m",
+      "path": "/kq5DDnqqofoRI0t6ddtRlsJnNPT.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 13,
+      "name": "Albert Brooks",
+      "gender": "m",
+      "path": "/8iDSGu5l93N7benjf6b3AysBore.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 27972,
+      "name": "Josh Hutcherson",
+      "gender": "m",
+      "path": "/uSwSFPpVTmTc4GHq1nPGHYJ8axD.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1047649,
+      "name": "Ed Skrein",
+      "gender": "m",
+      "path": "/btJvbQbWf3ciYM4SM5tMWSJEkXX.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 8349,
+      "name": "Martin Sheen",
+      "gender": "m",
+      "path": "/m2Y3Q0uyuW6htrn2W9UWCWMkpZu.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 4173,
+      "name": "Anthony Hopkins",
+      "gender": "m",
+      "path": "/iaf7SHSkGDpnyrDh1Jolilwk2TD.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 4566,
+      "name": "Alan Rickman",
+      "gender": "m",
+      "path": "/1EearzPgXkmYFKvECfWNrctIFT9.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 4784,
+      "name": "Laura Dern",
+      "gender": "f",
+      "path": "/gB9PnGEvxKg33OSlcqptQwTBwPE.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 1229,
+      "name": "Jeff Bridges",
+      "gender": "m",
+      "path": "/xms1RAY6q7Lzp7wNeRCB0kzhucn.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 4959,
+      "name": "Claudia Cardinale",
+      "gender": "f",
+      "path": "/gbTVdZGrOwteJ7qYSzyn8XpUk0H.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 5081,
+      "name": "Emily Blunt",
+      "gender": "f",
+      "path": "/5nCSG5TL1bP1geD8aaBfaLnLLCD.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 37153,
+      "name": "Zoë Kravitz",
+      "gender": "f",
+      "path": "/n0mhAgmY6eJQmA7kaugsTZEJgHo.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 3150,
+      "name": "Tony Curtis",
+      "gender": "m",
+      "path": "/6Pj1XkYdI5Wc40Jl0UxJk8PPwlY.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 69597,
+      "name": "Drew Barrymore",
+      "gender": "f",
+      "path": "/8qvMFslwrC3w1OwJYqE3mHPvffr.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 3197,
+      "name": "Tom Sizemore",
+      "gender": "m",
+      "path": "/soINOuacuiThRb2LyPD4tTWve7C.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 9560,
+      "name": "Ellen Burstyn",
+      "gender": "f",
+      "path": "/zGihSIVRzwmCqilnA4PmNM4C2RT.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 140,
+      "name": "Lucy Liu",
+      "gender": "f",
+      "path": "/9nbtjqsx3De7hO2XDtrBQ7M9VCH.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 2059,
+      "name": "Adam Baldwin",
+      "gender": "m",
+      "path": "/lfbyJWNWGbiYfU0Yr1tjn6Trd2V.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 14276,
+      "name": "Gian Maria Volonté",
+      "gender": "m",
+      "path": "/xPwxiUgSnvqMvPTm2TlqTUskOJ.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 543530,
+      "name": "Dave Bautista",
+      "gender": "m",
+      "path": "/snk6JiXOOoRjPtHU5VMoy6qbd32.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 12248,
+      "name": "Alec Guinness",
+      "gender": "m",
+      "path": "/qaN3cZdd2pvKaOXIIJ5BXnbjPp3.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 5047,
+      "name": "Veronica Cartwright",
+      "gender": "f",
+      "path": "/1CiknHO8ssMM4bWPsIMMzCTVHeB.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 996701,
+      "name": "Miles Teller",
+      "gender": "m",
+      "path": "/kDf3sW3USjEBDQ3Ua7lbwOfwty6.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 6929,
+      "name": "Tippi Hedren",
+      "gender": "f",
+      "path": "/7BrleQqFVU4d0sMDDHLbeJfyqBf.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 7683,
+      "name": "Wendell Corey",
+      "gender": "m",
+      "path": "/tD2USnh2ItYSviS3L9dHKeztNGQ.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 8606,
+      "name": "Robert Shaw",
+      "gender": "m",
+      "path": "/c8SIbGEmGIfhD9bObSf4FELUEns.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 27105,
+      "name": "Ed Helms",
+      "gender": "m",
+      "path": "/gPZ8tZaNQGAc3KZRIPp9rgGbEnN.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 10206,
+      "name": "Carrie Henn",
+      "gender": "f",
+      "path": "/iNaYp4liKvKsEZp5g5xjd94OFCz.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 1370,
+      "name": "Brad Dourif",
+      "gender": "m",
+      "path": "/ex7AmuHM3owhUetYZAyOmN1ehWS.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 12021,
+      "name": "Mia Farrow",
+      "gender": "f",
+      "path": "/zzTi0ZFbeZG0OQj1dlT9U4iuQmD.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 8930,
+      "name": "John Cleese",
+      "gender": "m",
+      "path": "/nQpBf77cStmR35V0XOinm2zZMWG.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 13294,
+      "name": "Gene Kelly",
+      "gender": "m",
+      "path": "/g98yyY7oGrkocUxxJgOt82I7z6A.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 862,
+      "name": "George C. Scott",
+      "gender": "m",
+      "path": "/iZON8v2ExgNzY943W0UDWXeRZrz.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 3061,
+      "name": "Ewan McGregor",
+      "gender": "m",
+      "path": "/q2UDxfwWnmXTB7khOUF3J9puBVP.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 586,
+      "name": "Sean Young",
+      "gender": "f",
+      "path": "/yfJADYt6xYPpg1g7Z7TTW0bcL2s.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 25072,
+      "name": "Oscar Isaac",
+      "gender": "m",
+      "path": "/dW5U5yrIIPmMjRThR9KT2xH6nTz.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 1545693,
+      "name": "Zazie Beetz",
+      "gender": "f",
+      "path": "/sgxzT54GnvgeMnOZgpQQx9csAdd.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 1920,
+      "name": "Winona Ryder",
+      "gender": "f",
+      "path": "/8RVrlgtua8b53wmK7oZAAkm0N5O.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 3129,
+      "name": "Tim Roth",
+      "gender": "m",
+      "path": "/qSizF2i9gz6c6DbAC5RoIq8sVqX.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 1912381,
+      "name": "Xochitl Gomez",
+      "gender": "f",
+      "path": "/q39DOx44YHrGF1h88R9HxRNZS3.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 6649,
+      "name": "Gunnar Björnstrand",
+      "gender": "m",
+      "path": "/vy5Y0c1ACGCI6d4rVjmTM6HOqNN.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 8892,
+      "name": "Olivia Newton-John",
+      "gender": "f",
+      "path": "/pPgHm4ToBirjWcuOTrEMxS82stP.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 4810,
+      "name": "Rosie Perez",
+      "gender": "f",
+      "path": "/g6iJNyIhVDY5NxZU1jbKMjPnNYf.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 1337,
+      "name": "Tony Leung Chiu-wai",
+      "gender": "m",
+      "path": "/idGzkwbm0BiLdrrKfcXecFNXbDu.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 2888,
+      "name": "Will Smith",
+      "gender": "m",
+      "path": "/8TlKqbXYgHmmaEoPBJ7djJ8Rxxa.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 15556,
+      "name": "Rebecca Hall",
+      "gender": "f",
+      "path": "/coC58ANiDbqRIyle5zEl9QDektf.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 2090,
+      "name": "Kirk Douglas",
+      "gender": "m",
+      "path": "/t94It9bPI6uBvNuuQlQipyYyURC.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 689,
+      "name": "Kate Capshaw",
+      "gender": "f",
+      "path": "/nx3JwH8kwG5RXD3uSBUdNVcejki.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 1063,
+      "name": "Lea Thompson",
+      "gender": "f",
+      "path": "/85E9NTEfkRdUdK4kTrrnk5of25w.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 350,
+      "name": "Laura Linney",
+      "gender": "f",
+      "path": "/6I31xZxo9Hq6T0OhSwCUjHd8jkB.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 11477,
+      "name": "Ray Liotta",
+      "gender": "m",
+      "path": "/ve9sB0o1MYTaL2SXEisVW2RMkD5.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 11006,
+      "name": "James Marsden",
+      "gender": "m",
+      "path": "/lf7OnfKZnMgNh9b98764tqSocGK.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 652,
+      "name": "Paul Freeman",
+      "gender": "m",
+      "path": "/qrjgLfuNdXektuBwNL6onZBkbHw.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 707,
+      "name": "Dan Aykroyd",
+      "gender": "m",
+      "path": "/iVMmeVJx8IpCEjlGBZWzIWvX5Qo.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 5730,
+      "name": "Barbara Bel Geddes",
+      "gender": "f",
+      "path": "/99XLCtElLhFY7F7WwO6W4vigrN7.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 11084,
+      "name": "Kelly McGillis",
+      "gender": "f",
+      "path": "/5M1JlzKRECJCIENJrYBqSsSvUEw.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 7056,
+      "name": "Emma Thompson",
+      "gender": "f",
+      "path": "/zQ0hWHh3tzaOOziPbABQI8s9WCu.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 114,
+      "name": "Orlando Bloom",
+      "gender": "m",
+      "path": "/lwQoA0qJTCZ6l2FH6PjmhRQjiaB.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 1388593,
+      "name": "Jodie Comer",
+      "gender": "f",
+      "path": "/AfsBpnfw0E2h8NZK4zkFcOjYlEb.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 3092,
+      "name": "Diane Keaton",
+      "gender": "f",
+      "path": "/A8B3BsFgbmw2WEmJuQX38qeU9eR.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 5149,
+      "name": "Bonnie Hunt",
+      "gender": "f",
+      "path": "/tT9C6uLztgN8OxJULq6F9iEzqlA.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 1160,
+      "name": "Michelle Pfeiffer",
+      "gender": "f",
+      "path": "/8qwNMFzmM3BxGKIj1iIqiHHBpx3.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 17605,
+      "name": "Idris Elba",
+      "gender": "m",
+      "path": "/be1bVF7qGX91a6c5WeRPs5pKXln.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 2272,
+      "name": "Carl Duering",
+      "gender": "m",
+      "path": "/idrRJuQErZ2cj8F8II1LikeTgb1.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 1101,
+      "name": "Carl Weathers",
+      "gender": "m",
+      "path": "/9Tot1ywxTQA3vFCcAjyK6h9Dao3.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 3292,
+      "name": "Nicholas Hoult",
+      "gender": "m",
+      "path": "/pXm8GWTm9eIA8pUGOjvmYjlxamu.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 4521,
+      "name": "Burt Young",
+      "gender": "m",
+      "path": "/6QWnsSbjYog0D6hkPhg7Frty54D.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 4483,
+      "name": "Dustin Hoffman",
+      "gender": "m",
+      "path": "/yFjTzJHE6AFbwQifOlnNDzmiwlq.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 117642,
+      "name": "Jason Momoa",
+      "gender": "m",
+      "path": "/rsdpJXHtKDq4oAlWQyF01N4neBV.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 12094,
+      "name": "Jennifer Saunders",
+      "gender": "f",
+      "path": "/pTgxwHcz9L8SNVYvPJS0o0lgHya.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 935,
+      "name": "Connie Nielsen",
+      "gender": "f",
+      "path": "/gSQ3O3PJ6ly6nT63joOtfZyscFP.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 1036,
+      "name": "Cybill Shepherd",
+      "gender": "f",
+      "path": "/ci20y6ilSmiw759cUwQVheOqNaD.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 205,
+      "name": "Kirsten Dunst",
+      "gender": "f",
+      "path": "/yhLKGjuiMMdbGnFrR8AREkCZcVF.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 569,
+      "name": "Ethan Hawke",
+      "gender": "m",
+      "path": "/oojD9jSshvUT4t6AUySsBxoekHk.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 1590797,
+      "name": "Sadie Sink",
+      "gender": "f",
+      "path": "/k7rP0YqnZfOy2UUDHfAsretHBnk.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 1267329,
+      "name": "Lupita Nyong'o",
+      "gender": "f",
+      "path": "/y40Wu1T742kynOqtwXASc5Qgm49.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 53714,
+      "name": "Rachel McAdams",
+      "gender": "f",
+      "path": "/2zyOjda95OfAAsJvuwTV0UaznPZ.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 1896,
+      "name": "Don Cheadle",
+      "gender": "m",
+      "path": "/umhTmcVF26qZKEpSfG1ZNpcbs9D.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 349,
+      "name": "Scott Glenn",
+      "gender": "m",
+      "path": "/8DHORod2l6ZFS9KR0gNAAM3WZfI.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 7674,
+      "name": "Alexander Godunov",
+      "gender": "m",
+      "path": "/ubA1t1Rj3dpDZkgli5D17Py0OPh.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 7124,
+      "name": "Ray Milland",
+      "gender": "m",
+      "path": "/nqZGSLa9jS92hYlmkacFXxYwB2Y.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 1397778,
+      "name": "Anya Taylor-Joy",
+      "gender": "f",
+      "path": "/qYNofOjlRke2MlJVihmJmEdQI4v.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 11390,
+      "name": "Peter O'Toole",
+      "gender": "m",
+      "path": "/fElkV2pyiPfmvyhLUllKpyhG7L3.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 4785,
+      "name": "Jeff Goldblum",
+      "gender": "m",
+      "path": "/ceSmXnD0FUSTaq2WIrnZu9caL0t.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 2954,
+      "name": "Jeffrey Wright",
+      "gender": "m",
+      "path": "/yGcuHGW4glqRpOPxgiCvjcren7F.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 61303,
+      "name": "Dick Van Dyke",
+      "gender": "m",
+      "path": "/jXAeNx7mYdirzMHcqPyj5VXxcXi.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 9221,
+      "name": "Donald Pleasence",
+      "gender": "m",
+      "path": "/crtSwLnlrEidYFPupkVBSL9wK9Z.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 5469,
+      "name": "Ralph Fiennes",
+      "gender": "m",
+      "path": "/tJr9GcmGNHhLVVEH3i7QYbj6hBi.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 9978,
+      "name": "Robert MacNaughton",
+      "gender": "m",
+      "path": "/fYsyr42druY9iPNOiH7QsCob2TU.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 12833,
+      "name": "Edward Burns",
+      "gender": "m",
+      "path": "/pTLdPUSxDUcdmvy91LGCF3pk0AM.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 11701,
+      "name": "Angelina Jolie",
+      "gender": "f",
+      "path": "/bXNxIKcJ5cNNW8QFrBPWcfTSu9x.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 3151,
+      "name": "Jack Lemmon",
+      "gender": "m",
+      "path": "/7jWVWLr1VJqQrN3d4YJaATCIHRw.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 16309,
+      "name": "Marianne Koch",
+      "gender": "f",
+      "path": "/nwCYARNCREgUqY1tYio34nEWF4X.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 37366,
+      "name": "Linda Blair",
+      "gender": "f",
+      "path": "/diMBw4RF5HIFnBak6C2Obq3n2Dt.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 2535,
+      "name": "Vivica A. Fox",
+      "gender": "f",
+      "path": "/oIzevp0dqjIxqRQ2VoSzjiDCBt.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 587020,
+      "name": "Theo James",
+      "gender": "m",
+      "path": "/g4yeW1EgIpyht0fy1stv7EXUmPC.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 7132,
+      "name": "Vincent D'Onofrio",
+      "gender": "m",
+      "path": "/qkyiLolEqYMGH25xD4sFIXAjZQB.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 6941,
+      "name": "Cameron Diaz",
+      "gender": "f",
+      "path": "/tIWUyvmJayu8gtbrzCWC0L3H8kH.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 656,
+      "name": "Denholm Elliott",
+      "gender": "m",
+      "path": "/qqgkT4QMMUbiFztfcUVLPYRXAxD.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 6161,
+      "name": "Jennifer Connelly",
+      "gender": "f",
+      "path": "/bpILtSl6z5xc6YOAiPnDBlXDYMJ.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 2227,
+      "name": "Nicole Kidman",
+      "gender": "f",
+      "path": "/4KSQDodyBtTDMaREYgMdWD1LbH1.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 59174,
+      "name": "America Ferrera",
+      "gender": "f",
+      "path": "/wbh7DIXy2ZOPcufeK2HUlYXP3YT.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 3293,
+      "name": "Rachel Weisz",
+      "gender": "f",
+      "path": "/9tfHL5tholha1YF6bSKt422ETPM.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 1133349,
+      "name": "Elizabeth Debicki",
+      "gender": "f",
+      "path": "/sJxj44aKdY0pjSIgnxBgMWLrQmw.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 58225,
+      "name": "Zach Galifianakis",
+      "gender": "m",
+      "path": "/qsDfoUlRnXHUiqZeBPWHzmgmKGX.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 7071,
+      "name": "Louise Fletcher",
+      "gender": "f",
+      "path": "/hN15em5LqXqDe1QgDa6lXK9fx3z.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 8229,
+      "name": "Rod Taylor",
+      "gender": "m",
+      "path": "/nSpfs8lXHxWcksZW3qC9ArMLAqZ.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 3088,
+      "name": "Sterling Hayden",
+      "gender": "m",
+      "path": "/dCTe6BsGSp9QTcva2Pz4wbxxYMY.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 1933,
+      "name": "George Peppard",
+      "gender": "m",
+      "path": "/td2SN1HGqgGsWLi4YhReMYvH2ik.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 1812,
+      "name": "Michelle Williams",
+      "gender": "f",
+      "path": "/jn3BVMVbIptz2gc6Fhxo1qwJVvW.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 13295,
+      "name": "Donald O'Connor",
+      "gender": "m",
+      "path": "/sV7Dx16wcajPsxJItmW5dX4axoW.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 568657,
+      "name": "Sofia Boutella",
+      "gender": "f",
+      "path": "/lGFhhjcjARQCM8AiGidyyyfDowh.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 147,
+      "name": "Michael Madsen",
+      "gender": "m",
+      "path": "/fvr2EXEPrVwsF2JlfRp0Olbj4g8.jpg",
+      "tier": 3,
+      "era": "modern"
+    }
+  ]
+}

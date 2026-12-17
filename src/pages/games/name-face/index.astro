@@ -1,10 +1,14 @@
 ---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import Base from '../../../layouts/Base.astro';
 import NameFace from '../../../games/name-face/NameFace.svelte';
 import { localePath } from '../../../i18n/config.ts';
 import { useT } from '../../../i18n/index.ts';
 
 const t = useT();
+// Famous faces show TMDB photos, which needs the TMDB logo next to them.
+const famous = existsSync(join(process.cwd(), 'public', 'images', 'tmdb.svg'));
 ---
 
 <Base title={t('game.nameFace')} description={t('game.nameFace.description')}>
@@ -18,6 +22,6 @@ const t = useT();
     <h1 class="focus-hide mt-3 mb-5 text-[2rem] leading-tight font-extrabold tracking-[-0.015em]">
       {t('game.nameFace')}
     </h1>
-    <NameFace client:only="svelte" />
+    <NameFace client:only="svelte" {famous} />
   </main>
 </Base>

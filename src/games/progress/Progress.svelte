@@ -131,7 +131,11 @@
       case 'word-list':
         return `${t('game.wordList')} · ${t('words.size', { count: r.c.n })}${relaxed(r)}`;
       case 'name-face':
-        return `${t('game.nameFace')} · ${t('nf.pairs', { count: r.c.n })}${relaxed(r)}`;
+        return r.c.m === 'recall'
+          ? `${t('game.nameFace')} · ${t('nf.famous.tier', { n: r.c.tr ?? 1 })}${relaxed(r)}`
+          : `${t('game.nameFace')} · ${t('nf.pairs', { count: r.c.n })}${relaxed(r)}`;
+      case 'picture-recall':
+        return `${t('game.pictureRecall')} · ${t('pics.levelName', { n: r.c.l, count: r.m.k })}${relaxed(r)}`;
     }
   }
 
@@ -156,6 +160,8 @@
       case 'word-list':
       case 'name-face':
         return t('words.score', { n: r.m.f, total: r.c.n });
+      case 'picture-recall':
+        return t('words.score', { n: Math.max(0, r.m.h - r.m.fa), total: r.m.k });
     }
   }
 

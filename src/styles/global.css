@@ -264,6 +264,13 @@
     background: var(--surface-2);
     color: var(--ink);
   }
+  /* TMDB's logo, next to its photos and on About: small, never wider than its column. */
+  .tmdb-logo {
+    display: block;
+    flex: none;
+    height: 1rem;
+    width: auto;
+  }
   .btn-primary {
     display: inline-flex;
     min-height: 3rem;

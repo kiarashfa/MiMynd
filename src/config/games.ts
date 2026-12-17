@@ -64,6 +64,14 @@ export const games: GameEntry[] = [
     mark: 'Hi',
   },
   {
+    id: 'picture-recall',
+    name: 'game.pictureRecall',
+    detail: 'game.pictureRecall.detail',
+    area: 'memory',
+    path: 'games/picture-recall/',
+    mark: 'Pix',
+  },
+  {
     id: 'self-check',
     name: 'game.selfCheck',
     detail: 'game.selfCheck.detail',
@@ -79,6 +87,7 @@ export const gymGames: GymGame[] = [
   { id: 'spatial-span', domain: 'memory' },
   { id: 'word-list', domain: 'memory' },
   { id: 'name-face', domain: 'memory' },
+  { id: 'picture-recall', domain: 'memory' },
 ];
 
 export const gameName = (id: string): MessageKey | undefined =>

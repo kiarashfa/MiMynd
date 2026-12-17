@@ -18,6 +18,7 @@
   import { useT } from '../../i18n/index.ts';
   import NameFace from '../name-face/NameFace.svelte';
   import NBack from '../n-back/NBack.svelte';
+  import PictureRecall from '../picture-recall/PictureRecall.svelte';
   import ReadAloud from '../read-aloud/ReadAloud.svelte';
   import SpatialSpan from '../spatial-span/SpatialSpan.svelte';
   import WordList from '../word-list/WordList.svelte';
@@ -143,6 +144,8 @@
         <WordList mode="plan" quick={mode === 'quick'} onDone={next} />
       {:else if slots[step]?.gameId === 'name-face'}
         <NameFace mode="plan" quick={mode === 'quick'} onDone={next} />
+      {:else if slots[step]?.gameId === 'picture-recall'}
+        <PictureRecall mode="plan" quick={mode === 'quick'} onDone={next} />
       {/if}
     {/key}
   {/if}

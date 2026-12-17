@@ -29,13 +29,13 @@ export default defineConfig({
     },
   },
   // Content Security Policy as a <meta> tag (GitHub Pages cannot send headers). Astro adds the
-  // hashes of the page's own scripts and styles. Only the cloud save hosts are allowed beyond
-  // this site, and only for what cloud save needs.
+  // hashes of the page's own scripts and styles. Beyond this site, only the cloud save hosts (for
+  // what cloud save needs) and TMDB's image server (photos for famous faces) are allowed.
   security: {
     csp: {
       directives: [
         "default-src 'self'",
-        "img-src 'self' data: blob:",
+        "img-src 'self' data: blob: https://image.tmdb.org",
         "font-src 'self'",
         "connect-src 'self' https://accounts.google.com https://www.googleapis.com https://api.dropboxapi.com https://content.dropboxapi.com",
         'frame-src https://accounts.google.com',

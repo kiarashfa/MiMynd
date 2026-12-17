@@ -54,11 +54,24 @@ export interface WordListResult {
   ok: boolean;
 }
 
-/** Payload of a Name and Face round: set size, seed, mode; names right and how many of those were typed. */
+/**
+ * Payload of a Name and Face round: faces, seed and mode, and for famous faces the tier and the
+ * TMDB person ids shown (so the next rounds can avoid them); names right, how many of those were
+ * typed, and for famous faces how many people were not known.
+ */
 export interface NameFaceResult {
   g: 'name-face';
-  c: { n: number; s: string; m: 'learn' };
-  m: { f: number; ty: number };
+  c: { n: number; s: string; m: 'learn' | 'recall'; tr?: 1 | 2 | 3; p?: number[] };
+  m: { f: number; ty: number; u?: number };
+  pace: Pace;
+  ok: boolean;
+}
+
+/** Payload of a Picture Recall round: theme, level, seed, offline pictures; hits, false picks, pictures studied. */
+export interface PictureRecallResult {
+  g: 'picture-recall';
+  c: { t: 'food' | 'drinks' | 'cars'; l: number; s: string; o?: 1 };
+  m: { h: number; fa: number; k: number };
   pace: Pace;
   ok: boolean;
 }
@@ -69,7 +82,8 @@ export type GameResult =
   | NBackResult
   | SpatialSpanResult
   | WordListResult
-  | NameFaceResult;
+  | NameFaceResult
+  | PictureRecallResult;
 
 export interface StoredResult<R extends GameResult = GameResult> {
   id: string;

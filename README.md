@@ -25,7 +25,7 @@ The code is released under the [KFA Source-Available License 1.0](LICENSE). It i
 Third-party software, data and media are credited in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 > [!NOTE]
-> This is an independent project inspired by Prof. Ryuta Kawashima's workbook _Train Your Brain: 60 Days to a Better Brain_. It is not affiliated with or endorsed by him. MiMynd is a wellness habit app, not a medical device and not medical advice.
+> This is an independent project inspired by Prof. Ryuta Kawashima's workbook _Train Your Brain: 60 Days to a Better Brain_. It is not affiliated with or endorsed by him. MiMynd is a wellness habit app, not a medical device and not medical advice. This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
 
 ---
 
