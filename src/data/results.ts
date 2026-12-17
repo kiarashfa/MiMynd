@@ -1,0 +1,45 @@
+// Game results in the event log. Each finished run is one `result.recorded` event; personal bests,
+// medals and the next level are always worked out again from these events.
+
+import type { Format, InputMethod, Pace } from '../engine/math/scoring.ts';
+import { appendEvent, listEvents, type LogEvent } from './events.ts';
+
+/** Payload of a Speed Math result. Keys are short because the whole log is one save file. */
+export interface SpeedMathResult {
+  g: 'speed-math';
+  /** Sheet: format, problem count, level, seed. */
+  c: { f: Format; n: number; l: number; s: string };
+  /** Metrics: active ms, right first time (0 to 1, 3 decimals), wrong tries, pauses. */
+  m: { ms: number; ft: number; w: number; pz: number };
+  im: InputMethod;
+  pace: Pace;
+  ok: boolean;
+}
+
+export type GameResult = SpeedMathResult;
+
+export interface StoredResult<R extends GameResult = GameResult> {
+  id: string;
+  ts: number;
+  day: string;
+  r: R;
+}
+
+export const RESULT_VERSION = 1;
+
+export function recordResult(result: GameResult): Promise<LogEvent<GameResult>> {
+  return appendEvent('result.recorded', result, RESULT_VERSION);
+}
+
+/** Every result of one game, oldest first. */
+export async function listResults<G extends GameResult['g']>(
+  game: G,
+): Promise<StoredResult<Extract<GameResult, { g: G }>>[]> {
+  const events = await listEvents();
+  return events
+    .filter(
+      (e): e is LogEvent<GameResult> =>
+        e.t === 'result.recorded' && (e.p as GameResult | undefined)?.g === game,
+    )
+    .map((e) => ({ id: e.id, ts: e.ts, day: e.day, r: e.p as Extract<GameResult, { g: G }> }));
+}

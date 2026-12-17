@@ -14,9 +14,9 @@
 
 **MiMynd** is a web app for a short daily practice: a few minutes of simple math, reading aloud, and games for memory and attention. It builds on the idea from Prof. Ryuta Kawashima's workbook that simple tasks done quickly and often are what count, and it compares every result only with the user's own earlier results.
 
-The site has a home page that outlines the daily plan (Speed Math, one game for memory or attention, and Read Aloud) and an About page that explains where the idea comes from and what the app is not. It installs as an app on a phone or a computer and works offline.
+The site has a home page that outlines the daily plan (Speed Math, one game for memory or attention, and Read Aloud), a Practice page, and Speed Math itself: simple problems against the clock on a worksheet or as flashcards, with an on-screen keypad, gold, silver and bronze medals, personal bests, and a mix that adapts to recent results. An About page explains where the idea comes from and what the app is not. It installs as an app on a phone or a computer and works offline.
 
-Under the hood, it is a static Astro site in TypeScript, styled with Tailwind CSS and served from GitHub Pages. A service worker caches every page for offline use, and practice results go into an append-only event log in the browser's IndexedDB, ready to be saved as one file. Every build runs a type check, a formatting check and Playwright tests in Chrome, including accessibility checks with axe in light and dark mode.
+Under the hood, it is a static Astro site in TypeScript with Svelte for the exercise screens, styled with Tailwind CSS and served from GitHub Pages. Exercise logic is plain TypeScript with seeded random numbers, so every sheet can be rebuilt from its seed. A service worker caches every page for offline use, and practice results go into an append-only event log in the browser's IndexedDB, ready to be saved as one file. Every build runs a type check, a formatting check and Playwright tests in Chrome, including accessibility checks with axe in light and dark mode.
 
 ## License and credits
 

@@ -98,6 +98,10 @@
 }
 
 @layer components {
+  /* While an exercise runs, the page chrome steps aside so the whole keypad fits on a phone. */
+  body[data-focus] .focus-hide {
+    display: none !important;
+  }
   .skip-link {
     position: absolute;
     inset-inline-start: 1rem;
