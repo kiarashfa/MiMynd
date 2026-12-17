@@ -16,4 +16,7 @@ export const mainNav: NavItem[] = [
   { key: 'nav.you', path: 'user/', icon: 'you' },
 ];
 
-export const moreNav: { key: MessageKey; path: string }[] = [{ key: 'nav.about', path: 'about/' }];
+export const moreNav: { key: MessageKey; path: string }[] = [
+  { key: 'nav.learn', path: 'learn/' },
+  { key: 'nav.about', path: 'about/' },
+];

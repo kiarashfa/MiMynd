@@ -2,7 +2,17 @@
 // never depend on where they were earned. Each badge knows the day it was earned; one that is not
 // earned yet shows how far along it is.
 
+import { runReached } from './puzzle/streak.ts';
 import { addDays } from './sessions.ts';
+
+/** Days in a row of solving the daily puzzle for the puzzle badge. */
+export const PUZZLE_RUN = 7;
+
+function longestRun(days: readonly string[]): number {
+  let best = 0;
+  for (let n = 1; n <= days.length; n++) if (runReached(days, n)) best = n;
+  return best;
+}
 
 export interface BadgeFacts {
   /** Completed daily plans, oldest first. */
@@ -19,6 +29,8 @@ export interface BadgeFacts {
   played?: { id: string; day: string }[];
   /** Every exercise there is, for the badge that asks for all of them. */
   games?: readonly string[];
+  /** Days whose daily puzzle was solved on that same day. */
+  puzzleDays?: readonly string[];
 }
 
 export interface Badge {
@@ -85,6 +97,14 @@ export function badges(f: BadgeFacts): Badge[] {
     if (daysBetween(days[i - 1] as string, days[i] as string) >= COMEBACK_DAYS) comeback = days[i];
   }
   list.push({ id: 'comeback', earned: comeback, have: comeback ? 1 : 0, need: 1 });
+  if (f.puzzleDays) {
+    list.push({
+      id: 'puzzle-7',
+      earned: runReached(f.puzzleDays, PUZZLE_RUN),
+      have: Math.min(PUZZLE_RUN, longestRun(f.puzzleDays)),
+      need: PUZZLE_RUN,
+    });
+  }
   if (f.games?.length) {
     // Earned on the day the last exercise was played for the first time.
     const first = new Map<string, string>();

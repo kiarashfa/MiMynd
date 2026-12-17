@@ -20,6 +20,21 @@ const sections = [
       {t('practice.title')}
     </h1>
     <p class="mt-2 text-lg text-muted">{t('practice.lede')}</p>
+    <a
+      href={localePath('en', 'puzzle/', import.meta.env.BASE_URL)}
+      class="card mt-8 flex items-center gap-4 px-5 py-4 no-underline hover:bg-surface-2"
+    >
+      <span
+        class="grid size-11 shrink-0 place-items-center rounded-[0.875rem] bg-tint-memory text-lg font-extrabold text-memory"
+        aria-hidden="true"
+      >
+        ?
+      </span>
+      <span>
+        <strong class="block text-[1.0625rem] font-bold">{t('puzzle.title')}</strong>
+        <span class="text-[0.9375rem] text-muted">{t('practice.puzzle.detail')}</span>
+      </span>
+    </a>
     {sections.map(([area, heading]) => (
       <section>
         <h2 class="mt-8 text-sm font-bold text-muted">{t(heading)}</h2>

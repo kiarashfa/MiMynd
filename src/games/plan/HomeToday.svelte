@@ -14,11 +14,17 @@
   import { localePath } from '../../i18n/config.ts';
   import { useT, type MessageKey } from '../../i18n/index.ts';
   import { buildPlan, loadProgress } from './today.ts';
+  import { firstFinishes, listPuzzles } from '../../data/puzzles.ts';
+  import { puzzleFor } from '../../engine/puzzle/daily.ts';
+  import { formatClock } from '../../engine/math/scoring.ts';
 
   const t = useT();
   const locale = document.documentElement.lang || 'en';
   const href = (path: string) => localePath(locale, path, import.meta.env.BASE_URL);
   const today = localDate(new Date());
+  const todayPuzzle = puzzleFor(today);
+  /** Today's puzzle: undefined while open, the time when solved, '' when the answer was shown. */
+  let puzzleDone = $state<string | undefined>(undefined);
   let weekStart = $state(localeWeekStart(locale));
   const SNOOZE = 'mimynd:check-snooze';
   const BACKUP_SNOOZE = 'mimynd:backup-snooze';
@@ -56,6 +62,10 @@
   onMount(async () => {
     weekStart = weekStartFrom((await readSettings()).weekStart, locale);
     const activity = await listActivity();
+    void listPuzzles().then((l) => {
+      const f = firstFinishes(l).get(today);
+      puzzleDone = f ? (f.p.ok ? formatClock(f.p.ms) : '') : undefined;
+    });
     sessions = activity.sessions;
     checks = activity.checks.map((c) => c.ts);
     vacations = activity.vacations;
@@ -171,6 +181,29 @@
       <a class="text-link" href={href('play/?mode=quick')}>{t('home.quick')}</a>
     </p>
   {/if}
+
+  <a
+    class="card mt-4 flex items-center gap-4 px-5 py-4 no-underline hover:bg-surface-2"
+    href={href('puzzle/')}
+    data-puzzle-card
+  >
+    <span
+      class="grid size-10 shrink-0 place-items-center rounded-[0.875rem] bg-tint-memory font-bold text-memory"
+      aria-hidden="true">{puzzleDone === undefined ? '?' : '✓'}</span
+    >
+    <span>
+      <strong class="block text-[1.0625rem] font-bold"
+        >{t('home.puzzle', { kind: t(`puzzle.kind.${todayPuzzle.kind}` as MessageKey) })}</strong
+      >
+      <span class="text-[0.9375rem] text-muted">
+        {puzzleDone === undefined
+          ? t('home.puzzle.open')
+          : puzzleDone
+            ? t('puzzle.solvedIn', { time: puzzleDone })
+            : t('puzzle.shownAnswer')}
+      </span>
+    </span>
+  </a>
 
   <section class="card mt-4 px-5 py-4" aria-labelledby="today-week">
     <div class="mb-3 flex items-baseline justify-between gap-4">

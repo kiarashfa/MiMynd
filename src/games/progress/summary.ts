@@ -18,6 +18,8 @@ export interface Activity {
   sessions: Stored<SessionPayload>[];
   checks: Stored<SelfCheckPayload>[];
   vacations: VacationPayload[];
+  /** Days whose daily puzzle was solved that same day. */
+  puzzleDays?: string[];
 }
 
 export function summarize(a: Activity, today: string, weekStart: Weekday) {
@@ -35,6 +37,7 @@ export function summarize(a: Activity, today: string, weekStart: Weekday) {
       streak: timeline.steps,
       played: playedFacts(a.results, a.checks),
       games: games.map((g) => g.id),
+      puzzleDays: a.puzzleDays ?? [],
     }),
     tally: medalTally(a.results),
   };

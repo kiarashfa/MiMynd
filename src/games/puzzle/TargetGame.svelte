@@ -1,0 +1,163 @@
+<script lang="ts">
+  import type { DailyPuzzle } from '../../engine/puzzle/daily.ts';
+  import { apply, combine, makeTarget, solveTarget, type Op } from '../../engine/puzzle/target.ts';
+  import { useT } from '../../i18n/index.ts';
+
+  interface Props {
+    puzzle: DailyPuzzle;
+    onSolved: () => void;
+    onMistake: () => void;
+    reveal: boolean;
+  }
+  let { puzzle, onSolved, onMistake, reveal }: Props = $props();
+
+  const t = useT();
+  const SYMBOL: Record<Op, string> = { '+': '+', '-': '−', x: '×' };
+  const WORD: Record<Op, 'math.plus' | 'math.minus' | 'math.times'> = {
+    '+': 'math.plus',
+    '-': 'math.minus',
+    x: 'math.times',
+  };
+
+  // svelte-ignore state_referenced_locally
+  const p = makeTarget(puzzle.seed, puzzle.hard);
+  let tiles = $state<number[]>([...p.numbers]);
+  let history = $state<number[][]>([]);
+  let first = $state<number | null>(null);
+  let op = $state<Op | null>(null);
+  let note = $state('');
+  let done = $state(false);
+  const solution = solveTarget(p) ?? [];
+
+  function pickTile(i: number) {
+    if (done || reveal) return;
+    if (first === null || op === null) {
+      first = first === i ? null : i;
+      return;
+    }
+    if (i === first) return;
+    const a = tiles[first] as number;
+    const b = tiles[i] as number;
+    const next = combine(tiles, first, op, i);
+    if (!next) {
+      note = t('puzzle.target.notAllowed');
+      onMistake();
+      first = null;
+      op = null;
+      return;
+    }
+    history = [...history, tiles];
+    tiles = next;
+    note = `${a} ${SYMBOL[op]} ${b} = ${apply(a, op, b)}`;
+    first = null;
+    op = null;
+    if (tiles.includes(p.target)) {
+      done = true;
+      onSolved();
+    }
+  }
+
+  function undo() {
+    const last = history.at(-1);
+    if (!last) return;
+    tiles = last;
+    history = history.slice(0, -1);
+    first = null;
+    op = null;
+    note = '';
+  }
+
+  function reset() {
+    tiles = [...p.numbers];
+    history = [];
+    first = null;
+    op = null;
+    note = '';
+  }
+
+  /** A hint: the first step of a shortest way from the starting numbers. */
+  export function hint(): string {
+    reset();
+    const s = solution[0];
+    return s ? t('puzzle.target.hint', { a: s.a, op: SYMBOL[s.op], b: s.b, result: s.result }) : '';
+  }
+</script>
+
+<div class="space-y-5">
+  <div class="card px-5 py-5 text-center">
+    <p class="text-sm font-bold text-muted">{t('puzzle.target.goal')}</p>
+    <p class="text-[3.25rem] leading-none font-extrabold tabular-nums" data-target={p.target}>
+      {p.target}
+    </p>
+  </div>
+  {#if reveal}
+    <ol class="card space-y-1 px-5 py-4 text-lg tabular-nums">
+      {#each solution as s, i (i)}<li>{s.a} {SYMBOL[s.op]} {s.b} = {s.result}</li>{/each}
+    </ol>
+  {:else}
+    <div class="grid grid-cols-3 gap-2" role="group" aria-label={t('puzzle.target.numbers')}>
+      {#each tiles as n, i (`${i}:${n}:${tiles.length}`)}
+        <button
+          type="button"
+          class={['tile', first === i && 'chosen', n === p.target && 'hit']}
+          aria-pressed={first === i}
+          data-tile={n}
+          onclick={() => pickTile(i)}>{n}</button
+        >
+      {/each}
+    </div>
+    <div class="grid grid-cols-3 gap-2" role="group" aria-label={t('puzzle.target.ops')}>
+      {#each ['+', '-', 'x'] as const as o (o)}
+        <button
+          type="button"
+          class={['op', op === o && 'chosen']}
+          aria-pressed={op === o}
+          aria-label={t(WORD[o])}
+          disabled={first === null || done}
+          onclick={() => (op = op === o ? null : o)}>{SYMBOL[o]}</button
+        >
+      {/each}
+    </div>
+    <p class="min-h-[1.5em] text-center text-lg font-bold tabular-nums" aria-live="polite">
+      {note}
+    </p>
+    <div class="flex gap-3">
+      <button type="button" class="btn-secondary flex-1" onclick={undo} disabled={!history.length}
+        >{t('puzzle.undo')}</button
+      >
+      <button type="button" class="btn-secondary flex-1" onclick={reset}>{t('puzzle.reset')}</button
+      >
+    </div>
+    <p class="text-sm text-muted">{t('puzzle.target.how')}</p>
+  {/if}
+</div>
+
+<style>
+  .tile,
+  .op {
+    min-height: 3.75rem;
+    border-radius: 1rem;
+    background: var(--surface-2);
+    font-size: 1.625rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    touch-action: manipulation;
+  }
+  .op {
+    min-height: 3.25rem;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .op:disabled {
+    color: var(--muted);
+  }
+  .chosen {
+    background: var(--tint);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 3px var(--accent);
+  }
+  .hit {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+</style>

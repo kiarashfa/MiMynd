@@ -6,6 +6,8 @@
   import Sparkline from '../../components/Sparkline.svelte';
   import WeekRow from '../../components/WeekRow.svelte';
   import { games } from '../../config/games.ts';
+  import { listPuzzles } from '../../data/puzzles.ts';
+  import { solvedOnTheDay } from '../../engine/puzzle/streak.ts';
   import { listAllResults, type GameResult, type StoredResult } from '../../data/results.ts';
   import {
     listActivity,
@@ -51,6 +53,7 @@
   let sessions = $state<Stored<SessionPayload>[]>([]);
   let checks = $state<Stored<SelfCheckPayload>[]>([]);
   let vacations = $state<VacationPayload[]>([]);
+  let puzzleDays = $state<string[]>([]);
   let ready = $state(false);
 
   onMount(async () => {
@@ -60,6 +63,9 @@
     sessions = a.sessions;
     checks = a.checks;
     vacations = a.vacations;
+    puzzleDays = solvedOnTheDay(
+      (await listPuzzles()).map((x) => ({ day: x.day, d: x.p.d, ok: x.p.ok })),
+    );
     ready = true;
   });
 
@@ -77,6 +83,7 @@
       streak: timeline.steps,
       played: playedFacts(results, checks),
       games: games.map((g) => g.id),
+      puzzleDays,
     }),
   );
   const earned = $derived(

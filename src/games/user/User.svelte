@@ -16,6 +16,8 @@
   import { markChanged } from '../../lib/cloud/state.ts';
   import { listAllResults } from '../../data/results.ts';
   import { listActivity, recordVacation } from '../../data/sessions.ts';
+  import { listPuzzles } from '../../data/puzzles.ts';
+  import { solvedOnTheDay } from '../../engine/puzzle/streak.ts';
   import { DEFAULTS, readSettings, saveSetting, type Settings } from '../../data/settings.ts';
   import { localDate } from '../../engine/time.ts';
   import { localePath } from '../../i18n/config.ts';
@@ -62,16 +64,21 @@
   );
 
   async function load() {
-    const [p, s, results, a] = await Promise.all([
+    const [p, s, results, a, puzzles] = await Promise.all([
       readProfile(),
       readSettings(),
       listAllResults(),
       listActivity(),
+      listPuzzles(),
     ]);
     profile = p;
     name = p.name;
     settings = s;
-    activity = { results, ...a };
+    activity = {
+      results,
+      ...a,
+      puzzleDays: solvedOnTheDay(puzzles.map((x) => ({ day: x.day, d: x.p.d, ok: x.p.ok }))),
+    };
     backedUp = lastBackup();
     persisted = (await navigator.storage?.persisted?.()) ?? undefined;
     storePrefs(prefsFrom(s, p.name, p.picture));
