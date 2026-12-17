@@ -12,6 +12,8 @@
     type Profile,
   } from '../../data/profile.ts';
   import PicturePicker from './PicturePicker.svelte';
+  import CloudSave from './CloudSave.svelte';
+  import { markChanged } from '../../lib/cloud/state.ts';
   import { listAllResults } from '../../data/results.ts';
   import { listActivity, recordVacation } from '../../data/sessions.ts';
   import { DEFAULTS, readSettings, saveSetting, type Settings } from '../../data/settings.ts';
@@ -131,6 +133,7 @@
       return;
     }
     await load();
+    markChanged();
     importMessage =
       importMode === 'merge'
         ? t('user.import.merged', { count: result.added, total: result.total })
@@ -316,6 +319,7 @@
     <section id="data" class="card space-y-5 px-5 py-5" aria-labelledby="u-data">
       <h2 id="u-data" class="text-xl font-extrabold">{t('user.data')}</h2>
       <p>{t('user.data.lead')}</p>
+      <CloudSave onsynced={load} />
       <div>
         <p class="font-bold">
           {backedUp

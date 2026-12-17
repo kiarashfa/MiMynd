@@ -109,6 +109,26 @@ export default {
   'user.import.error.format':
     'This file comes from a newer version of MiMynd. Reload the app and try again.',
   'user.import.error.events': 'This file is damaged, so nothing was changed.',
+  'cloud.title': 'Cloud save',
+  'cloud.lead':
+    'Keep your progress in your own Google Drive or Dropbox, and use MiMynd on more than one device. MiMynd keeps one file in a private app folder of your account, straight from this browser.',
+  'cloud.connect': 'Connect {provider}',
+  'cloud.connected': 'Saving to {provider}',
+  'cloud.account': 'as {email}',
+  'cloud.saving': 'Saving',
+  'cloud.dot.saved': 'Everything is saved.',
+  'cloud.dot.pending': 'Changes are waiting to be saved.',
+  'cloud.dot.auth': 'Sign in again to keep saving: press Save now.',
+  'cloud.last': '(last saved {date})',
+  'cloud.save': 'Save now',
+  'cloud.disconnect': 'Disconnect',
+  'cloud.disconnected': 'Disconnected. The copy in your cloud stays there.',
+  'cloud.imported': {
+    one: 'Saved. 1 entry came in from your cloud.',
+    other: 'Saved. {count} entries came in from your cloud.',
+  },
+  'cloud.nothingNew': 'Saved.',
+  'cloud.failed': 'Cloud save did not work this time. Try again in a moment.',
   'user.storage': 'Storage',
   'user.storage.kept': 'The browser keeps this data even when space runs low.',
   'user.storage.maybe':

@@ -41,9 +41,9 @@ jobs:
       # SLOT: other checks before the build, one step each.
 
       - run: npm run build
-        # SLOT: optional build-time values, for example
-        # env:
-        #   GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+        env:
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          DROPBOX_APP_KEY: ${{ vars.DROPBOX_APP_KEY }}
 
       # Browser tests (test-core/): Google Chrome ships with the runner, nothing is installed.
       # SLOT: add `env: BASE_PATH: ...` where the tests need the Pages path (DrXRates, RisoVerse), and

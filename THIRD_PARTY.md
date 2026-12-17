@@ -21,6 +21,13 @@ MiMynd includes or relies on the third-party material listed here. Each item sta
 | --- | --- | --- |
 | Nunito Sans | OFL-1.1 | Self-hosted through [Fontsource](https://fontsource.org/fonts/nunito-sans) (`@fontsource-variable/nunito-sans`); also used, as `scripts/brand/fonts/`, to draw the social banner |
 
+## Data and services
+
+| Name | Used for | Terms |
+| --- | --- | --- |
+| Google Identity Services and Google Drive API | Optional cloud save of the visitor's own data to the visitor's own Google Drive (app data folder only) | [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy) |
+| Dropbox API | Optional cloud save of the visitor's own data to the visitor's own Dropbox (the app's own folder) | Dropbox's own terms for its API and accounts |
+
 ## License texts
 
 <details>

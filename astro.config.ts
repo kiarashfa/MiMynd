@@ -1,4 +1,4 @@
-import { defineConfig } from 'astro/config';
+import { defineConfig, envField } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import svelte from '@astrojs/svelte';
 import tailwindcss from '@tailwindcss/vite';
@@ -10,6 +10,47 @@ export default defineConfig({
   site: 'https://kiarashfa.github.io',
   base: '/MiMynd',
   trailingSlash: 'always',
+  // Cloud save ids. Read at build time from the environment (a local .env, or the repository
+  // variables in the deploy workflow). Both are public by design: they appear in the page.
+  env: {
+    schema: {
+      GOOGLE_CLIENT_ID: envField.string({
+        context: 'client',
+        access: 'public',
+        optional: true,
+        default: '',
+      }),
+      DROPBOX_APP_KEY: envField.string({
+        context: 'client',
+        access: 'public',
+        optional: true,
+        default: '',
+      }),
+    },
+  },
+  // Content Security Policy as a <meta> tag (GitHub Pages cannot send headers). Astro adds the
+  // hashes of the page's own scripts and styles. Only the cloud save hosts are allowed beyond
+  // this site, and only for what cloud save needs.
+  security: {
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "img-src 'self' data: blob:",
+        "font-src 'self'",
+        "connect-src 'self' https://accounts.google.com https://www.googleapis.com https://api.dropboxapi.com https://content.dropboxapi.com",
+        'frame-src https://accounts.google.com',
+        "worker-src 'self'",
+        "manifest-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ],
+      scriptDirective: { resources: ["'self'", 'https://accounts.google.com'] },
+      // Style attributes (CSS custom properties set on elements) are allowed; style elements are
+      // hashed.
+      styleDirective: { resources: ["'self'", { resource: "'unsafe-inline'", kind: 'attribute' }] },
+    },
+  },
   integrations: [
     sitemap(),
     svelte(),
