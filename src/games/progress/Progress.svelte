@@ -5,6 +5,7 @@
   import Radar from '../../components/Radar.svelte';
   import Sparkline from '../../components/Sparkline.svelte';
   import WeekRow from '../../components/WeekRow.svelte';
+  import { games } from '../../config/games.ts';
   import { listAllResults, type GameResult, type StoredResult } from '../../data/results.ts';
   import {
     listActivity,
@@ -28,6 +29,7 @@
     medalTally,
     personalBests,
     plateau,
+    playedFacts,
     points,
     speedMathMedal,
   } from './feeds.ts';
@@ -73,6 +75,8 @@
       bests: bestEvents(results),
       checks,
       streak: timeline.steps,
+      played: playedFacts(results, checks),
+      games: games.map((g) => g.id),
     }),
   );
   const earned = $derived(
@@ -136,6 +140,14 @@
           : `${t('game.nameFace')} · ${t('nf.pairs', { count: r.c.n })}${relaxed(r)}`;
       case 'picture-recall':
         return `${t('game.pictureRecall')} · ${t('pics.levelName', { n: r.c.l, count: r.m.k })}${relaxed(r)}`;
+      case 'go-no-go':
+        return `${t('game.goNoGo')} · ${t(r.im === 'touch' ? 'progress.input.touch' : 'progress.input.keyboard')}${relaxed(r)}`;
+      case 'trail-making': {
+        const p = key?.match(/^trail-making:([ab]):/)?.[1];
+        return `${t('game.trailMaking')}${p ? ` · ${t(p === 'a' ? 'trail.partA' : 'trail.partB')}` : ''}${relaxed(r)}`;
+      }
+      case 'visual-search':
+        return `${t('game.visualSearch')} · ${t('nback.level')} ${r.c.l}${relaxed(r)}`;
     }
   }
 
@@ -162,6 +174,18 @@
         return t('words.score', { n: r.m.f, total: r.c.n });
       case 'picture-recall':
         return t('words.score', { n: Math.max(0, r.m.h - r.m.fa), total: r.m.k });
+      case 'go-no-go':
+        return t('gng.ms', { ms: whole.format(r.m.rt) });
+      case 'trail-making': {
+        const p = key?.match(/^trail-making:([ab]):/)?.[1] as 'a' | 'b' | undefined;
+        if (p) return formatClock(r.m[p] ?? 0);
+        return [r.m.a, r.m.b]
+          .filter((v): v is number => !!v)
+          .map(formatClock)
+          .join(' · ');
+      }
+      case 'visual-search':
+        return t('search.seconds', { s: (r.m.ms / 1000).toFixed(1) });
     }
   }
 

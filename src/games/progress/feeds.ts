@@ -67,6 +67,15 @@ export function bestEntries(r: GameResult): BestEntry[] {
       return [{ key: nameFaceSeries(r), value: r.m.f }];
     case 'picture-recall':
       return [{ key: `picture-recall:${r.c.l}:${r.pace}`, value: r.m.h - r.m.fa }];
+    case 'go-no-go':
+      return [{ key: `go-no-go:${r.im}:${r.pace}`, value: -r.m.rt }];
+    case 'trail-making':
+      return (['a', 'b'] as const).flatMap((p) => {
+        const ms = r.m[p];
+        return ms ? [{ key: `trail-making:${p}:${r.im}:${r.pace}`, value: -ms }] : [];
+      });
+    case 'visual-search':
+      return [{ key: `visual-search:${r.c.l}:${r.im}:${r.pace}`, value: -r.m.ms }];
   }
 }
 
@@ -120,6 +129,53 @@ export function points(
             ts,
           });
       }
+    } else if (r.g === 'go-no-go') {
+      out.push(
+        {
+          axis: 'speed',
+          group: 'go-no-go-rt',
+          series: `go-no-go:rt:${r.im}:${r.pace}`,
+          better: 'lower',
+          value: r.m.rt,
+          ts,
+        },
+        {
+          axis: 'attention',
+          group: 'go-no-go-accuracy',
+          series: `go-no-go:acc:${r.pace}`,
+          better: 'higher',
+          value: r.m.acc,
+          ts,
+        },
+      );
+    } else if (r.g === 'trail-making') {
+      if (r.m.a)
+        out.push({
+          axis: 'speed',
+          group: 'trail-a',
+          series: `trail-making:a:${r.im}:${r.pace}`,
+          better: 'lower',
+          value: r.m.a,
+          ts,
+        });
+      if (r.m.b)
+        out.push({
+          axis: 'attention',
+          group: 'trail-b',
+          series: `trail-making:b:${r.im}:${r.pace}`,
+          better: 'lower',
+          value: r.m.b,
+          ts,
+        });
+    } else if (r.g === 'visual-search') {
+      out.push({
+        axis: 'attention',
+        group: 'visual-search',
+        series: `visual-search:${r.c.l}:${r.im}:${r.pace}`,
+        better: 'lower',
+        value: r.m.ms,
+        ts,
+      });
     } else if (r.g === 'picture-recall') {
       out.push({
         axis: 'recall',
@@ -240,6 +296,17 @@ export function plateau(results: readonly StoredResult[]): number | undefined {
     } else since += 1;
   }
   return since >= PLATEAU_RUNS ? since : undefined;
+}
+
+/** Every exercise played, oldest first: game results and self-checks. */
+export function playedFacts(
+  results: readonly StoredResult[],
+  checks: readonly Stored<SelfCheckPayload>[],
+): { id: string; day: string; ts: number }[] {
+  return [
+    ...results.map(({ r, day, ts }) => ({ id: r.g as string, day, ts })),
+    ...checks.map(({ day, ts }) => ({ id: 'self-check', day, ts })),
+  ].sort((a, b) => a.ts - b.ts);
 }
 
 export function medalFacts(results: readonly StoredResult[]): BadgeFacts['medals'] {

@@ -16,7 +16,10 @@
   import { localDate } from '../../engine/time.ts';
   import { localePath } from '../../i18n/config.ts';
   import { useT } from '../../i18n/index.ts';
+  import GoNoGo from '../go-no-go/GoNoGo.svelte';
   import NameFace from '../name-face/NameFace.svelte';
+  import TrailMaking from '../trail-making/TrailMaking.svelte';
+  import VisualSearch from '../visual-search/VisualSearch.svelte';
   import NBack from '../n-back/NBack.svelte';
   import PictureRecall from '../picture-recall/PictureRecall.svelte';
   import ReadAloud from '../read-aloud/ReadAloud.svelte';
@@ -146,6 +149,12 @@
         <NameFace mode="plan" quick={mode === 'quick'} onDone={next} />
       {:else if slots[step]?.gameId === 'picture-recall'}
         <PictureRecall mode="plan" quick={mode === 'quick'} onDone={next} />
+      {:else if slots[step]?.gameId === 'go-no-go'}
+        <GoNoGo mode="plan" quick={mode === 'quick'} onDone={next} />
+      {:else if slots[step]?.gameId === 'trail-making'}
+        <TrailMaking mode="plan" quick={mode === 'quick'} onDone={next} />
+      {:else if slots[step]?.gameId === 'visual-search'}
+        <VisualSearch mode="plan" quick={mode === 'quick'} onDone={next} />
       {/if}
     {/key}
   {/if}

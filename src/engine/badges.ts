@@ -15,6 +15,10 @@ export interface BadgeFacts {
   checks: { day: string }[];
   /** Weeks that reached the streak threshold, with the run length then. */
   streak: { day: string; run: number }[];
+  /** Exercises played, oldest first (any number of times each). */
+  played?: { id: string; day: string }[];
+  /** Every exercise there is, for the badge that asks for all of them. */
+  games?: readonly string[];
 }
 
 export interface Badge {
@@ -81,5 +85,18 @@ export function badges(f: BadgeFacts): Badge[] {
     if (daysBetween(days[i - 1] as string, days[i] as string) >= COMEBACK_DAYS) comeback = days[i];
   }
   list.push({ id: 'comeback', earned: comeback, have: comeback ? 1 : 0, need: 1 });
+  if (f.games?.length) {
+    // Earned on the day the last exercise was played for the first time.
+    const first = new Map<string, string>();
+    for (const p of f.played ?? []) if (!first.has(p.id)) first.set(p.id, p.day);
+    const have = f.games.filter((g) => first.has(g));
+    const days = have.map((g) => first.get(g) as string).sort();
+    list.push({
+      id: 'all-games',
+      earned: have.length === f.games.length ? days.at(-1) : undefined,
+      have: have.length,
+      need: f.games.length,
+    });
+  }
   return list;
 }

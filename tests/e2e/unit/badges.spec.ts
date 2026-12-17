@@ -75,3 +75,28 @@ test('personal bests, leaps after a plateau, and points for the profile', () => 
   expect(pts.find((p) => p.axis === 'attention')?.value).toBeCloseTo(1.5);
   expect(pts.filter((p) => p.axis === 'speed')).toHaveLength(2);
 });
+
+test('the every-exercise badge counts each exercise once and is earned on the last new one', () => {
+  const games = ['speed-math', 'read-aloud', 'n-back'];
+  const base = { sessions: [], medals: [], bests: [], checks: [], streak: [], games };
+  const find = (played: { id: string; day: string }[]) =>
+    badges({ ...base, played }).find((b) => b.id === 'all-games');
+  expect(find([])).toMatchObject({ have: 0, need: 3, earned: undefined });
+  expect(
+    find([
+      { id: 'speed-math', day: '2027-01-01' },
+      { id: 'speed-math', day: '2027-01-02' },
+      { id: 'read-aloud', day: '2027-01-03' },
+    ]),
+  ).toMatchObject({ have: 2, earned: undefined });
+  expect(
+    find([
+      { id: 'speed-math', day: '2027-01-01' },
+      { id: 'read-aloud', day: '2027-01-03' },
+      { id: 'n-back', day: '2027-01-05' },
+      { id: 'n-back', day: '2027-01-09' },
+    ]),
+  ).toMatchObject({ have: 3, earned: '2027-01-05' });
+  expect(badges(base).some((b) => b.id === 'all-games')).toBe(true);
+  expect(badges({ ...base, games: undefined }).some((b) => b.id === 'all-games')).toBe(false);
+});

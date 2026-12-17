@@ -10,7 +10,8 @@ import type {
 import { badges } from '../../engine/badges.ts';
 import type { Weekday } from '../../engine/sessions.ts';
 import { DEFAULT_THRESHOLD, streakTimeline } from '../../engine/streak.ts';
-import { bestEvents, medalFacts, medalTally } from './feeds.ts';
+import { games } from '../../config/games.ts';
+import { bestEvents, medalFacts, medalTally, playedFacts } from './feeds.ts';
 
 export interface Activity {
   results: StoredResult[];
@@ -32,6 +33,8 @@ export function summarize(a: Activity, today: string, weekStart: Weekday) {
       bests: bestEvents(a.results),
       checks: a.checks,
       streak: timeline.steps,
+      played: playedFacts(a.results, a.checks),
+      games: games.map((g) => g.id),
     }),
     tally: medalTally(a.results),
   };

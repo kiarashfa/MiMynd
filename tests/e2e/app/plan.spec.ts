@@ -95,7 +95,7 @@ test('quick mode runs the plan, resumes after a reload, and marks the day on Hom
   page,
 }) => {
   // On this date the second slot goes to Word List (the pick is seeded by the date).
-  await page.clock.install({ time: new Date('2027-01-07T09:00:00') });
+  await page.clock.install({ time: new Date('2027-01-02T09:00:00') });
   await page.goto('./');
   await expect(page.getByText('0 practice days')).toBeVisible();
   await expect(page.getByText('For memory. The games take turns.')).toBeVisible();

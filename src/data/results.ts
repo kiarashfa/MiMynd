@@ -76,6 +76,36 @@ export interface PictureRecallResult {
   ok: boolean;
 }
 
+/** Payload of a Go / No-Go round: trials and seed; hits, misses, false alarms, median reaction ms, accuracy. */
+export interface GoNoGoResult {
+  g: 'go-no-go';
+  c: { n: number; s: string };
+  m: { h: number; mi: number; fa: number; rt: number; acc: number };
+  im: InputMethod;
+  pace: Pace;
+  ok: boolean;
+}
+
+/** Payload of a Trail Making run: seed and parts played; ms and wrong taps for part A and part B. */
+export interface TrailResult {
+  g: 'trail-making';
+  c: { s: string; p: 'AB' | 'A' };
+  m: { a?: number; b?: number; ea: number; eb: number };
+  im: InputMethod;
+  pace: Pace;
+  ok: boolean;
+}
+
+/** Payload of a Visual Search round: level, boards and seed; median ms to find, share found on the first tap, wrong taps. */
+export interface SearchResult {
+  g: 'visual-search';
+  c: { l: number; n: number; s: string };
+  m: { ms: number; ft: number; w: number };
+  im: InputMethod;
+  pace: Pace;
+  ok: boolean;
+}
+
 export type GameResult =
   | SpeedMathResult
   | ReadAloudResult
@@ -83,7 +113,10 @@ export type GameResult =
   | SpatialSpanResult
   | WordListResult
   | NameFaceResult
-  | PictureRecallResult;
+  | PictureRecallResult
+  | GoNoGoResult
+  | TrailResult
+  | SearchResult;
 
 export interface StoredResult<R extends GameResult = GameResult> {
   id: string;

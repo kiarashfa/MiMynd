@@ -72,6 +72,30 @@ export const games: GameEntry[] = [
     mark: 'Pix',
   },
   {
+    id: 'go-no-go',
+    name: 'game.goNoGo',
+    detail: 'game.goNoGo.detail',
+    area: 'attention',
+    path: 'games/go-no-go/',
+    mark: '●',
+  },
+  {
+    id: 'trail-making',
+    name: 'game.trailMaking',
+    detail: 'game.trailMaking.detail',
+    area: 'attention',
+    path: 'games/trail-making/',
+    mark: '1·2',
+  },
+  {
+    id: 'visual-search',
+    name: 'game.visualSearch',
+    detail: 'game.visualSearch.detail',
+    area: 'attention',
+    path: 'games/visual-search/',
+    mark: '◌',
+  },
+  {
     id: 'self-check',
     name: 'game.selfCheck',
     detail: 'game.selfCheck.detail',
@@ -88,6 +112,9 @@ export const gymGames: GymGame[] = [
   { id: 'word-list', domain: 'memory' },
   { id: 'name-face', domain: 'memory' },
   { id: 'picture-recall', domain: 'memory' },
+  { id: 'go-no-go', domain: 'attention' },
+  { id: 'trail-making', domain: 'attention' },
+  { id: 'visual-search', domain: 'attention' },
 ];
 
 export const gameName = (id: string): MessageKey | undefined =>
