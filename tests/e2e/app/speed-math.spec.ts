@@ -1,23 +1,11 @@
 // Speed Math in the built site: full runs by keyboard and by keypad, pausing, stored results and
 // personal bests. Source modules are served as plain JavaScript to read the stored results.
 
-import fs from 'node:fs';
-import { stripTypeScriptTypes } from 'node:module';
-import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-
-const SRC = path.resolve('src');
+import { serveSource } from '../helpers/source.ts';
 
 // Full runs include a 3 second countdown and a short wait per problem.
 test.describe.configure({ timeout: 60_000 });
-
-async function serveSource(page: Page) {
-  await page.route('**/__src__/**', async (route) => {
-    const rel = new URL(route.request().url()).pathname.split('/__src__/')[1] ?? '';
-    const body = stripTypeScriptTypes(fs.readFileSync(path.join(SRC, rel), 'utf8'));
-    await route.fulfill({ contentType: 'text/javascript', body });
-  });
-}
 
 async function currentAnswer(page: Page): Promise<number> {
   const el = page.locator('[data-current]');

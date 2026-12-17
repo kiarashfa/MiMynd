@@ -32,4 +32,28 @@ for (const scheme of ['light', 'dark'] as const) {
     await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
     expect(await audit(page)).toEqual([]);
   });
+
+  test(`Home, the plan, Read Aloud and the self-check pass axe, ${scheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+    await page.goto('./');
+    await expect(page.getByText("Today's plan", { exact: true })).toBeVisible();
+    expect(await audit(page)).toEqual([]);
+
+    await page.goto('play/');
+    await expect(page.getByRole('button', { name: 'Start' })).toBeVisible();
+    expect(await audit(page)).toEqual([]);
+
+    await page.goto('games/read-aloud/');
+    await page.getByRole('button', { name: 'Show the passage' }).click();
+    await expect(page.getByRole('button', { name: 'Done' })).toBeVisible();
+    expect(await audit(page)).toEqual([]);
+
+    await page.goto('games/self-check/');
+    expect(await audit(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Begin' }).click();
+    await page.getByRole('button', { name: 'Skip this part' }).click();
+    await page.getByRole('button', { name: 'Go' }).click();
+    await expect(page.getByRole('list', { name: 'Color words' })).toBeVisible();
+    expect(await audit(page)).toEqual([]);
+  });
 }

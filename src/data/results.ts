@@ -2,6 +2,7 @@
 // medals and the next level are always worked out again from these events.
 
 import type { Format, InputMethod, Pace } from '../engine/math/scoring.ts';
+import type { PassageLength } from '../engine/reading.ts';
 import { appendEvent, listEvents, type LogEvent } from './events.ts';
 
 /** Payload of a Speed Math result. Keys are short because the whole log is one save file. */
@@ -16,7 +17,15 @@ export interface SpeedMathResult {
   ok: boolean;
 }
 
-export type GameResult = SpeedMathResult;
+/** Payload of a Read Aloud result: passage id (or 'own' for pasted text), words, length; ms and words per minute. */
+export interface ReadAloudResult {
+  g: 'read-aloud';
+  c: { p: string; w: number; len: PassageLength | 'own' };
+  m: { ms: number; wpm: number };
+  ok: boolean;
+}
+
+export type GameResult = SpeedMathResult | ReadAloudResult;
 
 export interface StoredResult<R extends GameResult = GameResult> {
   id: string;

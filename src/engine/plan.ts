@@ -77,3 +77,22 @@ export function dailyPlan(input: PlanInput): PlanSlot[] {
   slots.push({ slot: 3, gameId: 'read-aloud' });
   return slots;
 }
+
+/** Quick mode: a short worksheet and one short game, or a short reading when there is no game. */
+export function quickPlan(pick: GymPick | undefined): PlanSlot[] {
+  const slots: PlanSlot[] = [{ slot: 1, gameId: 'speed-math' }];
+  if (pick) slots.push({ slot: 2, gameId: pick.gameId, domain: pick.domain, reason: pick.reason });
+  else slots.push({ slot: 3, gameId: 'read-aloud' });
+  return slots;
+}
+
+/** Rough minutes per exercise, for "about N minutes" on Home. */
+export const MINUTES: Record<string, { standard: number; quick: number }> = {
+  'speed-math': { standard: 2, quick: 1 },
+  'read-aloud': { standard: 1, quick: 1 },
+};
+export const GYM_MINUTES = { standard: 2, quick: 1 };
+
+export function planMinutes(slots: readonly PlanSlot[], mode: 'standard' | 'quick'): number {
+  return slots.reduce((sum, s) => sum + (MINUTES[s.gameId]?.[mode] ?? GYM_MINUTES[mode]), 0);
+}

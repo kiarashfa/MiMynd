@@ -1,0 +1,130 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import WeekRow from '../../components/WeekRow.svelte';
+  import { gameName, games } from '../../config/games.ts';
+  import { listActivity, type SessionPayload, type Stored } from '../../data/sessions.ts';
+  import { planMinutes, type PlanSlot } from '../../engine/plan.ts';
+  import { checkDue, localeWeekStart, weekOf } from '../../engine/sessions.ts';
+  import { localDate } from '../../engine/time.ts';
+  import { localePath } from '../../i18n/config.ts';
+  import { useT, type MessageKey } from '../../i18n/index.ts';
+  import { buildPlan, loadProgress } from './today.ts';
+
+  const t = useT();
+  const locale = document.documentElement.lang || 'en';
+  const href = (path: string) => localePath(locale, path, import.meta.env.BASE_URL);
+  const today = localDate(new Date());
+  const SNOOZE = 'mimynd:check-snooze';
+
+  let sessions = $state<Stored<SessionPayload>[]>([]);
+  let checks = $state<number[]>([]);
+  let slots = $state<PlanSlot[]>([]);
+  let step = $state(0);
+  let snoozed = $state(false);
+  let ready = $state(false);
+
+  const practiced = $derived(new Set(sessions.map((s) => s.day)));
+  const doneToday = $derived(practiced.has(today));
+  const week = $derived(weekOf(today, localeWeekStart(locale)));
+  const daysThisWeek = $derived(week.filter((d) => practiced.has(d)).length);
+  const due = $derived(
+    checkDue(
+      sessions.map((s) => s.ts),
+      checks,
+    ) && !snoozed,
+  );
+  const detail = (id: string): MessageKey | undefined => games.find((g) => g.id === id)?.detail;
+
+  onMount(async () => {
+    const activity = await listActivity();
+    sessions = activity.sessions;
+    checks = activity.checks.map((c) => c.ts);
+    slots = buildPlan('standard', sessions, today);
+    const saved = loadProgress(today);
+    step = saved?.mode === 'standard' ? saved.step : 0;
+    try {
+      snoozed = localStorage.getItem(SNOOZE) === today;
+    } catch {
+      snoozed = false;
+    }
+    ready = true;
+  });
+
+  function snooze() {
+    snoozed = true;
+    try {
+      localStorage.setItem(SNOOZE, today);
+    } catch {
+      // Hidden for this visit only.
+    }
+  }
+</script>
+
+{#if ready}
+  <section class="card mt-8 px-5 pt-2 pb-5" aria-labelledby="today-plan">
+    <div class="flex items-baseline justify-between gap-4 pt-4 pb-1">
+      <h2 id="today-plan" class="text-sm font-bold text-muted">{t('home.plan')}</h2>
+      <p class="text-sm text-muted">
+        {t('home.minutes', { count: planMinutes(slots, 'standard') })}
+      </p>
+    </div>
+    <ol>
+      {#each slots as slot, i (slot.gameId)}
+        {@const name = gameName(slot.gameId)}
+        {@const more = detail(slot.gameId)}
+        <li class="flex items-center gap-4 border-b border-line py-3.5 last:border-b-0">
+          <span
+            class={[
+              'grid size-10 shrink-0 place-items-center rounded-[0.875rem] font-bold',
+              doneToday || i < step
+                ? 'bg-accent text-on-accent'
+                : slot.slot === 2
+                  ? 'bg-tint-memory text-memory'
+                  : 'bg-tint text-accent',
+            ]}
+            aria-hidden="true">{doneToday || i < step ? '✓' : i + 1}</span
+          >
+          <span>
+            <strong class="block text-[1.0625rem] font-bold">{name ? t(name) : slot.gameId}</strong>
+            {#if more}<span class="text-[0.9375rem] text-muted">{t(more)}</span>{/if}
+          </span>
+        </li>
+      {/each}
+    </ol>
+    {#if doneToday}
+      <p class="mt-3 font-bold">{t('home.doneToday')}</p>
+      <a class="btn-primary mt-4 w-full" href={href('practice/')}>{t('plan.more')}</a>
+    {:else}
+      <a class="btn-primary mt-3 w-full text-lg" href={href('play/')}
+        >{step > 0 ? t('home.continue') : t('home.start')}</a
+      >
+    {/if}
+  </section>
+  {#if !doneToday}
+    <p class="mt-3 text-center text-[0.9375rem] text-muted">
+      {t('home.quick.lead')}
+      <a class="text-link" href={href('play/?mode=quick')}>{t('home.quick')}</a>
+    </p>
+  {/if}
+
+  <section class="card mt-4 px-5 py-4" aria-labelledby="today-week">
+    <div class="mb-3 flex items-baseline justify-between gap-4">
+      <h2 id="today-week" class="text-sm font-bold text-muted">{t('home.week')}</h2>
+      <p class="text-sm text-muted">{t('home.week.days', { count: daysThisWeek })}</p>
+    </div>
+    <WeekRow days={week} {practiced} {today} {locale} />
+  </section>
+
+  {#if due}
+    <section class="card mt-4 px-5 py-4" aria-labelledby="today-check">
+      <h2 id="today-check" class="font-bold">{t('home.check.title')}</h2>
+      <p class="mt-1 text-muted">{t('home.check.body')}</p>
+      <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <a class="btn-primary" href={href('games/self-check/')}>{t('home.check.go')}</a>
+        <button type="button" class="text-link min-h-12" onclick={snooze}
+          >{t('home.check.later')}</button
+        >
+      </div>
+    </section>
+  {/if}
+{/if}

@@ -5,6 +5,11 @@ import { localePath } from '../../i18n/config.ts';
 import { useT } from '../../i18n/index.ts';
 
 const t = useT();
+const sections = [
+  ['calculation', 'practice.calculation'],
+  ['reading', 'practice.reading'],
+  ['check', 'practice.check'],
+] as const;
 ---
 
 <Base title={t('practice.title')} description={t('practice.description')}>
@@ -13,29 +18,36 @@ const t = useT();
       {t('practice.title')}
     </h1>
     <p class="mt-2 text-lg text-muted">{t('practice.lede')}</p>
-    <h2 class="mt-8 text-sm font-bold text-muted">{t('practice.calculation')}</h2>
-    <ul class="mt-3 grid gap-3 sm:grid-cols-2">
-      {games
-        .filter((g) => g.area === 'calculation')
-        .map((g) => (
-          <li>
-            <a
-              href={localePath('en', g.path, import.meta.env.BASE_URL)}
-              class="card flex h-full items-center gap-4 px-5 py-4 no-underline hover:bg-surface-2"
-            >
-              <span
-                class="grid size-11 shrink-0 place-items-center rounded-[0.875rem] bg-tint text-lg font-extrabold text-accent"
-                aria-hidden="true"
-              >
-                +
-              </span>
-              <span>
-                <strong class="block text-[1.0625rem] font-bold">{t(g.name)}</strong>
-                <span class="text-[0.9375rem] text-muted">{t(g.detail)}</span>
-              </span>
-            </a>
-          </li>
-        ))}
-    </ul>
+    {sections.map(([area, heading]) => (
+      <section>
+        <h2 class="mt-8 text-sm font-bold text-muted">{t(heading)}</h2>
+        <ul class="mt-3 grid gap-3 sm:grid-cols-2">
+          {games
+            .filter((g) => g.area === area)
+            .map((g) => (
+              <li>
+                <a
+                  href={localePath('en', g.path, import.meta.env.BASE_URL)}
+                  class="card flex h-full items-center gap-4 px-5 py-4 no-underline hover:bg-surface-2"
+                >
+                  <span
+                    class:list={[
+                      'grid size-11 shrink-0 place-items-center rounded-[0.875rem] text-lg font-extrabold',
+                      area === 'check' ? 'bg-tint-memory text-memory' : 'bg-tint text-accent',
+                    ]}
+                    aria-hidden="true"
+                  >
+                    {g.mark}
+                  </span>
+                  <span>
+                    <strong class="block text-[1.0625rem] font-bold">{t(g.name)}</strong>
+                    <span class="text-[0.9375rem] text-muted">{t(g.detail)}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+        </ul>
+      </section>
+    ))}
   </main>
 </Base>

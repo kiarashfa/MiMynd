@@ -35,6 +35,14 @@
     type SheetKey,
   } from './history.ts';
 
+  interface Props {
+    /** `plan`: one worksheet of `planCount` problems inside the daily plan, then `onDone`. */
+    mode?: 'free' | 'plan';
+    planCount?: number;
+    onDone?: () => void;
+  }
+  let { mode = 'free', planCount = 20, onDone }: Props = $props();
+
   const t = useT();
   const locale = document.documentElement.lang || 'en';
   const decimal = new Intl.NumberFormat(locale, {
@@ -56,7 +64,8 @@
 
   let phase = $state<Phase>('intro');
   let format = $state<Format>('sheet');
-  let count = $state<number>(20);
+  // svelte-ignore state_referenced_locally
+  let count = $state<number>(mode === 'plan' ? planCount : 20);
   let history = $state<StoredResult<SpeedMathResult>[]>([]);
 
   const level = $derived(levelFor(history));
@@ -333,29 +342,37 @@
         <li>{t('speed.tip.keys')}</li>
       </ul>
 
-      <fieldset>
-        <legend class="mb-2 text-sm font-bold text-muted">{t('speed.format')}</legend>
-        <div class="grid grid-cols-2 gap-2">
-          {#each ['sheet', 'cards'] as const as f (f)}
-            <label class="choice">
-              <input type="radio" name="sm-format" value={f} bind:group={format} class="sr-only" />
-              <span>{t(f === 'sheet' ? 'speed.format.sheet' : 'speed.format.cards')}</span>
-            </label>
-          {/each}
-        </div>
-      </fieldset>
+      {#if mode === 'free'}
+        <fieldset>
+          <legend class="mb-2 text-sm font-bold text-muted">{t('speed.format')}</legend>
+          <div class="grid grid-cols-2 gap-2">
+            {#each ['sheet', 'cards'] as const as f (f)}
+              <label class="choice">
+                <input
+                  type="radio"
+                  name="sm-format"
+                  value={f}
+                  bind:group={format}
+                  class="sr-only"
+                />
+                <span>{t(f === 'sheet' ? 'speed.format.sheet' : 'speed.format.cards')}</span>
+              </label>
+            {/each}
+          </div>
+        </fieldset>
 
-      <fieldset>
-        <legend class="mb-2 text-sm font-bold text-muted">{t('speed.length')}</legend>
-        <div class="grid grid-cols-3 gap-2">
-          {#each LENGTHS as n (n)}
-            <label class="choice">
-              <input type="radio" name="sm-length" value={n} bind:group={count} class="sr-only" />
-              <span>{n}</span>
-            </label>
-          {/each}
-        </div>
-      </fieldset>
+        <fieldset>
+          <legend class="mb-2 text-sm font-bold text-muted">{t('speed.length')}</legend>
+          <div class="grid grid-cols-3 gap-2">
+            {#each LENGTHS as n (n)}
+              <label class="choice">
+                <input type="radio" name="sm-length" value={n} bind:group={count} class="sr-only" />
+                <span>{n}</span>
+              </label>
+            {/each}
+          </div>
+        </fieldset>
+      {/if}
 
       <dl class="card divide-y divide-line px-5">
         <div class="flex justify-between gap-4 py-3">
@@ -529,16 +546,24 @@
         })}
       </p>
 
-      <div class="flex flex-col gap-3 sm:flex-row">
-        <button type="button" class="btn-primary flex-1" onclick={start}>{t('speed.again')}</button>
-        <button
-          type="button"
-          class="min-h-12 flex-1 rounded-[1.125rem] bg-surface-2 px-6 font-bold"
-          onclick={stop}
+      {#if mode === 'plan'}
+        <button type="button" class="btn-primary w-full" onclick={() => onDone?.()}
+          >{t('plan.continue')}</button
         >
-          {t('speed.change')}
-        </button>
-      </div>
+      {:else}
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <button type="button" class="btn-primary flex-1" onclick={start}
+            >{t('speed.again')}</button
+          >
+          <button
+            type="button"
+            class="min-h-12 flex-1 rounded-[1.125rem] bg-surface-2 px-6 font-bold"
+            onclick={stop}
+          >
+            {t('speed.change')}
+          </button>
+        </div>
+      {/if}
     </section>
   {/if}
 </div>

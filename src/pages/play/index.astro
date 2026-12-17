@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import PlanRunner from '../../games/plan/PlanRunner.svelte';
+import { useT } from '../../i18n/index.ts';
+
+const t = useT();
+---
+
+<Base title={t('plan.title')} description={t('plan.description')}>
+  <main id="main" class="mx-auto w-full max-w-2xl px-5 pt-4 pb-12 md:px-0 md:pt-10">
+    <h1 class="focus-hide mb-4 text-[2rem] leading-tight font-extrabold tracking-[-0.015em]">
+      {t('plan.title')}
+    </h1>
+    <PlanRunner client:only="svelte" />
+  </main>
+</Base>
