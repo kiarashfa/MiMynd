@@ -16,7 +16,11 @@
   import { localDate } from '../../engine/time.ts';
   import { localePath } from '../../i18n/config.ts';
   import { useT } from '../../i18n/index.ts';
+  import NameFace from '../name-face/NameFace.svelte';
+  import NBack from '../n-back/NBack.svelte';
   import ReadAloud from '../read-aloud/ReadAloud.svelte';
+  import SpatialSpan from '../spatial-span/SpatialSpan.svelte';
+  import WordList from '../word-list/WordList.svelte';
   import SpeedMath from '../speed-math/SpeedMath.svelte';
   import { buildPlan, clearProgress, loadProgress, saveProgress } from './today.ts';
 
@@ -131,6 +135,14 @@
         <SpeedMath mode="plan" planCount={mode === 'quick' ? 10 : 20} onDone={next} />
       {:else if slots[step]?.gameId === 'read-aloud'}
         <ReadAloud mode="plan" length={mode === 'quick' ? 'short' : 'medium'} onDone={next} />
+      {:else if slots[step]?.gameId === 'n-back'}
+        <NBack mode="plan" quick={mode === 'quick'} onDone={next} />
+      {:else if slots[step]?.gameId === 'spatial-span'}
+        <SpatialSpan mode="plan" quick={mode === 'quick'} onDone={next} />
+      {:else if slots[step]?.gameId === 'word-list'}
+        <WordList mode="plan" quick={mode === 'quick'} onDone={next} />
+      {:else if slots[step]?.gameId === 'name-face'}
+        <NameFace mode="plan" quick={mode === 'quick'} onDone={next} />
       {/if}
     {/key}
   {/if}

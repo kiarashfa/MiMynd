@@ -25,7 +25,51 @@ export interface ReadAloudResult {
   ok: boolean;
 }
 
-export type GameResult = SpeedMathResult | ReadAloudResult;
+/** Payload of an N-Back round: level, scored trials, seed; hits, misses, false alarms, accuracy, d prime. */
+export interface NBackResult {
+  g: 'n-back';
+  c: { n: number; t: number; s: string };
+  m: { h: number; mi: number; fa: number; acc: number; d: number };
+  im: InputMethod;
+  pace: Pace;
+  ok: boolean;
+}
+
+/** Payload of a Spatial Span run: seed and directions played; longest forward and backward spans. */
+export interface SpatialSpanResult {
+  g: 'spatial-span';
+  c: { s: string; d: 'f' | 'b' | 'fb' };
+  m: { f?: number; b?: number };
+  im: InputMethod;
+  pace: Pace;
+  ok: boolean;
+}
+
+/** Payload of a Word-List Recall run: list size and seed; words found and entries that matched none. */
+export interface WordListResult {
+  g: 'word-list';
+  c: { n: number; s: string };
+  m: { f: number; x: number };
+  pace: Pace;
+  ok: boolean;
+}
+
+/** Payload of a Name and Face round: set size, seed, mode; names right and how many of those were typed. */
+export interface NameFaceResult {
+  g: 'name-face';
+  c: { n: number; s: string; m: 'learn' };
+  m: { f: number; ty: number };
+  pace: Pace;
+  ok: boolean;
+}
+
+export type GameResult =
+  | SpeedMathResult
+  | ReadAloudResult
+  | NBackResult
+  | SpatialSpanResult
+  | WordListResult
+  | NameFaceResult;
 
 export interface StoredResult<R extends GameResult = GameResult> {
   id: string;

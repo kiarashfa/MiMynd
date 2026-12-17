@@ -145,7 +145,13 @@
           >
           <span>
             <strong class="block text-[1.0625rem] font-bold">{name ? t(name) : slot.gameId}</strong>
-            {#if more}<span class="text-[0.9375rem] text-muted">{t(more)}</span>{/if}
+            {#if slot.reason && slot.domain}
+              <span class="text-[0.9375rem] text-muted"
+                >{t(`plan.why.${slot.reason}`, {
+                  domain: t(`plan.domain.${slot.domain}`),
+                })}</span
+              >
+            {:else if more}<span class="text-[0.9375rem] text-muted">{t(more)}</span>{/if}
           </span>
         </li>
       {/each}

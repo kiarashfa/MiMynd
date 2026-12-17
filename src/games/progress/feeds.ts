@@ -10,10 +10,18 @@ import type {
 import type { SelfCheckPayload, Stored } from '../../data/sessions.ts';
 import type { BadgeFacts } from '../../engine/badges.ts';
 import { medalFor, targetsFor, type Medal } from '../../engine/math/scoring.ts';
+import { effectiveLevel } from '../../engine/nback.ts';
 import type { Axis, Point } from '../../engine/profile.ts';
 
-/** Axes that have at least one feed today. Working memory joins with the memory games. */
-export const FED_AXES: Axis[] = ['speed', 'calculation', 'reading', 'recall', 'attention'];
+/** Axes that have at least one feed today. */
+export const FED_AXES: Axis[] = [
+  'speed',
+  'calculation',
+  'reading',
+  'workingMemory',
+  'recall',
+  'attention',
+];
 
 /** Runs on one sheet without a new best before a best counts as a leap. */
 export const PLATEAU_RUNS = 8;
@@ -29,14 +37,33 @@ export function speedMathMedal(r: SpeedMathResult): Medal | null {
 const smKey = (r: SpeedMathResult) => `speed-math:${r.c.f}:${r.c.n}:${r.im}:${r.pace}`;
 const raKey = (r: ReadAloudResult) => `read-aloud:${r.c.len}`;
 
-/** The series a result belongs to for personal bests, or undefined when it has none. */
-export function bestKey(r: GameResult): string | undefined {
-  if (r.g === 'speed-math') return smKey(r);
-  return r.c.len === 'own' ? undefined : raKey(r);
+export interface BestEntry {
+  /** The series, for example `speed-math:sheet:20:touch:standard` or `spatial-span:b:standard`. */
+  key: string;
+  /** Higher is better. */
+  value: number;
 }
 
-/** Higher is better for this result's main figure. */
-const score = (r: GameResult) => (r.g === 'speed-math' ? -r.m.ms : r.m.wpm);
+/** The personal-best series a result counts for (a Spatial Span run can count for two). */
+export function bestEntries(r: GameResult): BestEntry[] {
+  switch (r.g) {
+    case 'speed-math':
+      return [{ key: smKey(r), value: -r.m.ms }];
+    case 'read-aloud':
+      return r.c.len === 'own' ? [] : [{ key: raKey(r), value: r.m.wpm }];
+    case 'n-back':
+      return [{ key: `n-back:${r.pace}`, value: effectiveLevel(r.c.n, r.m.acc) }];
+    case 'spatial-span':
+      return (['f', 'b'] as const).flatMap((d) => {
+        const span = r.m[d];
+        return span ? [{ key: `spatial-span:${d}:${r.pace}`, value: span }] : [];
+      });
+    case 'word-list':
+      return [{ key: `word-list:${r.c.n}:${r.pace}`, value: r.m.f }];
+    case 'name-face':
+      return [{ key: `name-face:${r.c.n}:${r.pace}`, value: r.m.f }];
+  }
+}
 
 export function points(
   results: readonly StoredResult[],
@@ -56,13 +83,54 @@ export function points(
         value: spp,
         ts,
       });
-    } else if (r.c.len !== 'own') {
+    } else if (r.g === 'read-aloud') {
+      if (r.c.len !== 'own')
+        out.push({
+          axis: 'reading',
+          group: 'read-aloud',
+          series: raKey(r),
+          better: 'higher',
+          value: r.m.wpm,
+          ts,
+        });
+    } else if (r.g === 'n-back') {
       out.push({
-        axis: 'reading',
-        group: 'read-aloud',
-        series: raKey(r),
+        axis: 'workingMemory',
+        group: 'n-back',
+        series: `n-back:${r.pace}`,
         better: 'higher',
-        value: r.m.wpm,
+        value: effectiveLevel(r.c.n, r.m.acc),
+        ts,
+      });
+    } else if (r.g === 'spatial-span') {
+      for (const d of ['f', 'b'] as const) {
+        const span = r.m[d];
+        if (span)
+          out.push({
+            axis: 'workingMemory',
+            group: `spatial-span-${d}`,
+            series: `spatial-span:${d}:${r.pace}`,
+            better: 'higher',
+            value: span,
+            ts,
+          });
+      }
+    } else if (r.g === 'name-face') {
+      out.push({
+        axis: 'recall',
+        group: 'name-face',
+        series: `name-face:${r.c.n}:${r.pace}`,
+        better: 'higher',
+        value: r.m.f,
+        ts,
+      });
+    } else {
+      out.push({
+        axis: 'recall',
+        group: 'word-list',
+        series: `word-list:${r.c.n}:${r.pace}`,
+        better: 'higher',
+        value: r.m.f,
         ts,
       });
     }
@@ -121,18 +189,18 @@ export function bestEvents(results: readonly StoredResult[]): BestEvent[] {
   const since = new Map<string, number>();
   const events: BestEvent[] = [];
   for (const { r, day } of results) {
-    const key = bestKey(r);
-    if (!key || !r.ok) continue;
-    const previous = best.get(key);
-    const value = score(r);
-    if (previous === undefined) {
-      best.set(key, value);
-      since.set(key, 0);
-    } else if (value > previous) {
-      events.push({ day, key, leap: (since.get(key) ?? 0) >= PLATEAU_RUNS });
-      best.set(key, value);
-      since.set(key, 0);
-    } else since.set(key, (since.get(key) ?? 0) + 1);
+    if (!r.ok) continue;
+    for (const { key, value } of bestEntries(r)) {
+      const previous = best.get(key);
+      if (previous === undefined) {
+        best.set(key, value);
+        since.set(key, 0);
+      } else if (value > previous) {
+        events.push({ day, key, leap: (since.get(key) ?? 0) >= PLATEAU_RUNS });
+        best.set(key, value);
+        since.set(key, 0);
+      } else since.set(key, (since.get(key) ?? 0) + 1);
+    }
   }
   return events;
 }
@@ -141,18 +209,19 @@ export function bestEvents(results: readonly StoredResult[]): BestEvent[] {
 export function plateau(results: readonly StoredResult[]): number | undefined {
   const counts = new Map<string, number>();
   for (const { r } of results) {
-    const key = bestKey(r);
-    if (key && r.ok) counts.set(key, (counts.get(key) ?? 0) + 1);
+    if (!r.ok) continue;
+    for (const { key } of bestEntries(r)) counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   const top = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
   if (!top) return undefined;
   let bestValue = -Infinity;
   let since = 0;
   for (const { r } of results) {
-    if (!r.ok || bestKey(r) !== top) continue;
-    const value = score(r);
-    if (value > bestValue) {
-      bestValue = value;
+    if (!r.ok) continue;
+    const entry = bestEntries(r).find((e) => e.key === top);
+    if (!entry) continue;
+    if (entry.value > bestValue) {
+      bestValue = entry.value;
       since = 0;
     } else since += 1;
   }
@@ -176,13 +245,14 @@ export function medalTally(results: readonly StoredResult[]): Record<Medal, numb
 /** Best value per series, for the personal bests list. */
 export function personalBests(
   results: readonly StoredResult[],
-): { key: string; result: GameResult }[] {
-  const best = new Map<string, GameResult>();
+): { key: string; value: number; result: GameResult }[] {
+  const best = new Map<string, { value: number; result: GameResult }>();
   for (const { r } of results) {
-    const key = bestKey(r);
-    if (!key || !r.ok) continue;
-    const current = best.get(key);
-    if (!current || score(r) > score(current)) best.set(key, r);
+    if (!r.ok) continue;
+    for (const { key, value } of bestEntries(r)) {
+      const current = best.get(key);
+      if (!current || value > current.value) best.set(key, { value, result: r });
+    }
   }
-  return [...best.entries()].map(([key, result]) => ({ key, result }));
+  return [...best.entries()].map(([key, b]) => ({ key, ...b }));
 }

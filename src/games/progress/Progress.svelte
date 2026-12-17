@@ -106,18 +106,57 @@
     shown.map((a) => `${axisName(a.axis)} ${shownIndex(a.index ?? 100)}`).join(', '),
   );
 
-  function resultLabel(r: GameResult): string {
-    if (r.g === 'speed-math') {
-      const format = t(r.c.f === 'sheet' ? 'speed.format.sheet' : 'speed.format.cards');
-      const input = t(r.im === 'touch' ? 'progress.input.touch' : 'progress.input.keyboard');
-      return `${t('game.speedMath')} · ${format} · ${r.c.n} · ${input}${r.pace === 'relaxed' ? ` · ${t('progress.relaxed')}` : ''}`;
+  const percent = new Intl.NumberFormat(locale, { style: 'percent' });
+  const relaxed = (r: GameResult) =>
+    'pace' in r && r.pace === 'relaxed' ? ` · ${t('progress.relaxed')}` : '';
+  /** The span direction a personal-best key is about, if any. */
+  const keyDirection = (key?: string) =>
+    key?.match(/^spatial-span:([fb]):/)?.[1] as 'f' | 'b' | undefined;
+
+  function resultLabel(r: GameResult, key?: string): string {
+    switch (r.g) {
+      case 'speed-math': {
+        const format = t(r.c.f === 'sheet' ? 'speed.format.sheet' : 'speed.format.cards');
+        const input = t(r.im === 'touch' ? 'progress.input.touch' : 'progress.input.keyboard');
+        return `${t('game.speedMath')} · ${format} · ${r.c.n} · ${input}${relaxed(r)}`;
+      }
+      case 'read-aloud':
+        return `${t('game.readAloud')} · ${t(`read.length.${r.c.len}` as MessageKey)}`;
+      case 'n-back':
+        return `${t('game.nBack')}${relaxed(r)}`;
+      case 'spatial-span': {
+        const d = keyDirection(key);
+        return `${t('game.spatialSpan')}${d ? ` · ${t(d === 'f' ? 'span.forward' : 'span.backward')}` : ''}${relaxed(r)}`;
+      }
+      case 'word-list':
+        return `${t('game.wordList')} · ${t('words.size', { count: r.c.n })}${relaxed(r)}`;
+      case 'name-face':
+        return `${t('game.nameFace')} · ${t('nf.pairs', { count: r.c.n })}${relaxed(r)}`;
     }
-    return `${t('game.readAloud')} · ${t(`read.length.${r.c.len}` as MessageKey)}`;
   }
 
-  function resultFigure(r: GameResult): string {
-    if (r.g === 'speed-math') return formatClock(r.m.ms);
-    return t('read.wpm.short', { wpm: whole.format(r.m.wpm) });
+  function resultFigure(r: GameResult, key?: string): string {
+    switch (r.g) {
+      case 'speed-math':
+        return formatClock(r.m.ms);
+      case 'read-aloud':
+        return t('read.wpm.short', { wpm: whole.format(r.m.wpm) });
+      case 'n-back':
+        return t('nback.figure', { n: r.c.n, percent: percent.format(r.m.acc) });
+      case 'spatial-span': {
+        const d = keyDirection(key);
+        if (d) return t('span.blocks', { count: r.m[d] ?? 0 });
+        return [
+          r.m.f ? `${t('span.forward')} ${r.m.f}` : '',
+          r.m.b ? `${t('span.backward')} ${r.m.b}` : '',
+        ]
+          .filter(Boolean)
+          .join(' · ');
+      }
+      case 'word-list':
+      case 'name-face':
+        return t('words.score', { n: r.m.f, total: r.c.n });
+    }
   }
 
   function badgeName(b: Badge) {
@@ -208,8 +247,8 @@
           <ul class="mt-2 divide-y divide-line">
             {#each bests as b (b.key)}
               <li class="flex justify-between gap-3 py-2 text-[0.9375rem]">
-                <span>{resultLabel(b.result)}</span><b class="tabular-nums"
-                  >{resultFigure(b.result)}</b
+                <span>{resultLabel(b.result, b.key)}</span><b class="tabular-nums"
+                  >{resultFigure(b.result, b.key)}</b
                 >
               </li>
             {/each}

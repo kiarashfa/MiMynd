@@ -32,6 +32,38 @@ export const games: GameEntry[] = [
     mark: 'Aa',
   },
   {
+    id: 'n-back',
+    name: 'game.nBack',
+    detail: 'game.nBack.detail',
+    area: 'memory',
+    path: 'games/n-back/',
+    mark: 'N',
+  },
+  {
+    id: 'spatial-span',
+    name: 'game.spatialSpan',
+    detail: 'game.spatialSpan.detail',
+    area: 'memory',
+    path: 'games/spatial-span/',
+    mark: '∴',
+  },
+  {
+    id: 'word-list',
+    name: 'game.wordList',
+    detail: 'game.wordList.detail',
+    area: 'memory',
+    path: 'games/word-list/',
+    mark: 'abc',
+  },
+  {
+    id: 'name-face',
+    name: 'game.nameFace',
+    detail: 'game.nameFace.detail',
+    area: 'memory',
+    path: 'games/name-face/',
+    mark: 'Hi',
+  },
+  {
     id: 'self-check',
     name: 'game.selfCheck',
     detail: 'game.selfCheck.detail',
@@ -42,7 +74,12 @@ export const games: GameEntry[] = [
 ];
 
 /** Brain Gym games that can fill the second slot of the daily plan. */
-export const gymGames: GymGame[] = [];
+export const gymGames: GymGame[] = [
+  { id: 'n-back', domain: 'memory' },
+  { id: 'spatial-span', domain: 'memory' },
+  { id: 'word-list', domain: 'memory' },
+  { id: 'name-face', domain: 'memory' },
+];
 
 export const gameName = (id: string): MessageKey | undefined =>
   games.find((g) => g.id === id)?.name;

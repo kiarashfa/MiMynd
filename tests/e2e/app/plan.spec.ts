@@ -94,19 +94,22 @@ test('the self-check runs its three parts, forgives a typo and stores the result
 test('quick mode runs the plan, resumes after a reload, and marks the day on Home', async ({
   page,
 }) => {
+  // On this date the second slot goes to Word List (the pick is seeded by the date).
+  await page.clock.install({ time: new Date('2027-01-06T09:00:00') });
   await page.goto('./');
   await expect(page.getByText('0 practice days')).toBeVisible();
+  await expect(page.getByText('For memory. The games take turns.')).toBeVisible();
   await page.getByRole('link', { name: 'Quick mode, about 2 minutes' }).click();
   await expect(page).toHaveURL(/play\/\?mode=quick/);
   await playSpeedMath(page, 10);
   await page.getByRole('button', { name: 'Continue' }).click();
 
-  // Leaving and coming back continues with the second step.
+  // Leaving and coming back continues with the second step: a short word list.
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Show the passage' })).toBeVisible();
-  await page.getByRole('button', { name: 'Show the passage' }).click();
-  await page.waitForTimeout(500);
-  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByRole('button', { name: 'Show 10 words' })).toBeVisible();
+  await page.getByRole('button', { name: 'Show 10 words' }).click();
+  await page.getByRole('button', { name: 'I am ready to write' }).click();
+  await page.getByRole('button', { name: 'That is all I remember' }).click();
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('heading', { name: 'Done for today.' })).toBeVisible();
 
@@ -119,7 +122,7 @@ test('quick mode runs the plan, resumes after a reload, and marks the day on Hom
     'listActivity',
   );
   expect(activity.sessions.map((s) => s.p)).toEqual([
-    { m: 'quick', g: ['speed-math', 'read-aloud'] },
+    { m: 'quick', g: ['speed-math', 'word-list'] },
   ]);
 });
 

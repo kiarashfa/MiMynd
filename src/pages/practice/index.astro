@@ -8,6 +8,7 @@ const t = useT();
 const sections = [
   ['calculation', 'practice.calculation'],
   ['reading', 'practice.reading'],
+  ['memory', 'practice.memory'],
   ['check', 'practice.check'],
 ] as const;
 ---
@@ -33,7 +34,9 @@ const sections = [
                   <span
                     class:list={[
                       'grid size-11 shrink-0 place-items-center rounded-[0.875rem] text-lg font-extrabold',
-                      area === 'check' ? 'bg-tint-memory text-memory' : 'bg-tint text-accent',
+                      area === 'check' || area === 'memory'
+                        ? 'bg-tint-memory text-memory'
+                        : 'bg-tint text-accent',
                     ]}
                     aria-hidden="true"
                   >
