@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { passages } from '../../../src/content/passages/en.ts';
+import { books, passages } from '../../../src/content/passages/en.ts';
 import { countWords, pickPassage, wordsPerMinute } from '../../../src/engine/reading.ts';
 
 test('words and words per minute', () => {
@@ -11,18 +11,24 @@ test('words and words per minute', () => {
 });
 
 test('passages have the promised lengths and unique ids', () => {
-  const ranges = { short: [50, 75], medium: [100, 140], long: [170, 230] } as const;
+  const ranges = { short: [50, 70], medium: [105, 135], long: [180, 215] } as const;
   const problems: string[] = [];
   for (const p of passages) {
     const n = countWords(p.text);
     const [min, max] = ranges[p.length];
     if (n < min || n > max) problems.push(`${p.id}: ${n} words`);
-    if (p.text.includes('\u2014')) problems.push(`${p.id}: long dash`);
+    if (/[\u2013\u2014]|--/.test(p.text)) problems.push(`${p.id}: dash`);
+    if (!books[p.book]) problems.push(`${p.id}: no book ${p.book}`);
+    if (!/[.!?][\u2019\u201d'"]?$/.test(p.text)) problems.push(`${p.id}: ends mid-sentence`);
   }
   expect(problems).toEqual([]);
   expect(new Set(passages.map((p) => p.id)).size).toBe(passages.length);
-  for (const len of ['short', 'medium', 'long'] as const)
-    expect(passages.filter((p) => p.length === len).length).toBeGreaterThanOrEqual(4);
+  // Two months of daily plans (one medium a day) before a passage comes back.
+  expect(passages.filter((p) => p.length === 'short').length).toBeGreaterThanOrEqual(30);
+  expect(passages.filter((p) => p.length === 'medium').length).toBeGreaterThanOrEqual(60);
+  expect(passages.filter((p) => p.length === 'long').length).toBeGreaterThanOrEqual(30);
+  // Every book listed is used.
+  for (const key of Object.keys(books)) expect(passages.some((p) => p.book === key)).toBe(true);
 });
 
 test('the next passage is one not read yet, then the one read longest ago', () => {

@@ -30,10 +30,45 @@ This website uses TMDB and the TMDB APIs but is not endorsed, certified, or othe
 | Name | Used for | Terms |
 | --- | --- | --- |
 | Google Identity Services and Google Drive API | Optional cloud save of the visitor's own data to the visitor's own Google Drive (app data folder only) | [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy) |
+| Google Analytics 4 | Counts visits (page, rough region, browser type) only after the visitor accepts analytics in the cookie bar; nothing loads before that | [Google Analytics Terms of Service](https://marketingplatform.google.com/about/analytics/terms/us/) |
 | Dropbox API | Optional cloud save of the visitor's own data to the visitor's own Dropbox (the app's own folder) | Dropbox's own terms for its API and accounts |
 | [TMDB](https://www.themoviedb.org) (The Movie Database) | The list of well-known actors in `src/content/people/tmdb.json` (names, TMDB ids, photo paths), built by `scripts/tmdb/curate.mjs`; their photos load from TMDB's image server when the famous faces mode of Name and Face is played. The list is refreshed at least every six months and is not used once it is older. Photos belong to their rights holders. | [TMDB API Terms of Use](https://www.themoviedb.org/api-terms-of-use); non-commercial use with attribution |
 
 ## Media
+
+### Read Aloud passages
+
+The 120 passages in `src/content/passages/en.ts` are excerpts from books in the public domain in the United States. Each excerpt is copied word for word from the edition listed below and cut only at sentence ends; the app shows the book, author, year and chapter with every passage. Whether a book is in the public domain can differ outside the United States.
+
+| Book | Author | First published | Edition used | Passages |
+| --- | --- | --- | --- | --- |
+| Alice's Adventures in Wonderland | Lewis Carroll | 1865 | [Project Gutenberg eBook #11](https://www.gutenberg.org/ebooks/11) | 5 |
+| Peter Pan (Peter and Wendy) | J. M. Barrie | 1911 | [Project Gutenberg eBook #16](https://www.gutenberg.org/ebooks/16) | 3 |
+| Anne of Green Gables | L. M. Montgomery | 1908 | [Project Gutenberg eBook #45](https://www.gutenberg.org/ebooks/45) | 5 |
+| A Christmas Carol | Charles Dickens | 1843 | [Project Gutenberg eBook #46](https://www.gutenberg.org/ebooks/46) | 4 |
+| The Wonderful Wizard of Oz | L. Frank Baum | 1900 | [Project Gutenberg eBook #55](https://www.gutenberg.org/ebooks/55) | 6 |
+| The Adventures of Tom Sawyer | Mark Twain | 1876 | [Project Gutenberg eBook #74](https://www.gutenberg.org/ebooks/74) | 5 |
+| Around the World in Eighty Days | Jules Verne, translated by George M. Towle | 1873 | [Project Gutenberg eBook #103](https://www.gutenberg.org/ebooks/103) | 4 |
+| The Secret Garden | Frances Hodgson Burnett | 1911 | [Project Gutenberg eBook #113](https://www.gutenberg.org/ebooks/113) | 4 |
+| Treasure Island | Robert Louis Stevenson | 1883 | [Project Gutenberg eBook #120](https://www.gutenberg.org/ebooks/120) | 4 |
+| Emma | Jane Austen | 1815 | [Project Gutenberg eBook #158](https://www.gutenberg.org/ebooks/158) | 6 |
+| Walden | Henry David Thoreau | 1854 | [Project Gutenberg eBook #205](https://www.gutenberg.org/ebooks/205) | 7 |
+| The Call of the Wild | Jack London | 1903 | [Project Gutenberg eBook #215](https://www.gutenberg.org/ebooks/215) | 3 |
+| Life on the Mississippi | Mark Twain | 1883 | [Project Gutenberg eBook #245](https://www.gutenberg.org/ebooks/245) | 6 |
+| Black Beauty | Anna Sewell | 1877 | [Project Gutenberg eBook #271](https://www.gutenberg.org/ebooks/271) | 5 |
+| The Wind in the Willows | Kenneth Grahame | 1908 | [Project Gutenberg eBook #289](https://www.gutenberg.org/ebooks/289) | 5 |
+| Three Men in a Boat | Jerome K. Jerome | 1889 | [Project Gutenberg eBook #308](https://www.gutenberg.org/ebooks/308) | 4 |
+| Little Women | Louisa May Alcott | 1868 | [Project Gutenberg eBook #514](https://www.gutenberg.org/ebooks/514) | 4 |
+| Robinson Crusoe | Daniel Defoe | 1719 | [Project Gutenberg eBook #521](https://www.gutenberg.org/ebooks/521) | 4 |
+| Gulliver's Travels | Jonathan Swift | 1726 | [Project Gutenberg eBook #829](https://www.gutenberg.org/ebooks/829) | 5 |
+| Jane Eyre | Charlotte Brontë | 1847 | [Project Gutenberg eBook #1260](https://www.gutenberg.org/ebooks/1260) | 5 |
+| Pride and Prejudice | Jane Austen | 1813 | [Project Gutenberg eBook #1342](https://www.gutenberg.org/ebooks/1342) | 4 |
+| The Adventures of Sherlock Holmes | Arthur Conan Doyle | 1892 | [Project Gutenberg eBook #1661](https://www.gutenberg.org/ebooks/1661) | 4 |
+| Grimms' Fairy Tales | Jacob and Wilhelm Grimm, translated by Edgar Taylor and Marian Edwardes | Not stated in the edition used | [Project Gutenberg eBook #2591](https://www.gutenberg.org/ebooks/2591) | 4 |
+| Moby-Dick | Herman Melville | 1851 | [Project Gutenberg eBook #2701](https://www.gutenberg.org/ebooks/2701) | 3 |
+| Aesop's Fables | Aesop, translated by V. S. Vernon Jones | 1912 (this translation) | [Project Gutenberg eBook #11339](https://www.gutenberg.org/ebooks/11339) | 4 |
+| The Great Gatsby | F. Scott Fitzgerald | 1925 | [Project Gutenberg eBook #64317](https://www.gutenberg.org/ebooks/64317) | 3 |
+| Winnie-the-Pooh | A. A. Milne | 1926 | [Project Gutenberg eBook #67098](https://www.gutenberg.org/ebooks/67098) | 4 |
 
 ### Picture Recall
 

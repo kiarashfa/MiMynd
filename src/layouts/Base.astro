@@ -1,4 +1,5 @@
 ---
+import ConsentBar from '../components/ConsentBar.astro';
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
 import Wordmark from '../components/Wordmark.astro';
@@ -114,6 +115,20 @@ const tabs = mainNav.length > 1;
             <span class="avatar" style="--av: 2.25rem" data-avatar aria-hidden="true"></span>
           </a>
         </header>
+        <div
+          data-update
+          role="status"
+          hidden
+          class="focus-hide mx-5 mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[0.875rem] bg-surface px-4 py-3 md:mx-12"
+        >
+          <p class="me-auto font-bold">{t('update.ready')}</p>
+          <button type="button" class="btn-primary cursor-pointer" data-update-apply>
+            {t('update.apply')}
+          </button>
+          <button type="button" class="btn-secondary cursor-pointer" data-update-later>
+            {t('update.later')}
+          </button>
+        </div>
         <slot />
         <footer
           class:list={[
@@ -169,8 +184,20 @@ const tabs = mainNav.length > 1;
     <script type="application/json" id="mimynd-marks" set:html={JSON.stringify(MARK_SVGS)} />
     <script>
       import '../lib/cloud-hook.ts';
-      import { registerServiceWorker } from '../lib/pwa.ts';
+      import { applyUpdate, registerServiceWorker, UPDATE_READY } from '../lib/pwa.ts';
+
+      // A new version waits until the visitor chooses to update; the prompt is hidden while an
+      // exercise runs, so nothing reloads in the middle of one.
+      const prompt = document.querySelector<HTMLElement>('[data-update]');
+      window.addEventListener(UPDATE_READY, () => {
+        if (prompt) prompt.hidden = false;
+      });
+      prompt?.querySelector('[data-update-apply]')?.addEventListener('click', applyUpdate);
+      prompt?.querySelector('[data-update-later]')?.addEventListener('click', () => {
+        prompt.hidden = true;
+      });
       void registerServiceWorker();
     </script>
+    <ConsentBar />
   </body>
 </html>

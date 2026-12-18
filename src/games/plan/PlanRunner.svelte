@@ -1,7 +1,7 @@
 <script lang="ts">
   import { readSettings } from '../../data/settings.ts';
   import { weekStartFrom } from '../../lib/week.ts';
-  import { onMount, tick } from 'svelte';
+  import { onMount, tick, type Component } from 'svelte';
   import WeekRow from '../../components/WeekRow.svelte';
   import { gameName } from '../../config/games.ts';
   import {
@@ -16,17 +16,41 @@
   import { localDate } from '../../engine/time.ts';
   import { localePath } from '../../i18n/config.ts';
   import { useT } from '../../i18n/index.ts';
-  import GoNoGo from '../go-no-go/GoNoGo.svelte';
-  import NameFace from '../name-face/NameFace.svelte';
-  import TrailMaking from '../trail-making/TrailMaking.svelte';
-  import VisualSearch from '../visual-search/VisualSearch.svelte';
-  import NBack from '../n-back/NBack.svelte';
-  import PictureRecall from '../picture-recall/PictureRecall.svelte';
-  import ReadAloud from '../read-aloud/ReadAloud.svelte';
-  import SpatialSpan from '../spatial-span/SpatialSpan.svelte';
-  import WordList from '../word-list/WordList.svelte';
-  import SpeedMath from '../speed-math/SpeedMath.svelte';
   import { buildPlan, clearProgress, loadProgress, saveProgress } from './today.ts';
+
+  // Each exercise loads when its turn comes, so the plan opens quickly; the service worker keeps
+  // all of them for offline use.
+  type Game = Component<any>;
+  const games: Record<string, () => Promise<{ default: Game }>> = {
+    'speed-math': () => import('../speed-math/SpeedMath.svelte'),
+    'read-aloud': () => import('../read-aloud/ReadAloud.svelte'),
+    'n-back': () => import('../n-back/NBack.svelte'),
+    'spatial-span': () => import('../spatial-span/SpatialSpan.svelte'),
+    'word-list': () => import('../word-list/WordList.svelte'),
+    'name-face': () => import('../name-face/NameFace.svelte'),
+    'picture-recall': () => import('../picture-recall/PictureRecall.svelte'),
+    'go-no-go': () => import('../go-no-go/GoNoGo.svelte'),
+    'trail-making': () => import('../trail-making/TrailMaking.svelte'),
+    'visual-search': () => import('../visual-search/VisualSearch.svelte'),
+  };
+
+  async function load(id: string | undefined): Promise<Game | undefined> {
+    const loader = id ? games[id] : undefined;
+    const game = loader ? (await loader()).default : undefined;
+    // Fetch the next exercise in the background so the switch is instant.
+    const nextId = slots[step + 1]?.gameId;
+    if (nextId) void games[nextId]?.();
+    return game;
+  }
+
+  /** The props each exercise takes inside the plan. */
+  function propsFor(id: string): Record<string, unknown> {
+    const quick = mode === 'quick';
+    if (id === 'speed-math') return { mode: 'plan', planCount: quick ? 10 : 20, onDone: next };
+    if (id === 'read-aloud')
+      return { mode: 'plan', length: quick ? 'short' : 'medium', onDone: next };
+    return { mode: 'plan', quick, onDone: next };
+  }
 
   const t = useT();
   const locale = document.documentElement.lang || 'en';
@@ -135,27 +159,12 @@
       {/each}
     </ol>
     {#key step}
-      {#if slots[step]?.gameId === 'speed-math'}
-        <SpeedMath mode="plan" planCount={mode === 'quick' ? 10 : 20} onDone={next} />
-      {:else if slots[step]?.gameId === 'read-aloud'}
-        <ReadAloud mode="plan" length={mode === 'quick' ? 'short' : 'medium'} onDone={next} />
-      {:else if slots[step]?.gameId === 'n-back'}
-        <NBack mode="plan" quick={mode === 'quick'} onDone={next} />
-      {:else if slots[step]?.gameId === 'spatial-span'}
-        <SpatialSpan mode="plan" quick={mode === 'quick'} onDone={next} />
-      {:else if slots[step]?.gameId === 'word-list'}
-        <WordList mode="plan" quick={mode === 'quick'} onDone={next} />
-      {:else if slots[step]?.gameId === 'name-face'}
-        <NameFace mode="plan" quick={mode === 'quick'} onDone={next} />
-      {:else if slots[step]?.gameId === 'picture-recall'}
-        <PictureRecall mode="plan" quick={mode === 'quick'} onDone={next} />
-      {:else if slots[step]?.gameId === 'go-no-go'}
-        <GoNoGo mode="plan" quick={mode === 'quick'} onDone={next} />
-      {:else if slots[step]?.gameId === 'trail-making'}
-        <TrailMaking mode="plan" quick={mode === 'quick'} onDone={next} />
-      {:else if slots[step]?.gameId === 'visual-search'}
-        <VisualSearch mode="plan" quick={mode === 'quick'} onDone={next} />
-      {/if}
+      {@const id = slots[step]?.gameId}
+      {#await load(id) then Game}
+        {#if Game && id}
+          <Game {...propsFor(id)} />
+        {/if}
+      {/await}
     {/key}
   {/if}
 {/if}

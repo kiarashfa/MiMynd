@@ -154,6 +154,11 @@
 }
 
 @layer components {
+  /* Exercise screens render in the browser: the page keeps a screen of room for them, so the footer
+     starts below the fold instead of jumping down when they appear. */
+  main:has(astro-island) {
+    min-height: 100dvh;
+  }
   /* While an exercise runs, the page chrome steps aside so the whole keypad fits on a phone. */
   body[data-focus] .focus-hide {
     display: none !important;

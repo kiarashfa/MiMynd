@@ -49,3 +49,15 @@ test('clock format', () => {
   expect(formatClock(68_400)).toBe('1:08');
   expect(formatClock(5_999)).toBe('0:05');
 });
+
+test('calibrated targets: a quick adult pace earns gold, a slower steady pace still earns a medal', () => {
+  const keyboard = targetsFor('sheet', 'keyboard');
+  const touch = targetsFor('cards', 'touch');
+  expect(keyboard.gold).toBeCloseTo(1.5);
+  expect(touch.gold).toBeCloseTo(1.7);
+  // About 2.6 s to the first digit plus entry stays inside bronze on both inputs.
+  expect(medalFor(2.8, keyboard)).toBe('bronze');
+  expect(medalFor(2.8, touch)).toBe('bronze');
+  // Relaxed pace makes that same pace a silver on a keyboard.
+  expect(medalFor(2.8, targetsFor('sheet', 'keyboard', 'relaxed'))).toBe('silver');
+});

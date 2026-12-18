@@ -46,6 +46,10 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.goto('games/read-aloud/');
     await page.getByRole('button', { name: 'Show the passage' }).click();
     await expect(page.getByRole('button', { name: 'Done' })).toBeVisible();
+    // Every passage names its book, author, year and chapter.
+    await expect(page.locator('#ra-title + p')).toHaveText(
+      /^[^,]+(, translated by [^,]+)?(, \d{4})? · \S/,
+    );
     expect(await audit(page)).toEqual([]);
 
     await page.goto('games/self-check/');
@@ -57,3 +61,60 @@ for (const scheme of ['light', 'dark'] as const) {
     expect(await audit(page)).toEqual([]);
   });
 }
+
+// Every page of the built site, as a first visit (cookie bar open) and after an answer, in both
+// themes. Island pages are checked once their content has rendered.
+const PAGES = [
+  './',
+  'about/',
+  'learn/',
+  'learn/faq/',
+  'learn/glossary/',
+  'learn/habit-tips/',
+  'learn/how-it-works/',
+  'learn/the-idea/',
+  'learn/three-pillars/',
+  'play/',
+  'practice/',
+  'progress/',
+  'puzzle/',
+  'user/',
+  'games/go-no-go/',
+  'games/n-back/',
+  'games/name-face/',
+  'games/picture-recall/',
+  'games/read-aloud/',
+  'games/self-check/',
+  'games/spatial-span/',
+  'games/speed-math/',
+  'games/trail-making/',
+  'games/visual-search/',
+  'games/word-list/',
+];
+
+test.describe('first visit', () => {
+  // A first visit: no cookie answer stored yet.
+  test.use({ storageState: { cookies: [], origins: [] } });
+  for (const scheme of ['light', 'dark'] as const) {
+    test(`every page passes axe with the cookie bar open and closed, ${scheme}`, async ({
+      page,
+    }) => {
+      test.setTimeout(240_000);
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+      const found: string[] = [];
+      for (const [i, path] of PAGES.entries()) {
+        await page.goto(path);
+        await expect(page.locator('main')).toBeVisible();
+        await page.waitForLoadState('networkidle');
+        if (i === 0) await expect(page.locator('[data-consent]')).toBeVisible();
+        found.push(...(await audit(page)).map((v) => `${path} ${v}`));
+        if (i === 0) {
+          await page.getByRole('button', { name: 'Reject' }).click();
+          await expect(page.locator('[data-consent]')).toBeHidden();
+          found.push(...(await audit(page)).map((v) => `${path} (answered) ${v}`));
+        }
+      }
+      expect(found).toEqual([]);
+    });
+  }
+});

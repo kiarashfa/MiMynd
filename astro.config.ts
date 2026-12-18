@@ -30,14 +30,15 @@ export default defineConfig({
   },
   // Content Security Policy as a <meta> tag (GitHub Pages cannot send headers). Astro adds the
   // hashes of the page's own scripts and styles. Beyond this site, only the cloud save hosts (for
-  // what cloud save needs) and TMDB's image server (photos for famous faces) are allowed.
+  // what cloud save needs), TMDB's image server (photos for famous faces) and Google Analytics
+  // (loaded only after the visitor accepts it in the cookie bar) are allowed.
   security: {
     csp: {
       directives: [
         "default-src 'self'",
-        "img-src 'self' data: blob: https://image.tmdb.org",
+        "img-src 'self' data: blob: https://image.tmdb.org https://*.google-analytics.com https://*.googletagmanager.com",
         "font-src 'self'",
-        "connect-src 'self' https://accounts.google.com https://www.googleapis.com https://api.dropboxapi.com https://content.dropboxapi.com",
+        "connect-src 'self' https://accounts.google.com https://www.googleapis.com https://api.dropboxapi.com https://content.dropboxapi.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
         'frame-src https://accounts.google.com',
         "worker-src 'self'",
         "manifest-src 'self'",
@@ -45,7 +46,9 @@ export default defineConfig({
         "base-uri 'self'",
         "form-action 'self'",
       ],
-      scriptDirective: { resources: ["'self'", 'https://accounts.google.com'] },
+      scriptDirective: {
+        resources: ["'self'", 'https://accounts.google.com', 'https://www.googletagmanager.com'],
+      },
       // Style attributes (CSS custom properties set on elements) are allowed; style elements are
       // hashed.
       styleDirective: { resources: ["'self'", { resource: "'unsafe-inline'", kind: 'attribute' }] },

@@ -4,13 +4,26 @@ import { createRng } from './rng.ts';
 
 export type PassageLength = 'short' | 'medium' | 'long';
 
+/** A public-domain book that passages are taken from. */
+export interface Book {
+  title: string;
+  author: string;
+  /** Year of first publication (of the translation, for a translated book). */
+  year?: number;
+  translator?: string;
+}
+
 export interface Passage {
   id: string;
   lang: string;
   length: PassageLength;
   /** 1 (plain) to 3 (richer vocabulary). */
   level: 1 | 2 | 3;
+  /** Key of the book in the language's book list. */
+  book: string;
+  /** The chapter, story or fable heading as printed in the book. */
   title: string;
+  /** Word for word from the book; paragraphs are separated by a blank line. */
   text: string;
 }
 

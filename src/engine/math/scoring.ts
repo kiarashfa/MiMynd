@@ -14,10 +14,18 @@ export interface Targets {
   bronze: number;
 }
 
-/** Gold, in seconds per problem. Silver and bronze follow the book's 1 : 1.5 : 2 ratio. */
+/**
+ * Gold, in seconds per problem. Silver and bronze follow the book's 1 : 1.5 : 2 ratio.
+ *
+ * Gold is a quick, steady adult pace on these problems: about 1.3 s from seeing a problem to the
+ * first typed digit (young adults on a mixed set of the same sizes, typed answers), plus the
+ * second digit that about half the answers need (about 0.28 s per keystroke on a keyboard, about
+ * 0.39 s per press on a phone keypad). Adults in their late sixties average about 2.6 s to the
+ * first digit on the same task, which earns bronze; Relaxed pace moves every target up by half.
+ */
 export const GOLD_SECONDS: Record<Format, Record<InputMethod, number>> = {
-  sheet: { touch: 2.5, keyboard: 2.0 },
-  cards: { touch: 2.5, keyboard: 2.0 },
+  sheet: { touch: 1.7, keyboard: 1.5 },
+  cards: { touch: 1.7, keyboard: 1.5 },
 };
 
 /** Relaxed pace gives more time for every medal. */

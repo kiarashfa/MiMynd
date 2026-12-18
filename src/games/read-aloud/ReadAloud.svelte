@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { passages } from '../../content/passages/en.ts';
+  import { books, passages } from '../../content/passages/en.ts';
   import { requestPersistence } from '../../data/persist.ts';
   import {
     listResults,
@@ -15,6 +15,7 @@
     MAX_WPM,
     pickPassage,
     wordsPerMinute,
+    type Book,
     type PassageLength,
   } from '../../engine/reading.ts';
   import { localDate } from '../../engine/time.ts';
@@ -43,7 +44,14 @@
   let ownText = $state('');
   let history = $state<StoredResult<ReadAloudResult>[]>([]);
   let size = $state(DEFAULTS.readSize);
-  let text = $state<{ id: string; title: string; body: string; len: ReadKind } | null>(null);
+  let text = $state<{
+    id: string;
+    title: string;
+    body: string;
+    len: ReadKind;
+    /** Where a passage comes from: the author line and the chapter. */
+    source?: { by: string; chapter: string };
+  } | null>(null);
   let elapsed = $state(0);
   let result = $state<{
     wpm: number;
@@ -96,6 +104,22 @@
     frame = requestAnimationFrame(loop);
   }
 
+  function byline(book: Book) {
+    const values = {
+      author: book.author,
+      translator: book.translator ?? '',
+      year: book.year ? String(book.year) : '',
+    };
+    const key: MessageKey = book.translator
+      ? book.year
+        ? 'read.by.translated.year'
+        : 'read.by.translated'
+      : book.year
+        ? 'read.by.year'
+        : 'read.by';
+    return t(key, values);
+  }
+
   async function start() {
     if (choice === 'own') {
       if (ownWords < MIN_WORDS) return;
@@ -104,7 +128,14 @@
       const seed = `${localDate(new Date())}:${history.length}`;
       const p = pickPassage(passages, 'en', choice, readIds(history), seed);
       if (!p) return;
-      text = { id: p.id, title: p.title, body: p.text, len: choice };
+      const book = books[p.book];
+      text = {
+        id: p.id,
+        title: book?.title ?? p.title,
+        body: p.text,
+        len: choice,
+        source: book ? { by: byline(book), chapter: p.title } : undefined,
+      };
     }
     phase = 'reading';
     activeMs = 0;
@@ -258,6 +289,11 @@
         >
           {text.title}
         </h2>
+        {#if text.source}
+          <p class="mt-1 text-sm text-muted">
+            {text.source.by} · {text.source.chapter}
+          </p>
+        {/if}
         <p class="mt-3 leading-relaxed whitespace-pre-line" style:font-size={SIZES[size]}>
           {text.body}
         </p>
