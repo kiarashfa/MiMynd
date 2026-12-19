@@ -1,6 +1,6 @@
 {
   "name": "mimynd",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,13 +8,14 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && npm run build:offline",
     "preview": "astro preview",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "astro check && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && node scripts/check-text.mjs && npm run format:check",
     "brand": "node scripts/brand/brand.ts",
-    "test:e2e": "playwright test --config tests/e2e/playwright.config.ts"
+    "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
+    "build:offline": "node scripts/offline/make-sw.mjs dist"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.0",
@@ -30,8 +31,6 @@
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.1",
-    "@vite-pwa/astro": "^2.0.5",
-    "@vite-pwa/workbox-swkit": "^8.0.15",
     "playwright-core": "1.65.1",
     "prettier": "3.9.10",
     "prettier-plugin-astro": "1.1.2",

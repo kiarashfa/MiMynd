@@ -18,7 +18,7 @@ test('the service worker precaches the app, which then loads offline', async ({
   });
   expect(new URL(info.scope).pathname).toBe('/MiMynd/');
   expect(info.caches.length).toBeGreaterThan(0);
-  for (const name of info.caches) expect(name).toMatch(/^mimynd-/);
+  for (const name of info.caches) expect(name).toMatch(/^kfa-offline\/mimynd\//);
 
   await context.setOffline(true);
   await page.reload();
@@ -73,6 +73,13 @@ test.describe('updates', () => {
   test.afterAll(() => {
     server?.kill();
     fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  // A returning visitor who answered the cookie bar already (this address has no stored answer yet).
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() =>
+      localStorage.setItem('kfa-consent', JSON.stringify({ v: 1, analytics: 'denied' })),
+    );
   });
 
   // The first visit installs the worker; from the next load on, it controls the page.
