@@ -143,6 +143,7 @@
         })}{#if current.account?.email}
           {' '}{t('cloud.account', { email: current.account.email })}{/if}
       </p>
+      <p class="mt-1 text-[0.9375rem] text-muted">{t(`cloud.where.${current.provider}`)}</p>
       <p class="mt-2 flex items-center gap-2 text-[0.9375rem]" aria-live="polite">
         <span
           class={[

@@ -106,7 +106,13 @@ const tabs = mainNav.length > 1;
             <span class="block truncate font-bold" data-profile-name data-fallback={t('nav.you')}>
               {t('nav.you')}
             </span>
-            <span class="block text-sm text-muted">{t('nav.profile')}</span>
+            <span
+              class="block text-sm text-muted"
+              data-profile-sub
+              data-fallback={t('nav.profile')}
+            >
+              {t('nav.profile')}
+            </span>
           </span>
         </a>
       </aside>
