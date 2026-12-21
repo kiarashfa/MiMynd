@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { callSource, serveSource } from '../helpers/source.ts';
+import { callSource, seedProfile, serveSource } from '../helpers/source.ts';
 
 test.describe.configure({ timeout: 60_000 });
 
@@ -41,6 +41,7 @@ test('display settings apply at once and on every page after a reload', async ({
 });
 
 test('the name greets you on Home', async ({ page }) => {
+  await seedProfile(page);
   await page.goto('user/');
   await page.getByLabel(/Your name/).fill('Sam');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
@@ -71,6 +72,7 @@ test('save a copy, delete everything, then restore it by adding and by replacing
   await expect(page).toHaveURL(/\/MiMynd\/$/);
   expect(await sessions(page)).toBe(0);
 
+  await seedProfile(page);
   await page.goto('user/');
   await page.locator('input[type=file]').setInputFiles(file);
   await expect(page.getByText('2 new entries added from 2.')).toBeVisible();
@@ -152,30 +154,33 @@ test('relaxed pace hides the running clock and is stored with the result', async
   expect(results[0]?.r.pace).toBe('relaxed');
 });
 
-for (const contrast of [false, true]) {
-  for (const scheme of ['light', 'dark'] as const) {
-    test(`the /user page passes axe, ${scheme}${contrast ? ', high contrast' : ''}`, async ({
-      page,
-    }) => {
-      await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
-      await page.goto('user/');
-      if (contrast) await page.getByText('High contrast').click();
-      await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
-      const result = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-        .analyze();
-      expect(
-        result.violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')}`)),
-      ).toEqual([]);
-      if (contrast) {
-        await page.goto('./');
-        const home = await new AxeBuilder({ page })
+for (const profile of [false, true]) {
+  for (const contrast of [false, true]) {
+    for (const scheme of ['light', 'dark'] as const) {
+      test(`the /user ${profile ? 'profile' : 'welcome'} passes axe, ${scheme}${contrast ? ', high contrast' : ''}`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+        if (profile) await seedProfile(page);
+        await page.goto('user/');
+        if (contrast) await page.getByText('High contrast').click();
+        await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+        const result = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
           .analyze();
         expect(
-          home.violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')}`)),
+          result.violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')}`)),
         ).toEqual([]);
-      }
-    });
+        if (contrast) {
+          await page.goto('./');
+          const home = await new AxeBuilder({ page })
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+            .analyze();
+          expect(
+            home.violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')}`)),
+          ).toEqual([]);
+        }
+      });
+    }
   }
 }

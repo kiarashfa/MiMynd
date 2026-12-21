@@ -120,6 +120,37 @@ export default {
   'user.import.error.format':
     'This file comes from a newer version of MiMynd. Reload the app and try again.',
   'user.import.error.events': 'This file is damaged, so nothing was changed.',
+  'user.welcome.eyebrow': 'Seven minutes a day',
+  'user.welcome.title': 'Welcome to MiMynd',
+  'user.welcome.lead':
+    'No account and no password. Choose a picture and, if you like, a name. Then start your first practice.',
+  'user.welcome.picture': 'Your picture',
+  'user.welcome.name': 'What should we call you?',
+  'user.welcome.optional': '(optional)',
+  'user.welcome.namePlaceholder': 'Your first name',
+  'user.welcome.start': 'Start practicing',
+  'user.welcome.back': 'Been here before?',
+  'user.welcome.back.lead':
+    'Open your save from another device. It joins anything already in this browser.',
+  'user.welcome.open': 'Open from {provider}',
+  'user.welcome.file': 'A save file',
+  'user.welcome.file.open': 'Open a save file',
+  'user.welcome.trust':
+    'Signing in happens in a window from {provider}. MiMynd never sees your password, only one small file in a private folder.',
+  'user.welcome.waiting.step': 'Step 1 of 2: waiting for the window',
+  'user.welcome.waiting.title': 'Opening {provider}',
+  'user.welcome.waiting.lead':
+    'Finish signing in in the window that just opened. If you do not see it, check that your browser did not block it.',
+  'user.welcome.done.step': 'Step 2 of 2: all done',
+  'user.welcome.done.title': 'Welcome back',
+  'user.welcome.done.cloud':
+    'Your save from {provider} is here. From now on MiMynd keeps it up to date by itself.',
+  'user.welcome.done.file': 'Your save file is in. It joined anything that was already here.',
+  'user.welcome.empty.title': 'You are connected',
+  'user.welcome.empty.lead':
+    'There is no save in {provider} yet. MiMynd will keep your progress there from now on.',
+  'user.welcome.plan': "Go to today's plan",
+  'user.welcome.profile': 'See my profile',
   'cloud.title': 'Cloud save',
   'cloud.lead':
     'Keep your progress in your own Google Drive or Dropbox, and use MiMynd on more than one device. One small save file kept in your own Google Drive or Dropbox.',

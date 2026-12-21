@@ -8,12 +8,15 @@
     MAX_NAME,
     readProfile,
     saveName as storeName,
+    savePicture,
+    type MarkId,
     type Picture,
     type Profile,
   } from '../../data/profile.ts';
   import PicturePicker from './PicturePicker.svelte';
   import CloudSave from './CloudSave.svelte';
-  import { markChanged } from '../../lib/cloud/state.ts';
+  import Welcome, { type Stats } from './Welcome.svelte';
+  import { cloudState, markChanged } from '../../lib/cloud/state.ts';
   import { listAllResults } from '../../data/results.ts';
   import { listActivity, recordVacation } from '../../data/sessions.ts';
   import { listPuzzles } from '../../data/puzzles.ts';
@@ -40,6 +43,8 @@
   const dateTime = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
 
   let ready = $state(false);
+  // A first visit (nothing recorded here and no cloud connected) opens with a welcome.
+  let welcoming = $state(false);
   let profile = $state<Profile>({ name: '', picture: DEFAULT_PICTURE });
   let name = $state('');
   let picking = $state(false);
@@ -86,8 +91,26 @@
 
   onMount(async () => {
     await load();
+    welcoming = !profile.since && !cloudState();
     ready = true;
   });
+
+  /** The welcome's "Start practicing": the first picture and name, then on to today's plan. */
+  async function begin(id: MarkId, first: string) {
+    const picture: Picture = { kind: 'mark', id };
+    await savePicture(picture);
+    const clean = first.trim().slice(0, MAX_NAME);
+    if (clean) await storeName(clean);
+    storePrefs(clean ? { picture, name: clean } : { picture });
+    markChanged();
+    location.href = href('');
+  }
+
+  /** A save came in during the welcome: reload everything and say what is here now. */
+  async function brought(): Promise<Stats> {
+    await load();
+    return { sessions: activity.sessions.length, days: summary.days.size, medals };
+  }
 
   async function saveName() {
     const clean = name.trim().slice(0, MAX_NAME);
@@ -170,77 +193,98 @@
 
 {#if ready}
   <div class="space-y-6">
-    <section class="card px-5 py-5" aria-labelledby="u-profile">
-      <h2 id="u-profile" class="sr-only">{t('user.profile')}</h2>
-      <div class="flex items-center gap-4">
-        <button
-          type="button"
-          class="rounded-full"
-          onclick={() => (picking = true)}
-          aria-haspopup="dialog"
-          aria-label={t('user.avatar.change')}
-          ><Avatar picture={profile.picture} size={72} /></button
-        >
-        <div class="min-w-0">
-          <p class="truncate text-2xl font-extrabold">{profile.name || t('user.noName')}</p>
-          {#if profile.since}<p class="text-sm text-muted">
-              {t('user.since', { date: asDate(profile.since) })}
-            </p>{/if}
-        </div>
-      </div>
-      <button type="button" class="text-link mt-3 min-h-12" onclick={() => (picking = true)}
-        >{t('user.avatar.change')}</button
-      >
-      {#if picking}
-        <PicturePicker picture={profile.picture} name={profile.name} onclose={pictureSaved} />
-      {/if}
-      <form
-        class="mt-5"
-        onsubmit={(e) => {
-          e.preventDefault();
-          void saveName();
-        }}
-      >
-        <label for="u-name" class="mb-2 block text-sm font-bold text-muted">{t('user.name')}</label>
-        <div class="flex gap-2">
-          <input
-            id="u-name"
-            bind:value={name}
-            maxlength={MAX_NAME}
-            autocomplete="nickname"
-            onblur={saveName}
-            class="min-h-12 min-w-0 flex-1 rounded-[1.125rem] border border-line bg-surface px-4 text-lg"
-          />
-          <button type="submit" class="btn-secondary">{t('user.save')}</button>
-        </div>
-      </form>
-      <dl class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {#each [['user.stat.sessions', activity.sessions.length], ['user.stat.days', summary.days.size], ['user.stat.streak', summary.streak.best], ['user.stat.medals', medals]] as const as [key, value] (key)}
-          <div class="rounded-[1rem] bg-surface-2 px-4 py-3">
-            <dt class="text-sm text-muted">{t(key)}</dt>
-            <dd class="text-2xl font-extrabold tabular-nums">{value}</dd>
+    {#if welcoming}
+      <Welcome
+        start={begin}
+        {brought}
+        picture={profile.picture}
+        profile={() => (welcoming = false)}
+        planHref={href('')}
+      />
+    {:else}
+      <section class="card px-5 py-5" aria-labelledby="u-profile">
+        <h2 id="u-profile" class="sr-only">{t('user.profile')}</h2>
+        <div class="flex items-center gap-4">
+          <button
+            type="button"
+            class="relative rounded-full"
+            onclick={() => (picking = true)}
+            aria-haspopup="dialog"
+            aria-label={t('user.avatar.change')}
+          >
+            <Avatar picture={profile.picture} size={72} />
+            <span
+              class="absolute -right-0.5 -bottom-0.5 grid size-7 place-items-center rounded-full bg-accent text-on-accent ring-[3px] ring-surface"
+              aria-hidden="true"
+              ><svg viewBox="0 0 24 24" class="size-4" fill="currentColor"
+                ><path
+                  d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"
+                /></svg
+              ></span
+            >
+          </button>
+          <div class="min-w-0">
+            <p class="truncate text-2xl font-extrabold">{profile.name || t('user.noName')}</p>
+            {#if profile.since}<p class="text-sm text-muted">
+                {t('user.since', { date: asDate(profile.since) })}
+              </p>{/if}
           </div>
-        {/each}
-      </dl>
-    </section>
-
-    <section class="card px-5 py-4" aria-labelledby="u-badges">
-      <div class="flex items-baseline justify-between gap-4">
-        <h2 id="u-badges" class="text-sm font-bold text-muted">{t('progress.badges')}</h2>
-        <a class="text-link text-sm" href={href('progress/')}>{t('user.badges.more')}</a>
-      </div>
-      {#if earned.length}
-        <ul class="mt-3 flex flex-wrap gap-2">
-          {#each earned as b (b.id)}
-            <li class="rounded-[0.875rem] bg-tint-memory px-3 py-1.5 text-sm font-bold text-memory">
-              {t(`badge.${b.id}` as MessageKey)}
-            </li>
+        </div>
+        {#if picking}
+          <PicturePicker picture={profile.picture} name={profile.name} onclose={pictureSaved} />
+        {/if}
+        <form
+          class="mt-5"
+          onsubmit={(e) => {
+            e.preventDefault();
+            void saveName();
+          }}
+        >
+          <label for="u-name" class="mb-2 block text-sm font-bold text-muted"
+            >{t('user.name')}</label
+          >
+          <div class="flex gap-2">
+            <input
+              id="u-name"
+              bind:value={name}
+              maxlength={MAX_NAME}
+              autocomplete="nickname"
+              onblur={saveName}
+              class="min-h-12 min-w-0 flex-1 rounded-[1.125rem] border border-line bg-surface px-4 text-lg"
+            />
+            <button type="submit" class="btn-secondary">{t('user.save')}</button>
+          </div>
+        </form>
+        <dl class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {#each [['user.stat.sessions', activity.sessions.length], ['user.stat.days', summary.days.size], ['user.stat.streak', summary.streak.best], ['user.stat.medals', medals]] as const as [key, value] (key)}
+            <div class="rounded-[1rem] bg-surface-2 px-4 py-3">
+              <dt class="text-sm text-muted">{t(key)}</dt>
+              <dd class="text-2xl font-extrabold tabular-nums">{value}</dd>
+            </div>
           {/each}
-        </ul>
-      {:else}
-        <p class="mt-2 text-muted">{t('progress.badges.none')}</p>
-      {/if}
-    </section>
+        </dl>
+      </section>
+
+      <section class="card px-5 py-4" aria-labelledby="u-badges">
+        <div class="flex items-baseline justify-between gap-4">
+          <h2 id="u-badges" class="text-sm font-bold text-muted">{t('progress.badges')}</h2>
+          <a class="text-link text-sm" href={href('progress/')}>{t('user.badges.more')}</a>
+        </div>
+        {#if earned.length}
+          <ul class="mt-3 flex flex-wrap gap-2">
+            {#each earned as b (b.id)}
+              <li
+                class="rounded-[0.875rem] bg-tint-memory px-3 py-1.5 text-sm font-bold text-memory"
+              >
+                {t(`badge.${b.id}` as MessageKey)}
+              </li>
+            {/each}
+          </ul>
+        {:else}
+          <p class="mt-2 text-muted">{t('progress.badges.none')}</p>
+        {/if}
+      </section>
+    {/if}
 
     <section class="card space-y-6 px-5 py-5" aria-labelledby="u-settings">
       <div class="flex items-baseline justify-between gap-4">
@@ -323,63 +367,67 @@
       </div>
     </section>
 
-    <section id="data" class="card space-y-5 px-5 py-5" aria-labelledby="u-data">
-      <h2 id="u-data" class="text-xl font-extrabold">{t('user.data')}</h2>
-      <p>{t('user.data.lead')}</p>
-      <CloudSave onsynced={load} />
-      <div>
-        <p class="font-bold">
-          {backedUp
-            ? t('user.backup.last', { date: dateTime.format(backedUp) })
-            : t('user.backup.never')}
-        </p>
-        <button type="button" class="btn-primary mt-3" onclick={save}
-          >{t('user.backup.save')}</button
-        >
-      </div>
-      <div>
-        <h3 class="font-bold">{t('user.import')}</h3>
-        <p class="mt-1 text-[0.9375rem] text-muted">{t('user.import.help')}</p>
-        <fieldset class="mt-3">
-          <legend class="sr-only">{t('user.import.mode')}</legend>
-          <div class="grid grid-cols-2 gap-2">
-            {#each ['merge', 'replace'] as const as m (m)}
-              <label class="choice">
-                <input
-                  type="radio"
-                  name="u-import"
-                  value={m}
-                  bind:group={importMode}
-                  class="sr-only"
-                />
-                <span>{t(`user.import.${m}`)}</span>
-              </label>
-            {/each}
-          </div>
-        </fieldset>
-        <label class="btn-secondary mt-3 cursor-pointer">
-          {t('user.import.choose')}
-          <input type="file" accept="application/json,.json" class="sr-only" onchange={restore} />
-        </label>
-        <p class="mt-2 text-[0.9375rem]" aria-live="polite">{importMessage}</p>
-      </div>
-      <div>
-        <h3 class="font-bold">{t('user.storage')}</h3>
-        <p class="mt-1 text-[0.9375rem] text-muted">
-          {persisted ? t('user.storage.kept') : t('user.storage.maybe')}
-        </p>
-        {#if !persisted}<button type="button" class="btn-secondary mt-3" onclick={keep}
-            >{t('user.storage.ask')}</button
-          >{/if}
-      </div>
-      <div class="border-t border-line pt-5">
-        <h3 class="font-bold">{t('user.delete')}</h3>
-        <p class="mt-1 text-[0.9375rem] text-muted">{t('user.delete.help')}</p>
-        <button type="button" class="btn-secondary mt-3" onclick={() => confirmDelete?.showModal()}
-          >{t('user.delete.button')}</button
-        >
-      </div>
-    </section>
+    {#if !welcoming}
+      <section id="data" class="card space-y-5 px-5 py-5" aria-labelledby="u-data">
+        <h2 id="u-data" class="text-xl font-extrabold">{t('user.data')}</h2>
+        <p>{t('user.data.lead')}</p>
+        <CloudSave onsynced={load} />
+        <div>
+          <p class="font-bold">
+            {backedUp
+              ? t('user.backup.last', { date: dateTime.format(backedUp) })
+              : t('user.backup.never')}
+          </p>
+          <button type="button" class="btn-primary mt-3" onclick={save}
+            >{t('user.backup.save')}</button
+          >
+        </div>
+        <div>
+          <h3 class="font-bold">{t('user.import')}</h3>
+          <p class="mt-1 text-[0.9375rem] text-muted">{t('user.import.help')}</p>
+          <fieldset class="mt-3">
+            <legend class="sr-only">{t('user.import.mode')}</legend>
+            <div class="grid grid-cols-2 gap-2">
+              {#each ['merge', 'replace'] as const as m (m)}
+                <label class="choice">
+                  <input
+                    type="radio"
+                    name="u-import"
+                    value={m}
+                    bind:group={importMode}
+                    class="sr-only"
+                  />
+                  <span>{t(`user.import.${m}`)}</span>
+                </label>
+              {/each}
+            </div>
+          </fieldset>
+          <label class="btn-secondary mt-3 cursor-pointer">
+            {t('user.import.choose')}
+            <input type="file" accept="application/json,.json" class="sr-only" onchange={restore} />
+          </label>
+          <p class="mt-2 text-[0.9375rem]" aria-live="polite">{importMessage}</p>
+        </div>
+        <div>
+          <h3 class="font-bold">{t('user.storage')}</h3>
+          <p class="mt-1 text-[0.9375rem] text-muted">
+            {persisted ? t('user.storage.kept') : t('user.storage.maybe')}
+          </p>
+          {#if !persisted}<button type="button" class="btn-secondary mt-3" onclick={keep}
+              >{t('user.storage.ask')}</button
+            >{/if}
+        </div>
+        <div class="border-t border-line pt-5">
+          <h3 class="font-bold">{t('user.delete')}</h3>
+          <p class="mt-1 text-[0.9375rem] text-muted">{t('user.delete.help')}</p>
+          <button
+            type="button"
+            class="btn-secondary mt-3"
+            onclick={() => confirmDelete?.showModal()}>{t('user.delete.button')}</button
+          >
+        </div>
+      </section>
+    {/if}
   </div>
 
   <dialog

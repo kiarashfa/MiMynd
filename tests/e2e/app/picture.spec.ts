@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { callSource, serveSource } from '../helpers/source.ts';
+import { callSource, seedProfile, serveSource } from '../helpers/source.ts';
 
 test.describe.configure({ timeout: 60_000 });
 
@@ -14,6 +14,7 @@ const PHOTO = path.resolve('public/icon-512.png');
 test.beforeEach(async ({ page }) => {
   await serveSource(page);
   await page.setViewportSize({ width: 1280, height: 900 });
+  await seedProfile(page);
   await page.goto('user/');
 });
 

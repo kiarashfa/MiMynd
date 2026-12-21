@@ -31,3 +31,9 @@ export function callSource<T>(
     [module, fn, args] as const,
   );
 }
+
+/** Gives the browser a profile, so the You page opens as the profile and not as the welcome. */
+export async function seedProfile(page: Page) {
+  await page.goto('./');
+  await callSource(page, 'data/profile.ts', 'savePicture', { kind: 'mark', id: 'sprout' });
+}

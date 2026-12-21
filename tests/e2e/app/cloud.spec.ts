@@ -4,7 +4,7 @@
 
 import { expect, test, type Page } from '@playwright/test';
 import { dropboxReturnScript, stubCloud, type CloudHandle } from '../cloud-stub.ts';
-import { callSource, serveSource } from '../helpers/source.ts';
+import { callSource, seedProfile, serveSource } from '../helpers/source.ts';
 
 test.describe.configure({ timeout: 60_000 });
 
@@ -73,6 +73,7 @@ test('a second device brings everything in, and changes travel both ways', async
 test('changes save in the background while connected', async ({ page }) => {
   const cloud = await stubCloud(page);
   await serveSource(page);
+  await seedProfile(page);
   await page.goto('user/');
   await page.getByRole('button', { name: 'Connect Google Drive' }).click();
   await expect(page.getByText('Everything is saved.')).toBeVisible();
@@ -105,7 +106,8 @@ test('Dropbox: the round trip finishes on the You page and saves', async ({ page
 
 test('nothing cloud-related loads before a visitor connects', async ({ page }) => {
   const cloud = await stubCloud(page);
-  await page.goto('./');
+  await serveSource(page);
+  await seedProfile(page);
   await page.goto('user/');
   await expect(page.getByRole('button', { name: 'Connect Google Drive' })).toBeVisible();
   expect(cloud.calls).toEqual([]);
