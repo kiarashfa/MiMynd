@@ -112,3 +112,48 @@ test('nothing cloud-related loads before a visitor connects', async ({ page }) =
   await expect(page.getByRole('button', { name: 'Connect Google Drive' })).toBeVisible();
   expect(cloud.calls).toEqual([]);
 });
+
+test('Sign out saves first, disconnects, and leaves a first visit with the cloud copy intact', async ({
+  page,
+}) => {
+  const cloud = await stubCloud(page);
+  await serveSource(page);
+  await page.goto('./');
+  await addSessions(page, 2);
+  await page.goto('user/');
+  await page.getByRole('button', { name: 'Connect Google Drive' }).click();
+  await expect(page.getByText('Everything is saved.')).toBeVisible();
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Sign out of this browser?' })).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Sign out', exact: true }).click();
+  await expect(page).toHaveURL(/\/MiMynd\/$/);
+  expect(await sessionCount(page)).toBe(0);
+  expect(savedEvents(cloud).filter((e) => e.t === 'session.completed')).toHaveLength(2);
+  await page.goto('user/');
+  await expect(page.getByRole('heading', { name: 'Welcome to MiMynd' })).toBeVisible();
+
+  // The save is still there to bring back.
+  await page.getByRole('button', { name: 'Open from Google Drive' }).click();
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  expect(await sessionCount(page)).toBe(2);
+});
+
+test('Sign out removes nothing when the last changes cannot be saved first', async ({ page }) => {
+  const cloud = await stubCloud(page);
+  await serveSource(page);
+  await page.goto('./');
+  await addSessions(page, 1);
+  await page.goto('user/');
+  await page.getByRole('button', { name: 'Connect Google Drive' }).click();
+  await expect(page.getByText('Everything is saved.')).toBeVisible();
+  await page.getByText('Relaxed', { exact: true }).click();
+  await expect(page.getByText('Changes are waiting to be saved.')).toBeVisible();
+  cloud.offline = true;
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Sign out', exact: true }).click();
+  await expect(
+    page.getByText(/Could not save to Google Drive first, so nothing was removed/),
+  ).toBeVisible();
+  expect(await sessionCount(page)).toBe(1);
+  await expect(page).toHaveURL(/\/user\/$/);
+});

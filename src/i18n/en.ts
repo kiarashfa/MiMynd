@@ -173,6 +173,19 @@ export default {
   },
   'cloud.nothingNew': 'Saved.',
   'cloud.failed': 'Cloud save did not work this time. Try again in a moment.',
+  'user.signout': 'Sign out of this browser',
+  'user.signout.help':
+    'Takes your progress off this browser, for example on a shared computer. A copy in your cloud stays, and you can open it again here.',
+  'user.signout.button': 'Sign out',
+  'user.signout.confirm': 'Sign out of this browser?',
+  'user.signout.body.cloud':
+    'MiMynd saves your latest changes to {provider}, then removes your progress from this browser. Open your save from {provider} here again any time.',
+  'user.signout.body.local':
+    'Nothing is connected, so your progress is only here. Save a copy first if you want it back.',
+  'user.signout.keep': 'Stay signed in',
+  'user.signout.yes': 'Sign out',
+  'user.signout.busy': 'Saving, then signing out',
+  'user.signout.failed': 'Could not save to {provider} first, so nothing was removed. {reason}',
   'user.storage': 'Storage',
   'user.storage.kept': 'The browser keeps this data even when space runs low.',
   'user.storage.maybe':

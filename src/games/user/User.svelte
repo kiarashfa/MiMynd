@@ -16,7 +16,7 @@
   import PicturePicker from './PicturePicker.svelte';
   import CloudSave from './CloudSave.svelte';
   import Welcome, { type Stats } from './Welcome.svelte';
-  import { cloudState, markChanged } from '../../lib/cloud/state.ts';
+  import { cloudState, markChanged, PROVIDERS, unsaved } from '../../lib/cloud/state.ts';
   import { listAllResults } from '../../data/results.ts';
   import { listActivity, recordVacation } from '../../data/sessions.ts';
   import { listPuzzles } from '../../data/puzzles.ts';
@@ -56,6 +56,10 @@
   let importMessage = $state('');
   let savedMessage = $state('');
   let confirmDelete: HTMLDialogElement | undefined = $state();
+  let confirmOut: HTMLDialogElement | undefined = $state();
+  let outBusy = $state(false);
+  let outMessage = $state('');
+  let outWhere = $state<string | null>(null);
 
   const summary = $derived(summarize(activity, today, weekStartFrom(settings.weekStart, locale)));
   const earned = $derived(
@@ -168,6 +172,39 @@
       importMode === 'merge'
         ? t('user.import.merged', { count: result.added, total: result.total })
         : t('user.import.replaced', { count: result.total });
+  }
+
+  function askSignOut() {
+    const s = cloudState();
+    outWhere = s ? PROVIDERS[s.provider] : null;
+    outMessage = '';
+    confirmOut?.showModal();
+  }
+
+  /** Takes this browser back to a first visit; the copy in the cloud stays. */
+  async function signOut() {
+    outBusy = true;
+    outMessage = '';
+    const s = cloudState();
+    try {
+      if (s) {
+        const c = await import('../../lib/cloud/index.ts');
+        try {
+          if (unsaved(s)) await c.sync({ interactive: true });
+        } catch (error) {
+          outMessage = t('user.signout.failed', {
+            provider: PROVIDERS[s.provider],
+            reason: error instanceof Error ? error.message : '',
+          });
+          return;
+        }
+        await c.disconnect();
+      }
+      await deleteAllData();
+      location.href = href('');
+    } finally {
+      outBusy = false;
+    }
   }
 
   async function wipe() {
@@ -417,6 +454,13 @@
               >{t('user.storage.ask')}</button
             >{/if}
         </div>
+        <div>
+          <h3 class="font-bold">{t('user.signout')}</h3>
+          <p class="mt-1 text-[0.9375rem] text-muted">{t('user.signout.help')}</p>
+          <button type="button" class="btn-secondary mt-3" onclick={askSignOut}
+            >{t('user.signout.button')}</button
+          >
+        </div>
         <div class="border-t border-line pt-5">
           <h3 class="font-bold">{t('user.delete')}</h3>
           <p class="mt-1 text-[0.9375rem] text-muted">{t('user.delete.help')}</p>
@@ -429,6 +473,30 @@
       </section>
     {/if}
   </div>
+
+  <dialog
+    bind:this={confirmOut}
+    aria-labelledby="u-out-title"
+    class="m-auto max-w-md rounded-[1.5rem] bg-surface p-6 text-ink backdrop:bg-black/60"
+  >
+    <h2 id="u-out-title" class="text-xl font-extrabold">{t('user.signout.confirm')}</h2>
+    <p class="mt-2">
+      {outWhere
+        ? t('user.signout.body.cloud', { provider: outWhere })
+        : t('user.signout.body.local')}
+    </p>
+    <p class="mt-2 text-[0.9375rem]" role="status">
+      {outBusy ? t('user.signout.busy') : outMessage}
+    </p>
+    <div class="mt-5 flex flex-col gap-3">
+      <button type="button" class="btn-secondary" onclick={() => confirmOut?.close()}
+        >{t('user.signout.keep')}</button
+      >
+      <button type="button" class="btn-primary" onclick={signOut} disabled={outBusy}
+        >{t('user.signout.yes')}</button
+      >
+    </div>
+  </dialog>
 
   <dialog
     bind:this={confirmDelete}

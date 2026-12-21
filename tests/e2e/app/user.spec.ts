@@ -184,3 +184,20 @@ for (const profile of [false, true]) {
     }
   }
 }
+
+test('Sign out with nothing connected warns, then returns to the welcome', async ({ page }) => {
+  await page.goto('./');
+  await addSessions(page, 1);
+  await page.goto('user/');
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Sign out of this browser?' });
+  await expect(dialog).toContainText('Save a copy first');
+  await dialog.getByRole('button', { name: 'Stay signed in' }).click();
+  expect(await sessions(page)).toBe(1);
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await expect(page).toHaveURL(/\/MiMynd\/$/);
+  expect(await sessions(page)).toBe(0);
+  await page.goto('user/');
+  await expect(page.getByRole('heading', { name: 'Welcome to MiMynd' })).toBeVisible();
+});
