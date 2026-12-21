@@ -1,5 +1,5 @@
-// Page-wide preferences applied to <html>: theme, contrast, motion and text size, plus the display
-// name for greetings. They are mirrored in localStorage so the inline script in the base layout
+// Page-wide preferences applied to <html>: theme, contrast, motion, text size and whether personal
+// bests show, plus the display name for greetings. They are mirrored in localStorage so the inline script in the base layout
 // can apply them before the first paint; the event log stays the source of truth.
 
 import type { Picture } from '../data/profile.ts';
@@ -13,6 +13,7 @@ export interface Prefs {
   contrast: Settings['contrast'];
   motion: Settings['motion'];
   textSize: number;
+  bests: Settings['bests'];
   name: string;
   picture: Picture;
 }
@@ -26,6 +27,8 @@ export function applyPrefs(p: Partial<Prefs>) {
   if (p.motion === 'reduce') root.dataset['motion'] = 'reduce';
   else delete root.dataset['motion'];
   root.style.fontSize = TEXT_SCALES[p.textSize ?? 0] ?? '';
+  if (p.bests === 'hide') root.dataset['bests'] = 'hide';
+  else delete root.dataset['bests'];
 }
 
 export function readPrefs(): Partial<Prefs> {
@@ -53,6 +56,7 @@ export function prefsFrom(s: Settings, name: string, picture: Picture): Prefs {
     contrast: s.contrast,
     motion: s.motion,
     textSize: s.textSize,
+    bests: s.bests,
     name,
     picture,
   };

@@ -22,6 +22,11 @@
     type SpanState,
   } from '../../engine/span.ts';
   import { useT } from '../../i18n/index.ts';
+  import BestChip from '../frame/BestChip.svelte';
+  import Interlude from '../frame/Interlude.svelte';
+  import Result from '../frame/Result.svelte';
+  import Run from '../frame/Run.svelte';
+  import Setup from '../frame/Setup.svelte';
   import { bestSpan, lastSpan } from './history.ts';
 
   interface Props {
@@ -229,139 +234,127 @@
   }
 </script>
 
-<div class="mx-auto w-full max-w-xl">
-  <p class="sr-only" aria-live="polite">{announce}</p>
+<div class="sr-only" aria-live="polite">{announce}</div>
 
-  {#if phase === 'intro'}
-    <section aria-labelledby="ss-intro" class="space-y-6">
-      <h2 id="ss-intro" class="sr-only">{t('game.spatialSpan')}</h2>
-      <p class="text-lg text-muted">{t('span.intro')}</p>
-      <ul class="card space-y-2 px-5 py-4 text-[0.9375rem]">
-        <li>{t('span.tip.forward')}</li>
-        {#if !quick}<li>{t('span.tip.backward')}</li>{/if}
-        <li>{t('span.tip.keys')}</li>
-      </ul>
-      <dl class="card divide-y divide-line px-5">
+{#if phase === 'intro'}
+  <Setup
+    icon="spatial-span"
+    title={t('game.spatialSpan')}
+    lede={t('span.intro')}
+    tips={[t('span.tip.forward'), ...(quick ? [] : [t('span.tip.backward')]), t('span.tip.keys')]}
+    tone="memory"
+    back={mode === 'free'}
+    startLabel={t('span.start')}
+    onstart={start}
+  >
+    <dl class="ex-facts" data-best>
+      {#each directions as d (d)}
+        {@const best = bestSpan(history, d, pace)}
+        <div data-best>
+          <dt>{t(d === 'f' ? 'span.best.f' : 'span.best.b')}</dt>
+          <dd>{best === undefined ? t('speed.none') : t('span.blocks', { count: best })}</dd>
+        </div>
+      {/each}
+    </dl>
+  </Setup>
+{:else if phase === 'switch'}
+  <Interlude
+    icon="spatial-span"
+    tone="memory"
+    title={t('span.switch.title')}
+    body={t('span.switch.body', { count: spans.f ?? 0 })}
+    action={t('span.switch.go')}
+    onaction={() => beginDirection('b')}
+    bind:heading
+  />
+{:else if phase === 'done'}
+  <Result
+    icon="spatial-span"
+    title={t('game.spatialSpan')}
+    tone="memory"
+    onplan={mode === 'plan' ? () => onDone?.() : undefined}
+    again={{ label: t('span.again'), onclick: start }}
+    change={{ label: t('nback.back'), onclick: stop }}
+  >
+    {#snippet figure()}
+      <h2 id="ss-result" bind:this={heading} tabindex="-1" class="ex-kicker outline-none">
+        {t('span.result')}
+      </h2>
+      <dl class="ex-figures">
         {#each directions as d (d)}
-          {@const best = bestSpan(history, d, pace)}
-          <div class="flex justify-between gap-4 py-3">
-            <dt class="text-muted">
-              {t(d === 'f' ? 'span.best.f' : 'span.best.b')}
-            </dt>
-            <dd class="font-bold tabular-nums">
-              {best === undefined ? t('speed.none') : t('span.blocks', { count: best })}
-            </dd>
+          <div>
+            <dt>{t(d === 'f' ? 'span.forward' : 'span.backward')}</dt>
+            <dd class="ex-big">{spans[d] ?? 0}</dd>
+            {#if newBest.includes(d)}
+              <dd><BestChip /></dd>
+            {/if}
           </div>
         {/each}
       </dl>
-      <button type="button" class="btn-primary w-full text-lg" onclick={start}
-        >{t('span.start')}</button
-      >
-    </section>
-  {:else if phase === 'switch'}
-    <section class="space-y-5">
-      <h2 bind:this={heading} tabindex="-1" class="text-2xl font-extrabold outline-none">
-        {t('span.switch.title')}
-      </h2>
-      <p class="text-lg">{t('span.switch.body', { count: spans.f ?? 0 })}</p>
-      <button type="button" class="btn-primary w-full text-lg" onclick={() => beginDirection('b')}
-        >{t('span.switch.go')}</button
-      >
-    </section>
-  {:else if phase === 'done'}
-    <section aria-labelledby="ss-result" class="space-y-5">
-      <div class="card px-6 py-7 text-center">
-        <h2
-          id="ss-result"
-          bind:this={heading}
-          tabindex="-1"
-          class="text-sm font-bold text-muted outline-none"
-        >
-          {t('span.result')}
-        </h2>
-        <dl class="mt-3 flex justify-center gap-10">
-          {#each directions as d (d)}
-            <div>
-              <dt class="text-muted">{t(d === 'f' ? 'span.forward' : 'span.backward')}</dt>
-              <dd class="text-[3rem] leading-none font-extrabold tabular-nums">{spans[d] ?? 0}</dd>
-              {#if newBest.includes(d)}
-                <dd
-                  class="mt-2 rounded-[0.875rem] bg-tint-memory px-3 py-1 text-sm font-bold text-memory"
-                >
-                  {t('speed.newBest')}
-                </dd>
-              {/if}
-            </div>
-          {/each}
-        </dl>
-      </div>
-      <p>{t('span.explain')}</p>
-      {#if mode === 'plan'}
-        <button type="button" class="btn-primary w-full" onclick={() => onDone?.()}
-          >{t('plan.continue')}</button
-        >
-      {:else}
-        <div class="flex flex-col gap-3 sm:flex-row">
-          <button type="button" class="btn-primary flex-1" onclick={start}>{t('span.again')}</button
-          >
-          <button
-            type="button"
-            class="min-h-12 flex-1 rounded-[1.125rem] bg-surface-2 px-6 font-bold"
-            onclick={stop}>{t('nback.back')}</button
-          >
-        </div>
-      {/if}
-    </section>
-  {:else}
-    <section aria-label={t('game.spatialSpan')}>
-      <div class="flex items-baseline gap-3">
-        <span class="font-bold">{t(run.direction === 'f' ? 'span.forward' : 'span.backward')}</span>
-        <span class="text-muted tabular-nums">{t('span.length', { count: run.length })}</span>
+    {/snippet}
+    <p>{t('span.explain')}</p>
+  </Result>
+{:else}
+  <Run
+    icon="spatial-span"
+    title={t('game.spatialSpan')}
+    label={t(run.direction === 'f' ? 'span.forward' : 'span.backward')}
+    tone="memory"
+    count={t('span.length', { count: run.length })}
+    onpause={stop}
+    pauseLabel={t('speed.stop')}
+    pauseIcon="close"
+  >
+    <p class="status" aria-hidden="true">
+      {#if phase === 'show'}{t('span.watching')}{:else if phase === 'answer'}{t(
+          run.direction === 'f' ? 'span.turn.f' : 'span.turn.b',
+        )}{:else}<span class={lastRight ? 'text-accent' : 'text-memory'}
+          >{lastRight ? t('span.right') : t('span.miss')}</span
+        >{/if}
+    </p>
+    <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+    <div
+      bind:this={boardEl}
+      class="board"
+      role="group"
+      aria-label={t('span.board')}
+      tabindex="-1"
+      onkeydown={onBoardKey}
+      data-phase={phase}
+    >
+      {#each BLOCKS as b, i (i)}
         <button
           type="button"
-          class="ms-auto min-h-12 rounded-[0.875rem] bg-surface-2 px-4 font-bold"
-          onclick={stop}>{t('speed.stop')}</button
-        >
-      </div>
-      <p class="mt-3 min-h-[1.5em] font-bold" aria-hidden="true">
-        {#if phase === 'show'}{t('span.watching')}{:else if phase === 'answer'}{t(
-            run.direction === 'f' ? 'span.turn.f' : 'span.turn.b',
-          )}{:else}<span class={lastRight ? 'text-accent' : 'text-memory'}
-            >{lastRight ? t('span.right') : t('span.miss')}</span
-          >{/if}
-      </p>
-      <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-      <div
-        bind:this={boardEl}
-        class="board mt-4"
-        role="group"
-        aria-label={t('span.board')}
-        tabindex="-1"
-        onkeydown={onBoardKey}
-        data-phase={phase}
-      >
-        {#each BLOCKS as b, i (i)}
-          <button
-            type="button"
-            class={['block', lit === i && 'on', flash === i && 'tapped']}
-            style:left="{b.x}%"
-            style:top="{b.y}%"
-            data-block={i}
-            data-lit={lit === i ? '' : undefined}
-            aria-label={t('span.block', { n: i + 1 })}
-            aria-disabled={phase !== 'answer'}
-            onclick={(e) => tap(i, e)}
-          ></button>
-        {/each}
-      </div>
-      <p class="mt-4 text-center text-sm text-muted tabular-nums" aria-hidden="true">
-        {phase === 'answer' ? t('span.tapped', { n: taps.length, total: sequence.length }) : ''}
-      </p>
-    </section>
-  {/if}
-</div>
+          class={['block', lit === i && 'on', flash === i && 'tapped']}
+          style:left="{b.x}%"
+          style:top="{b.y}%"
+          data-block={i}
+          data-lit={lit === i ? '' : undefined}
+          aria-label={t('span.block', { n: i + 1 })}
+          aria-disabled={phase !== 'answer'}
+          onclick={(e) => tap(i, e)}
+        ></button>
+      {/each}
+    </div>
+    <p class="tapped-count" aria-hidden="true">
+      {phase === 'answer' ? t('span.tapped', { n: taps.length, total: sequence.length }) : ''}
+    </p>
+  </Run>
+{/if}
 
 <style>
+  .status {
+    min-height: 1.5em;
+    text-align: center;
+    font-weight: 700;
+  }
+  .tapped-count {
+    min-height: 1.5em;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
   .board {
     position: relative;
     width: min(100%, 24rem);
@@ -393,5 +386,10 @@
   .block.tapped {
     background: var(--tint);
     box-shadow: inset 0 0 0 3px var(--accent);
+  }
+  @media (min-width: 48rem) {
+    .board {
+      background: var(--surface);
+    }
   }
 </style>

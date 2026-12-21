@@ -35,6 +35,7 @@
     points,
     speedMathMedal,
   } from './feeds.ts';
+  import { resultFormat } from './format.ts';
 
   const t = useT();
   const locale = document.documentElement.lang || 'en';
@@ -117,84 +118,7 @@
     shown.map((a) => `${axisName(a.axis)} ${shownIndex(a.index ?? 100)}`).join(', '),
   );
 
-  const percent = new Intl.NumberFormat(locale, { style: 'percent' });
-  const relaxed = (r: GameResult) =>
-    'pace' in r && r.pace === 'relaxed' ? ` · ${t('progress.relaxed')}` : '';
-  /** The span direction a personal-best key is about, if any. */
-  const keyDirection = (key?: string) =>
-    key?.match(/^spatial-span:([fb]):/)?.[1] as 'f' | 'b' | undefined;
-
-  function resultLabel(r: GameResult, key?: string): string {
-    switch (r.g) {
-      case 'speed-math': {
-        const format = t(r.c.f === 'sheet' ? 'speed.format.sheet' : 'speed.format.cards');
-        const input = t(r.im === 'touch' ? 'progress.input.touch' : 'progress.input.keyboard');
-        return `${t('game.speedMath')} · ${format} · ${r.c.n} · ${input}${relaxed(r)}`;
-      }
-      case 'read-aloud':
-        return `${t('game.readAloud')} · ${t(`read.length.${r.c.len}` as MessageKey)}`;
-      case 'n-back':
-        return `${t('game.nBack')}${relaxed(r)}`;
-      case 'spatial-span': {
-        const d = keyDirection(key);
-        return `${t('game.spatialSpan')}${d ? ` · ${t(d === 'f' ? 'span.forward' : 'span.backward')}` : ''}${relaxed(r)}`;
-      }
-      case 'word-list':
-        return `${t('game.wordList')} · ${t('words.size', { count: r.c.n })}${relaxed(r)}`;
-      case 'name-face':
-        return r.c.m === 'recall'
-          ? `${t('game.nameFace')} · ${t('nf.famous.tier', { n: r.c.tr ?? 1 })}${relaxed(r)}`
-          : `${t('game.nameFace')} · ${t('nf.pairs', { count: r.c.n })}${relaxed(r)}`;
-      case 'picture-recall':
-        return `${t('game.pictureRecall')} · ${t('pics.levelName', { n: r.c.l, count: r.m.k })}${relaxed(r)}`;
-      case 'go-no-go':
-        return `${t('game.goNoGo')} · ${t(r.im === 'touch' ? 'progress.input.touch' : 'progress.input.keyboard')}${relaxed(r)}`;
-      case 'trail-making': {
-        const p = key?.match(/^trail-making:([ab]):/)?.[1];
-        return `${t('game.trailMaking')}${p ? ` · ${t(p === 'a' ? 'trail.partA' : 'trail.partB')}` : ''}${relaxed(r)}`;
-      }
-      case 'visual-search':
-        return `${t('game.visualSearch')} · ${t('nback.level')} ${r.c.l}${relaxed(r)}`;
-    }
-  }
-
-  function resultFigure(r: GameResult, key?: string): string {
-    switch (r.g) {
-      case 'speed-math':
-        return formatClock(r.m.ms);
-      case 'read-aloud':
-        return t('read.wpm.short', { wpm: whole.format(r.m.wpm) });
-      case 'n-back':
-        return t('nback.figure', { n: r.c.n, percent: percent.format(r.m.acc) });
-      case 'spatial-span': {
-        const d = keyDirection(key);
-        if (d) return t('span.blocks', { count: r.m[d] ?? 0 });
-        return [
-          r.m.f ? `${t('span.forward')} ${r.m.f}` : '',
-          r.m.b ? `${t('span.backward')} ${r.m.b}` : '',
-        ]
-          .filter(Boolean)
-          .join(' · ');
-      }
-      case 'word-list':
-      case 'name-face':
-        return t('words.score', { n: r.m.f, total: r.c.n });
-      case 'picture-recall':
-        return t('words.score', { n: Math.max(0, r.m.h - r.m.fa), total: r.m.k });
-      case 'go-no-go':
-        return t('gng.ms', { ms: whole.format(r.m.rt) });
-      case 'trail-making': {
-        const p = key?.match(/^trail-making:([ab]):/)?.[1] as 'a' | 'b' | undefined;
-        if (p) return formatClock(r.m[p] ?? 0);
-        return [r.m.a, r.m.b]
-          .filter((v): v is number => !!v)
-          .map(formatClock)
-          .join(' · ');
-      }
-      case 'visual-search':
-        return t('search.seconds', { s: (r.m.ms / 1000).toFixed(1) });
-    }
-  }
+  const { resultLabel, resultFigure } = resultFormat(t, locale);
 
   function badgeName(b: Badge) {
     return t(`badge.${b.id}` as MessageKey);
@@ -202,51 +126,63 @@
 </script>
 
 {#if ready}
-  <div class="space-y-6">
-    <section class="card px-5 py-5" aria-labelledby="pr-profile">
-      <h2 id="pr-profile" class="text-sm font-bold text-muted">{t('progress.profile')}</h2>
-      {#if shown.length >= 3}
-        <Radar
-          axes={shown.map((a) => ({ label: axisName(a.axis), index: clampIndex(a.index ?? 100) }))}
-          {summary}
-        />
-        <p class="flex items-center justify-center gap-3 text-sm text-muted" aria-hidden="true">
-          <span class="inline-block h-[3px] w-4 rounded bg-accent"></span>{t('progress.now')}
-          <span class="ms-3 inline-block w-4 border-t-2 border-dotted border-muted"></span>{t(
-            'progress.start',
-          )}
-        </p>
-      {:else}
-        <p class="mt-2">{t('progress.profile.soon')}</p>
-      {/if}
-      <ul class="mt-4 grid gap-x-6 sm:grid-cols-2">
-        {#each axes as a (a.axis)}
-          <li class="flex items-center justify-between gap-3 border-b border-line py-2.5">
-            <span>{axisName(a.axis)}</span>
-            {#if a.index !== undefined}
-              <span class="flex items-center gap-3">
-                <Sparkline points={a.trend} />
-                <b class="text-lg tabular-nums">{shownIndex(a.index)}</b>
-              </span>
-            {:else}
-              <span class="text-sm text-muted">{t('progress.needed', { count: a.needed })}</span>
-            {/if}
-          </li>
-        {/each}
-      </ul>
-      <p class="mt-3 text-sm text-muted">{t('progress.noisy')}</p>
+  <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-12">
+    <section
+      class="card grid gap-x-10 p-5 md:col-span-2 md:p-8 lg:col-span-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
+      aria-labelledby="pr-profile"
+    >
+      <div>
+        <h2 id="pr-profile" class="section-title md:text-[1.5rem]">{t('progress.profile')}</h2>
+        {#if shown.length >= 3}
+          <div class="mx-auto max-w-md">
+            <Radar
+              axes={shown.map((a) => ({
+                label: axisName(a.axis),
+                index: clampIndex(a.index ?? 100),
+              }))}
+              {summary}
+            />
+          </div>
+          <p class="flex items-center justify-center gap-3 text-sm text-muted" aria-hidden="true">
+            <span class="inline-block h-[3px] w-4 rounded bg-accent"></span>{t('progress.now')}
+            <span class="ms-3 inline-block w-4 border-t-2 border-dotted border-muted"></span>{t(
+              'progress.start',
+            )}
+          </p>
+        {:else}
+          <p class="mt-2">{t('progress.profile.soon')}</p>
+        {/if}
+      </div>
+      <div class="lg:self-center">
+        <ul class="mt-4 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-1">
+          {#each axes as a (a.axis)}
+            <li class="flex items-center justify-between gap-3 border-b border-line py-2.5">
+              <span>{axisName(a.axis)}</span>
+              {#if a.index !== undefined}
+                <span class="flex items-center gap-3">
+                  <Sparkline points={a.trend} />
+                  <b class="text-lg tabular-nums">{shownIndex(a.index)}</b>
+                </span>
+              {:else}
+                <span class="text-sm text-muted">{t('progress.needed', { count: a.needed })}</span>
+              {/if}
+            </li>
+          {/each}
+        </ul>
+        <p class="mt-3 text-sm text-muted">{t('progress.noisy')}</p>
+      </div>
     </section>
 
     {#if stalled}
-      <section class="card px-5 py-4" aria-labelledby="pr-plateau">
-        <h2 id="pr-plateau" class="font-bold">{t('progress.plateau.title')}</h2>
+      <section class="card p-5 md:col-span-2 md:p-6 lg:col-span-12" aria-labelledby="pr-plateau">
+        <h2 id="pr-plateau" class="section-title">{t('progress.plateau.title')}</h2>
         <p class="mt-1 text-muted">{t('progress.plateau.body')}</p>
       </section>
     {/if}
 
-    <section class="card px-5 py-4" aria-labelledby="pr-streak">
+    <section class="card p-5 md:col-span-2 md:p-6 lg:col-span-5" aria-labelledby="pr-streak">
       <div class="mb-3 flex items-baseline justify-between gap-4">
-        <h2 id="pr-streak" class="text-sm font-bold text-muted">{t('home.week')}</h2>
+        <h2 id="pr-streak" class="section-title">{t('home.week')}</h2>
         <p class="text-sm text-muted">
           {t('progress.week.summary', { days: streak.thisWeek, results: weekResults })}
         </p>
@@ -265,41 +201,39 @@
       </p>
     </section>
 
-    <div class="grid gap-6 sm:grid-cols-2">
-      <section class="card px-5 py-4" aria-labelledby="pr-medals">
-        <h2 id="pr-medals" class="text-sm font-bold text-muted">{t('progress.medals')}</h2>
-        <ul class="mt-3 flex gap-5 text-xl font-bold tabular-nums">
-          {#each ['gold', 'silver', 'bronze'] as const as m (m)}
-            <li class="flex items-center gap-2">
-              <span class="medal {m}" aria-hidden="true"></span>{tally[m]}<span class="sr-only">
-                {t(`speed.medal.${m}`)}</span
+    <section class="card p-5 md:p-6 lg:col-span-3" aria-labelledby="pr-medals">
+      <h2 id="pr-medals" class="section-title">{t('progress.medals')}</h2>
+      <ul class="mt-3 flex gap-5 text-xl font-bold tabular-nums">
+        {#each ['gold', 'silver', 'bronze'] as const as m (m)}
+          <li class="flex items-center gap-2">
+            <span class="medal {m}" aria-hidden="true"></span>{tally[m]}<span class="sr-only">
+              {t(`speed.medal.${m}`)}</span
+            >
+          </li>
+        {/each}
+      </ul>
+    </section>
+    <section class="card p-5 md:p-6 lg:col-span-4" aria-labelledby="pr-bests">
+      <h2 id="pr-bests" class="section-title">{t('progress.bests')}</h2>
+      {#if bests.length}
+        <ul class="mt-2 divide-y divide-line">
+          {#each bests as b (b.key)}
+            <li class="flex justify-between gap-3 py-2 text-[0.9375rem]">
+              <span>{resultLabel(b.result, b.key)}</span><b class="tabular-nums"
+                >{resultFigure(b.result, b.key)}</b
               >
             </li>
           {/each}
         </ul>
-      </section>
-      <section class="card px-5 py-4" aria-labelledby="pr-bests">
-        <h2 id="pr-bests" class="text-sm font-bold text-muted">{t('progress.bests')}</h2>
-        {#if bests.length}
-          <ul class="mt-2 divide-y divide-line">
-            {#each bests as b (b.key)}
-              <li class="flex justify-between gap-3 py-2 text-[0.9375rem]">
-                <span>{resultLabel(b.result, b.key)}</span><b class="tabular-nums"
-                  >{resultFigure(b.result, b.key)}</b
-                >
-              </li>
-            {/each}
-          </ul>
-        {:else}
-          <p class="mt-2 text-muted">{t('progress.bests.none')}</p>
-        {/if}
-      </section>
-    </div>
+      {:else}
+        <p class="mt-2 text-muted">{t('progress.bests.none')}</p>
+      {/if}
+    </section>
 
-    <section class="card px-5 py-4" aria-labelledby="pr-badges">
-      <h2 id="pr-badges" class="text-sm font-bold text-muted">{t('progress.badges')}</h2>
+    <section class="card p-5 md:col-span-2 md:p-6 lg:col-span-12" aria-labelledby="pr-badges">
+      <h2 id="pr-badges" class="section-title">{t('progress.badges')}</h2>
       {#if earned.length}
-        <ul class="mt-3 grid gap-3 sm:grid-cols-2">
+        <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {#each earned as b (b.id)}
             <li class="flex items-center gap-3">
               <span
@@ -331,8 +265,11 @@
       {/if}
     </section>
 
-    <section class="card px-5 py-4" aria-labelledby="pr-checks">
-      <h2 id="pr-checks" class="text-sm font-bold text-muted">{t('progress.checks')}</h2>
+    <section
+      class="card p-5 md:col-span-2 md:p-6 lg:col-span-6 lg:self-start"
+      aria-labelledby="pr-checks"
+    >
+      <h2 id="pr-checks" class="section-title">{t('progress.checks')}</h2>
       {#if checks.length}
         <div class="mt-2 overflow-x-auto">
           <table class="w-full text-[0.9375rem] tabular-nums">
@@ -364,8 +301,8 @@
       {/if}
     </section>
 
-    <section class="card px-5 py-4" aria-labelledby="pr-history">
-      <h2 id="pr-history" class="text-sm font-bold text-muted">{t('progress.history')}</h2>
+    <section class="card p-5 md:col-span-2 md:p-6 lg:col-span-6" aria-labelledby="pr-history">
+      <h2 id="pr-history" class="section-title">{t('progress.history')}</h2>
       {#if history.length}
         <ul class="mt-2 divide-y divide-line">
           {#each history as h (h.ts)}

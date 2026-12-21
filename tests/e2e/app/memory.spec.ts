@@ -272,7 +272,8 @@ test('the memory games feed working memory and recall on Progress', async ({ pag
 
 test('Practice lists the memory games', async ({ page }) => {
   await page.goto('practice/');
-  await expect(page.getByRole('heading', { level: 2, name: 'Memory' })).toBeVisible();
+  await page.getByRole('button', { name: 'Memory', exact: true }).click();
+  await expect(page.getByText(/^\d+ exercises?$/)).toBeVisible();
   for (const [name, path] of [
     ['N-Back', 'games/n-back/'],
     ['Spatial Span', 'games/spatial-span/'],

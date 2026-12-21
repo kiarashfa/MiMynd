@@ -10,8 +10,8 @@ export interface GameEntry {
   detail: MessageKey;
   area: Area;
   path: string;
-  /** Short mark shown on the exercise tile. */
-  mark: string;
+  /** A recently added exercise: its Practice tile says "New". */
+  isNew?: boolean;
 }
 
 export const games: GameEntry[] = [
@@ -21,7 +21,6 @@ export const games: GameEntry[] = [
     detail: 'game.speedMath.detail',
     area: 'calculation',
     path: 'games/speed-math/',
-    mark: '+',
   },
   {
     id: 'read-aloud',
@@ -29,7 +28,6 @@ export const games: GameEntry[] = [
     detail: 'game.readAloud.detail',
     area: 'reading',
     path: 'games/read-aloud/',
-    mark: 'Aa',
   },
   {
     id: 'n-back',
@@ -37,7 +35,6 @@ export const games: GameEntry[] = [
     detail: 'game.nBack.detail',
     area: 'memory',
     path: 'games/n-back/',
-    mark: 'N',
   },
   {
     id: 'spatial-span',
@@ -45,7 +42,6 @@ export const games: GameEntry[] = [
     detail: 'game.spatialSpan.detail',
     area: 'memory',
     path: 'games/spatial-span/',
-    mark: '∴',
   },
   {
     id: 'word-list',
@@ -53,7 +49,6 @@ export const games: GameEntry[] = [
     detail: 'game.wordList.detail',
     area: 'memory',
     path: 'games/word-list/',
-    mark: 'abc',
   },
   {
     id: 'name-face',
@@ -61,7 +56,6 @@ export const games: GameEntry[] = [
     detail: 'game.nameFace.detail',
     area: 'memory',
     path: 'games/name-face/',
-    mark: 'Hi',
   },
   {
     id: 'picture-recall',
@@ -69,7 +63,6 @@ export const games: GameEntry[] = [
     detail: 'game.pictureRecall.detail',
     area: 'memory',
     path: 'games/picture-recall/',
-    mark: 'Pix',
   },
   {
     id: 'go-no-go',
@@ -77,7 +70,6 @@ export const games: GameEntry[] = [
     detail: 'game.goNoGo.detail',
     area: 'attention',
     path: 'games/go-no-go/',
-    mark: '●',
   },
   {
     id: 'trail-making',
@@ -85,7 +77,6 @@ export const games: GameEntry[] = [
     detail: 'game.trailMaking.detail',
     area: 'attention',
     path: 'games/trail-making/',
-    mark: '1·2',
   },
   {
     id: 'visual-search',
@@ -93,7 +84,6 @@ export const games: GameEntry[] = [
     detail: 'game.visualSearch.detail',
     area: 'attention',
     path: 'games/visual-search/',
-    mark: '◌',
   },
   {
     id: 'self-check',
@@ -101,7 +91,6 @@ export const games: GameEntry[] = [
     detail: 'game.selfCheck.detail',
     area: 'check',
     path: 'games/self-check/',
-    mark: '✓',
   },
 ];
 

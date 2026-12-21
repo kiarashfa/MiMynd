@@ -151,47 +151,41 @@
   }
 }
 
-/* MiMynd: in the sidebar the install button is one more menu item (same height, icon and type as the
-   others); on a phone it is a circle beside the profile circle. */
-aside [data-install-slot]:empty {
+/* MiMynd: the install button is one more row of the avatar menu (same height, icon and type as the
+   other rows), on a computer and on a phone. */
+.me-menu [data-install-slot]:empty {
   display: none;
 }
-aside .pwa-install-box {
+.me-menu .pwa-install-box {
   display: block;
   width: 100%;
 }
-aside .pwa-install {
+.me-menu .pwa-install {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.875rem;
   width: 100%;
   min-height: 3rem;
-  padding: 0 0.75rem;
+  padding: 0 0.5rem;
   border: 0;
   border-radius: 0.875rem;
   background: transparent;
-  color: var(--muted);
-  font-size: 1rem;
-  font-weight: 400;
-}
-aside .pwa-install:hover {
-  background: transparent;
   color: var(--ink);
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: start;
 }
-aside .pwa-icon {
+.me-menu .pwa-install:hover {
+  background: var(--surface-2);
+}
+.me-menu .pwa-icon {
   width: 24px;
   height: 24px;
-  color: currentColor;
+  color: var(--accent);
 }
-header .pwa-install-box {
-  display: flex;
-}
-header .pwa-install {
-  width: 2.25rem;
-  min-height: 2.25rem;
-  height: 2.25rem;
-  padding: 0;
-  justify-content: center;
+.me-menu .pwa-dismiss,
+.me-menu .pwa-hint {
+  margin: 0.25rem 0.5rem 0.5rem;
 }
 
 /* MiMynd: the update note stays out of the way of an exercise and above the tab bar on a phone. */
@@ -202,12 +196,4 @@ body[data-focus] .pwa-update {
   .pwa-update {
     bottom: calc(5.5rem + env(safe-area-inset-bottom));
   }
-}
-header .pwa-install {
-  border-color: var(--line);
-  background: var(--surface-2);
-  color: var(--ink);
-}
-header .pwa-icon {
-  color: var(--accent);
 }

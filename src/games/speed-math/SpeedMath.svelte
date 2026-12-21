@@ -28,6 +28,12 @@
   import { newSeed } from '../../engine/rng.ts';
   import { readSettings } from '../../data/settings.ts';
   import { useT, type MessageKey } from '../../i18n/index.ts';
+  import BestChip from '../frame/BestChip.svelte';
+  import Countdown from '../frame/Countdown.svelte';
+  import Paused from '../frame/Paused.svelte';
+  import Result from '../frame/Result.svelte';
+  import Run from '../frame/Run.svelte';
+  import Setup from '../frame/Setup.svelte';
   import {
     bestFor,
     goalFor,
@@ -341,280 +347,227 @@
 
 <svelte:window onkeydown={onKey} />
 
-<div class="mx-auto w-full max-w-xl">
-  <p class="sr-only" aria-live="polite">{announce}</p>
+<p class="sr-only" aria-live="polite">{announce}</p>
 
-  {#if phase === 'intro'}
-    <section aria-labelledby="sm-intro" class="space-y-6">
-      <h2 id="sm-intro" class="sr-only">{t('game.speedMath')}</h2>
-      <p class="text-lg text-muted">{t('speed.intro')}</p>
-      <ul class="card space-y-2 px-5 py-4 text-[0.9375rem]">
-        <li>{t('speed.tip.check')}</li>
-        <li>{t('speed.tip.wrong')}</li>
-        <li>{t('speed.tip.keys')}</li>
-      </ul>
-
-      {#if mode === 'free'}
-        <fieldset>
-          <legend class="mb-2 text-sm font-bold text-muted">{t('speed.format')}</legend>
-          <div class="grid grid-cols-2 gap-2">
-            {#each ['sheet', 'cards'] as const as f (f)}
-              <label class="choice">
-                <input
-                  type="radio"
-                  name="sm-format"
-                  value={f}
-                  bind:group={format}
-                  class="sr-only"
-                />
-                <span>{t(f === 'sheet' ? 'speed.format.sheet' : 'speed.format.cards')}</span>
-              </label>
-            {/each}
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend class="mb-2 text-sm font-bold text-muted">{t('speed.length')}</legend>
-          <div class="grid grid-cols-3 gap-2">
-            {#each LENGTHS as n (n)}
-              <label class="choice">
-                <input type="radio" name="sm-length" value={n} bind:group={count} class="sr-only" />
-                <span>{n}</span>
-              </label>
-            {/each}
-          </div>
-        </fieldset>
-      {/if}
-
-      <dl class="card divide-y divide-line px-5">
-        <div class="flex justify-between gap-4 py-3">
-          <dt class="text-muted">{t('speed.mix')}</dt>
-          <dd class="text-end font-bold">{mixLabel(level)}</dd>
+{#if phase === 'intro'}
+  <Setup
+    icon="speed-math"
+    title={t('game.speedMath')}
+    lede={t('speed.intro')}
+    tips={[t('speed.tip.check'), t('speed.tip.wrong'), t('speed.tip.keys')]}
+    back={mode === 'free'}
+    startLabel={t('speed.start')}
+    onstart={start}
+  >
+    {#if mode === 'free'}
+      <fieldset class="ex-field">
+        <legend class="label">{t('speed.format')}</legend>
+        <div class="ex-choices" style:--n="2">
+          {#each ['sheet', 'cards'] as const as f (f)}
+            <label class="choice">
+              <input type="radio" name="sm-format" value={f} bind:group={format} class="sr-only" />
+              <span>{t(f === 'sheet' ? 'speed.format.sheet' : 'speed.format.cards')}</span>
+            </label>
+          {/each}
         </div>
-        <div class="flex justify-between gap-4 py-3">
-          <dt class="text-muted">{t('speed.best')}</dt>
-          <dd class="font-bold tabular-nums">
-            {best === undefined ? t('speed.none') : formatClock(best)}
-          </dd>
-        </div>
-        {#if goal !== undefined && best !== undefined && goal > best}
-          <div class="flex justify-between gap-4 py-3">
-            <dt class="text-muted">{t('speed.goal')}</dt>
-            <dd class="font-bold tabular-nums">{formatClock(goal)}</dd>
-          </div>
-        {/if}
-      </dl>
+      </fieldset>
 
-      <button type="button" class="btn-primary w-full text-lg" onclick={start}
-        >{t('speed.start')}</button
-      >
-    </section>
-  {:else if phase === 'countdown'}
-    <section class="grid min-h-[22rem] place-items-center text-center" aria-live="assertive">
+      <fieldset class="ex-field">
+        <legend class="label">{t('speed.length')}</legend>
+        <div class="ex-choices" style:--n="3">
+          {#each LENGTHS as n (n)}
+            <label class="choice">
+              <input type="radio" name="sm-length" value={n} bind:group={count} class="sr-only" />
+              <span>{n}</span>
+            </label>
+          {/each}
+        </div>
+      </fieldset>
+    {/if}
+
+    <dl class="ex-facts">
       <div>
-        <p class="text-muted">{t('speed.ready')}</p>
-        <p class="text-[5rem] leading-none font-extrabold tabular-nums">{countdown}</p>
+        <dt>{t('speed.mix')}</dt>
+        <dd>{mixLabel(level)}</dd>
       </div>
-    </section>
-  {:else if phase === 'running' || phase === 'paused'}
-    <section aria-label={t('game.speedMath')} bind:this={stage} tabindex="-1" class="outline-none">
-      <div class="flex items-baseline gap-3">
-        {#if pace === 'standard'}
-          <span class="text-[2.75rem] leading-none font-bold tabular-nums" aria-hidden="true">
-            {formatClock(elapsed)}
-          </span>
-        {/if}
-        <span class="text-muted tabular-nums"
-          >{t('speed.progress', {
-            n: Math.min(index + 1, sheet.length),
-            total: sheet.length,
-          })}</span
-        >
-        <button
-          type="button"
-          class="ms-auto min-h-12 rounded-[0.875rem] bg-surface-2 px-4 font-bold"
-          onclick={phase === 'running' ? pause : resume}
-        >
-          {phase === 'running' ? t('speed.pause') : t('speed.resume')}
-        </button>
+      <div data-best>
+        <dt>{t('speed.best')}</dt>
+        <dd>{best === undefined ? t('speed.none') : formatClock(best)}</dd>
       </div>
-      <div class="mt-3 h-1 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
-        <div
-          class="h-full rounded-full bg-accent"
-          style:width="{(index / sheet.length) * 100}%"
-        ></div>
-      </div>
-
-      {#if phase === 'paused'}
-        <div class="card mt-6 px-6 py-8 text-center">
-          <h2 bind:this={pauseHeading} tabindex="-1" class="text-2xl font-extrabold outline-none">
-            {t('speed.paused')}
-          </h2>
-          <p class="mt-2 text-muted">{t('speed.paused.body')}</p>
-          <div class="mt-6 flex flex-col gap-3">
-            <button type="button" class="btn-primary" onclick={resume}>{t('speed.resume')}</button>
-            <button type="button" class="text-link min-h-12" onclick={stop}
-              >{t('speed.stop')}</button
-            >
-          </div>
+      {#if goal !== undefined && best !== undefined && goal > best}
+        <div data-best>
+          <dt>{t('speed.goal')}</dt>
+          <dd>{formatClock(goal)}</dd>
         </div>
-      {:else}
-        {#if format === 'sheet'}
-          <ol
-            bind:this={grid}
-            class="mt-4 grid max-h-[15.5rem] grid-cols-4 gap-1.5 overflow-y-auto"
-            aria-hidden="true"
-          >
-            {#each sheet as p, i (i)}
-              <li
-                class="flex h-11 items-center justify-between rounded-[0.75rem] px-2 text-[0.9375rem] tabular-nums"
-                class:done={i < index}
-                class:now={i === index}
-                class:later={i > index}
-                aria-current={i === index ? 'step' : undefined}
-              >
-                <span>{p.a} {SYMBOL[p.op]} {p.b}</span>
-                {#if i < index}<span class="font-bold text-accent">{p.answer}</span>{/if}
-              </li>
-            {/each}
-          </ol>
-        {/if}
-
-        {#if current}
-          <div
-            class={[
-              'mt-5 flex items-baseline justify-center gap-3 font-bold tabular-nums',
-              format === 'sheet' ? 'text-[2.25rem]' : 'py-8 text-[3.5rem]',
-            ]}
-            data-current
-            data-a={current.a}
-            data-b={current.b}
-            data-op={current.op}
-          >
-            <span>{current.a} {SYMBOL[current.op]} {current.b} =</span>
-            <span class="min-w-[2ch] text-start" class:text-memory={wrongFlash}
-              >{typed}<span class="caret" aria-hidden="true"></span></span
-            >
-          </div>
-        {/if}
-
-        {#if showKeypad}
-          <div class="mt-5 grid grid-cols-3 gap-2" role="group" aria-label={t('speed.keypad')}>
-            {#each ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as k (k)}
-              <button type="button" class="key" onclick={() => press(k, 'touch')}>{k}</button>
-            {/each}
-            <button type="button" class="key fn" onclick={() => press('back', 'touch')}
-              >{t('speed.delete')}</button
-            >
-            <button type="button" class="key" onclick={() => press('0', 'touch')}>0</button>
-            <button type="button" class="key go" onclick={() => press('enter', 'touch')}
-              >{t('speed.enter')}</button
-            >
-          </div>
-        {/if}
       {/if}
-    </section>
-  {:else if phase === 'done' && summary}
-    <section aria-labelledby="sm-result" class="space-y-5">
-      <div class="card px-6 py-7 text-center">
-        <p class="flex items-center justify-center gap-2 font-bold text-muted">
-          {#if medal}<span class="medal {medal}" aria-hidden="true"></span>{/if}
-          {medalText(medal)}
-        </p>
-        <h2
-          id="sm-result"
-          bind:this={resultHeading}
-          tabindex="-1"
-          class="mt-1 text-[3.5rem] leading-none font-extrabold tabular-nums outline-none"
+    </dl>
+  </Setup>
+{:else if phase === 'countdown'}
+  <Countdown label={t('speed.ready')} n={countdown} />
+{:else if phase === 'running' || phase === 'paused'}
+  <Run
+    icon="speed-math"
+    title={t('game.speedMath')}
+    clock={pace === 'standard' ? formatClock(elapsed) : undefined}
+    count={t('speed.progress', { n: Math.min(index + 1, sheet.length), total: sheet.length })}
+    progress={index / sheet.length}
+    onpause={phase === 'running' ? pause : resume}
+    pauseLabel={phase === 'running' ? t('speed.pause') : t('speed.resume')}
+    pauseIcon={phase === 'running' ? 'pause' : 'play'}
+    bind:root={stage}
+  >
+    {#snippet side()}
+      {#if phase === 'running' && format === 'sheet'}
+        <ol bind:this={grid} class="sheet" aria-hidden="true">
+          {#each sheet as p, i (i)}
+            <li
+              class:done={i < index}
+              class:now={i === index}
+              class:later={i > index}
+              aria-current={i === index ? 'step' : undefined}
+            >
+              <span>{p.a} {SYMBOL[p.op]} {p.b}</span>
+              {#if i < index}<b>{p.answer}</b>{/if}
+            </li>
+          {/each}
+        </ol>
+      {/if}
+    {/snippet}
+    {#if phase === 'paused'}
+      <Paused
+        body={t('speed.paused.body')}
+        onresume={resume}
+        onstop={stop}
+        bind:heading={pauseHeading}
+      />
+    {:else}
+      {#if current}
+        <div
+          class={['problem', format === 'cards' && 'big']}
+          data-current
+          data-a={current.a}
+          data-b={current.b}
+          data-op={current.op}
         >
-          <span class="sr-only">{t('speed.result')}: </span>{formatClock(summary.activeMs)}
-        </h2>
-        <p class="mt-3 text-muted">
-          {t('speed.pace', { seconds: decimal.format(summary.secondsPerProblem) })} ·
-          {t('speed.accuracy', { percent: percent.format(summary.firstTry) })}
-        </p>
-        {#if isBest}
-          <p
-            class="mt-4 inline-flex items-center gap-2 rounded-[0.875rem] bg-tint-memory px-4 py-2 font-bold text-memory"
+          <span>{current.a} {SYMBOL[current.op]} {current.b} =</span>
+          <span class="answer" class:text-memory={wrongFlash}
+            >{typed}<span class="caret" aria-hidden="true"></span></span
           >
-            {t('speed.newBest')}
-          </p>
-        {/if}
-      </div>
+        </div>
+      {/if}
 
-      {#if summary.valid}
-        <p>{insightText(insight)}</p>
-      {:else}
-        <p>{t('speed.invalid')}</p>
+      {#if showKeypad}
+        <div class="keypad" role="group" aria-label={t('speed.keypad')}>
+          {#each ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as k (k)}
+            <button type="button" class="ex-key" onclick={() => press(k, 'touch')}>{k}</button>
+          {/each}
+          <button type="button" class="ex-key fn" onclick={() => press('back', 'touch')}
+            >{t('speed.delete')}</button
+          >
+          <button type="button" class="ex-key" onclick={() => press('0', 'touch')}>0</button>
+          <button type="button" class="ex-key go" onclick={() => press('enter', 'touch')}
+            >{t('speed.enter')}</button
+          >
+        </div>
       {/if}
-      {#if levelChange}
-        <p>
-          {t(levelChange === 'up' ? 'speed.levelUp' : 'speed.levelDown', {
-            mix: mixLabel(levelFor(history)),
-          })}
-        </p>
-      {/if}
-      <p class="text-sm text-muted">
-        {t('speed.targets', {
-          gold: formatClock(resultTargets.gold),
-          silver: formatClock(resultTargets.silver),
-          bronze: formatClock(resultTargets.bronze),
+    {/if}
+  </Run>
+{:else if phase === 'done' && summary}
+  {@const run = summary}
+  <Result
+    icon="speed-math"
+    title={t('game.speedMath')}
+    onplan={mode === 'plan' ? () => onDone?.() : undefined}
+    again={{ label: t('speed.again'), onclick: start }}
+    change={{ label: t('speed.change'), onclick: stop }}
+  >
+    {#snippet figure()}
+      <p class="ex-kicker">
+        {#if medal}<span class="ex-medal {medal}" aria-hidden="true"></span>{/if}
+        {medalText(medal)}
+      </p>
+      <h2 id="sm-result" bind:this={resultHeading} tabindex="-1" class="ex-big">
+        <span class="sr-only">{t('speed.result')}: </span>{formatClock(run.activeMs)}
+      </h2>
+      <p class="ex-detail">
+        {t('speed.pace', { seconds: decimal.format(run.secondsPerProblem) })} ·
+        {t('speed.accuracy', { percent: percent.format(run.firstTry) })}
+      </p>
+      {#if isBest}<BestChip />{/if}
+    {/snippet}
+    {#if run.valid}
+      <p>{insightText(insight)}</p>
+    {:else}
+      <p>{t('speed.invalid')}</p>
+    {/if}
+    {#if levelChange}
+      <p>
+        {t(levelChange === 'up' ? 'speed.levelUp' : 'speed.levelDown', {
+          mix: mixLabel(levelFor(history)),
         })}
       </p>
-
-      {#if mode === 'plan'}
-        <button type="button" class="btn-primary w-full" onclick={() => onDone?.()}
-          >{t('plan.continue')}</button
-        >
-      {:else}
-        <div class="flex flex-col gap-3 sm:flex-row">
-          <button type="button" class="btn-primary flex-1" onclick={start}
-            >{t('speed.again')}</button
-          >
-          <button
-            type="button"
-            class="min-h-12 flex-1 rounded-[1.125rem] bg-surface-2 px-6 font-bold"
-            onclick={stop}
-          >
-            {t('speed.change')}
-          </button>
-        </div>
-      {/if}
-    </section>
-  {/if}
-</div>
+    {/if}
+    <p class="ex-small">
+      {t('speed.targets', {
+        gold: formatClock(resultTargets.gold),
+        silver: formatClock(resultTargets.silver),
+        bronze: formatClock(resultTargets.bronze),
+      })}
+    </p>
+  </Result>
+{/if}
 
 <style>
-  .choice {
+  .sheet {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+  .sheet li {
     display: flex;
-    min-height: 3rem;
+    height: 2.75rem;
     align-items: center;
-    justify-content: center;
-    border-radius: 0.875rem;
-    background: var(--surface);
-    box-shadow: var(--shadow);
+    justify-content: space-between;
+    gap: 0.25rem;
+    padding-inline: 0.5rem;
+    border-radius: 0.75rem;
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .sheet b {
     font-weight: 700;
-    cursor: pointer;
-  }
-  .choice:has(input:checked) {
-    background: var(--tint);
     color: var(--accent);
-    box-shadow: inset 0 0 0 2px var(--accent);
   }
-  .choice:has(input:focus-visible) {
-    outline: 3px solid var(--accent);
-    outline-offset: 3px;
-  }
-  li.done {
+  .sheet li.done {
     background: var(--surface);
   }
-  li.now {
+  .sheet li.now {
     background: var(--tint);
     box-shadow: inset 0 0 0 2px var(--accent);
+    font-weight: 700;
   }
-  li.later {
+  .sheet li.later {
     color: var(--muted);
     box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .problem {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.75rem;
+    font-size: 2.25rem;
+    line-height: 1.1;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .problem.big {
+    padding-block: 2rem;
+    font-size: 3.5rem;
+  }
+  .answer {
+    min-width: 2ch;
+    text-align: start;
   }
   .caret {
     display: inline-block;
@@ -624,41 +577,46 @@
     vertical-align: -0.1em;
     background: var(--accent);
   }
-  .key {
-    min-height: 3.5rem;
-    border-radius: 1.125rem;
-    background: var(--surface-2);
-    font-size: 1.625rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    touch-action: manipulation;
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
   }
-  .key:active {
-    background: var(--line);
-  }
-  .key.fn {
-    background: transparent;
-    box-shadow: inset 0 0 0 1px var(--line);
-    color: var(--muted);
-    font-size: 1rem;
-  }
-  .key.go {
-    background: var(--accent);
-    color: var(--on-accent);
-    font-size: 1rem;
-  }
-  .medal {
-    width: 0.875rem;
-    height: 0.875rem;
-    border-radius: 50%;
-  }
-  .medal.gold {
-    background: #d4aa3f;
-  }
-  .medal.silver {
-    background: #aeb3ba;
-  }
-  .medal.bronze {
-    background: #c07b4e;
+  @media (min-width: 48rem) {
+    .sheet {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .sheet li.done {
+      background: var(--surface-2);
+    }
+    .problem {
+      font-size: 3rem;
+    }
+    .problem.big {
+      font-size: 4rem;
+    }
+    .keypad .ex-key {
+      min-height: 4rem;
+    }
+    /* The problem reads like a display, with a slot where the answer goes; the keypad is its own
+       panel, set apart from it. */
+    .problem {
+      padding-block: 2.5rem 2rem;
+    }
+    .answer {
+      min-width: 3ch;
+      padding-inline: 0.25em;
+      border-bottom: 3px solid var(--line);
+    }
+    .keypad {
+      width: 100%;
+      max-width: 26rem;
+      margin: 1.5rem auto 0;
+      padding: 1rem;
+      gap: 0.625rem;
+      border-radius: var(--radius-card);
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
+    }
   }
 </style>

@@ -12,6 +12,10 @@
   import { puzzleRun, solvedOnTheDay } from '../../engine/puzzle/streak.ts';
   import { localDate } from '../../engine/time.ts';
   import { useT, type MessageKey } from '../../i18n/index.ts';
+  import Icon from '../../components/Icon.svelte';
+  import { localePath } from '../../i18n/config.ts';
+  import Result from '../frame/Result.svelte';
+  import Run from '../frame/Run.svelte';
   import PathGame from './PathGame.svelte';
   import PatternGame from './PatternGame.svelte';
   import SudokuGame from './SudokuGame.svelte';
@@ -39,6 +43,7 @@
     timeZone: 'UTC',
   });
   const asDate = (d: string) => dateLabel.format(new Date(`${d}T00:00:00Z`));
+  const backHref = localePath('en', 'practice/', import.meta.env.BASE_URL);
   const href = (d: string) => (d === today ? '?' : `?day=${d}`);
 
   type Phase = 'ready' | 'playing' | 'done';
@@ -86,6 +91,15 @@
     return () => {
       document.removeEventListener('visibilitychange', onVisibility);
       cancelAnimationFrame(frame);
+    };
+  });
+
+  // Focus mode while the puzzle is on: the page chrome hides (see global.css).
+  $effect(() => {
+    if (phase === 'playing') document.body.dataset['focus'] = '';
+    else delete document.body.dataset['focus'];
+    return () => {
+      delete document.body.dataset['focus'];
     };
   });
 
@@ -161,122 +175,215 @@
 </script>
 
 {#if ready}
-  <div class="mx-auto w-full max-w-xl space-y-6">
-    {#if phase === 'ready'}
-      <section aria-labelledby="pz-title" class="space-y-5">
-        <div class="card px-5 py-5">
-          <p class="text-sm font-bold text-muted">{asDate(day)}</p>
-          <h2 id="pz-title" class="mt-1 text-2xl font-extrabold">{kindName(puzzle)}</h2>
-          <p class="mt-2 text-muted">{t(`puzzle.about.${puzzle.kind}` as MessageKey)}</p>
+  {#if phase === 'ready'}
+    <div class="ex-setup">
+      <div class="ex-cover">
+        <a class="ex-back" href={backHref}>
+          <Icon name="chevron-left" />
+          {t('game.back')}
+        </a>
+        <header class="ex-head">
+          <span class="tile-icon" data-tone="memory"><Icon name="puzzle" /></span>
+          <h1 class="page-title">{t('puzzle.title')}</h1>
+        </header>
+        <div class="pz-today">
+          <p class="label">{asDate(day)}</p>
+          <h2 id="pz-title" class="pz-kind">{kindName(puzzle)}</h2>
+          <p class="ex-lede">{t(`puzzle.about.${puzzle.kind}` as MessageKey)}</p>
           {#if earlier}
-            <p class="mt-3 font-bold" data-earlier>
+            <p class="pz-earlier" data-earlier>
               {earlier.p.ok
                 ? t('puzzle.solvedIn', { time: formatClock(earlier.p.ms) })
                 : t('puzzle.shownAnswer')}
             </p>
           {/if}
         </div>
-        <button type="button" class="btn-primary w-full text-lg" onclick={start}
-          >{earlier ? t('puzzle.again') : t('puzzle.start')}</button
-        >
-        {#if earlier}<p class="text-sm text-muted">{t('puzzle.again.note')}</p>{/if}
-      </section>
-    {:else}
-      <section aria-labelledby="pz-play" class="space-y-5">
-        <div class="flex items-baseline gap-3">
-          <h2
-            id="pz-play"
-            bind:this={heading}
-            tabindex="-1"
-            class="text-xl font-extrabold outline-none"
-          >
-            {phase === 'done'
-              ? solvedNow
-                ? t('puzzle.solved')
-                : t('puzzle.answer')
-              : kindName(puzzle)}
-          </h2>
-          <span class="ms-auto text-lg font-bold tabular-nums" aria-hidden="true"
-            >{formatClock(elapsed)}</span
-          >
-        </div>
-        <Game
-          bind:this={game}
-          {puzzle}
-          {reveal}
-          onSolved={() => end(true)}
-          onMistake={() => (mistakes += 1)}
-        />
-        {#if phase === 'playing'}
-          {#if hintText}<p class="card px-5 py-3 font-bold" role="status">{hintText}</p>{/if}
-          <div class="flex flex-col gap-3 sm:flex-row">
-            <button type="button" class="btn-secondary flex-1" onclick={hint}
-              >{t('puzzle.hint')}</button
-            >
-            <button type="button" class="text-link min-h-12 flex-1" onclick={() => end(false)}
-              >{t('puzzle.showAnswer')}</button
-            >
-          </div>
-        {:else}
-          <div class="card space-y-3 px-5 py-5">
-            <p class="text-lg font-bold">
-              {solvedNow
-                ? t('puzzle.solvedIn', { time: formatClock(elapsed) })
-                : t('puzzle.answer.note')}
-            </p>
-            <p class="text-muted">
-              {t('puzzle.stats', { hints, mistakes })}
-            </p>
-            {#if practice}<p class="text-sm text-muted">{t('puzzle.again.note')}</p>{/if}
-            {#if solvedNow && !practice}
-              <p class="rounded-[1rem] bg-surface-2 px-4 py-3 font-bold" data-share>{shareText}</p>
-              <button type="button" class="btn-secondary w-full" onclick={copy}
-                >{copied ? t('puzzle.copied') : t('puzzle.copy')}</button
-              >
-            {/if}
-          </div>
-          <button type="button" class="btn-primary w-full" onclick={() => (phase = 'ready')}
-            >{t('puzzle.back')}</button
-          >
-        {/if}
-      </section>
-    {/if}
+      </div>
 
-    {#if phase !== 'playing'}
-      <section class="card px-5 py-4" aria-labelledby="pz-run">
-        <h2 id="pz-run" class="text-sm font-bold text-muted">{t('puzzle.run.title')}</h2>
-        <p class="mt-1 font-bold">
-          {run ? t('puzzle.run', { count: run }) : t('puzzle.run.none')}
-        </p>
-      </section>
-      <section class="card px-5 py-4" aria-labelledby="pz-archive">
-        <h2 id="pz-archive" class="text-sm font-bold text-muted">{t('puzzle.archive')}</h2>
-        <ul class="mt-2 divide-y divide-line">
-          {#each days as d (d)}
-            {@const p = puzzleFor(d)}
-            {@const f = finishes.get(d)}
-            <li>
-              <a
-                class="flex items-center justify-between gap-3 py-2.5 no-underline"
-                href={href(d)}
-                aria-current={d === day ? 'page' : undefined}
-              >
-                <span>
-                  <span class="block font-bold">{d === today ? t('puzzle.today') : asDate(d)}</span>
-                  <span class="text-sm text-muted">{kindName(p)}</span>
-                </span>
-                <span class="text-sm tabular-nums">
-                  {f
-                    ? f.p.ok
-                      ? `✓ ${formatClock(f.p.ms)}`
-                      : t('puzzle.shown.short')
-                    : t('puzzle.notYet')}
-                </span>
-              </a>
-            </li>
-          {/each}
-        </ul>
-      </section>
-    {/if}
-  </div>
+      <div class="pz-side">
+        <section class="ex-panel card" aria-label={kindName(puzzle)}>
+          <button type="button" class="btn-primary ex-start" onclick={start}
+            >{earlier ? t('puzzle.again') : t('puzzle.start')}</button
+          >
+          {#if earlier}<p class="ex-note">{t('puzzle.again.note')}</p>{/if}
+          <div class="pz-run">
+            <h2 id="pz-run" class="label">{t('puzzle.run.title')}</h2>
+            <p>{run ? t('puzzle.run', { count: run }) : t('puzzle.run.none')}</p>
+          </div>
+        </section>
+
+        <section class="ex-panel card" aria-labelledby="pz-archive">
+          <h2 id="pz-archive" class="label">{t('puzzle.archive')}</h2>
+          <ul class="pz-arch">
+            {#each days as d (d)}
+              {@const p = puzzleFor(d)}
+              {@const f = finishes.get(d)}
+              <li>
+                <a href={href(d)} aria-current={d === day ? 'page' : undefined}>
+                  <span>
+                    <strong>{d === today ? t('puzzle.today') : asDate(d)}</strong>
+                    <small>{kindName(p)}</small>
+                  </span>
+                  <span class={['pz-status', f?.p.ok && 'ok']}>
+                    {#if f}
+                      {#if f.p.ok}<Icon name="check" />{formatClock(f.p.ms)}{:else}{t(
+                          'puzzle.shown.short',
+                        )}{/if}
+                    {:else}{t('puzzle.notYet')}{/if}
+                  </span>
+                </a>
+              </li>
+            {/each}
+          </ul>
+        </section>
+      </div>
+    </div>
+  {:else if phase === 'playing'}
+    <Run
+      icon="puzzle"
+      title={t('puzzle.title')}
+      tone="memory"
+      label={kindName(puzzle)}
+      clock={formatClock(elapsed)}
+    >
+      {#snippet head()}
+        <div class="ex-q">
+          <h2 id="pz-play" bind:this={heading} tabindex="-1" class="outline-none">
+            {kindName(puzzle)}
+          </h2>
+        </div>
+      {/snippet}
+      <Game
+        bind:this={game}
+        {puzzle}
+        {reveal}
+        onSolved={() => end(true)}
+        onMistake={() => (mistakes += 1)}
+      />
+      {#if hintText}<p class="pz-hint card" role="status">{hintText}</p>{/if}
+      <div class="pz-actions">
+        <button type="button" class="btn-secondary" onclick={hint}>{t('puzzle.hint')}</button>
+        <button type="button" class="text-link min-h-12" onclick={() => end(false)}
+          >{t('puzzle.showAnswer')}</button
+        >
+      </div>
+    </Run>
+  {:else}
+    <Result
+      icon="puzzle"
+      title={t('puzzle.title')}
+      tone="memory"
+      primary={{ label: t('puzzle.back'), onclick: () => (phase = 'ready') }}
+    >
+      {#snippet figure()}
+        <h2 id="pz-play" bind:this={heading} tabindex="-1" class="ex-title">
+          {solvedNow ? t('puzzle.solved') : t('puzzle.answer')}
+        </h2>
+        {#if solvedNow}
+          <p class="ex-big" aria-hidden="true">{formatClock(elapsed)}</p>
+        {/if}
+        <p class="ex-detail">{t('puzzle.stats', { hints, mistakes })}</p>
+      {/snippet}
+      <p>
+        {solvedNow ? t('puzzle.solvedIn', { time: formatClock(elapsed) }) : t('puzzle.answer.note')}
+      </p>
+      {#if practice}<p class="ex-small">{t('puzzle.again.note')}</p>{/if}
+      {#if solvedNow && !practice}
+        <p class="pz-share" data-share>{shareText}</p>
+        <button type="button" class="btn-secondary pz-copy" onclick={copy}
+          >{copied ? t('puzzle.copied') : t('puzzle.copy')}</button
+        >
+      {/if}
+    </Result>
+  {/if}
 {/if}
+
+<style>
+  .pz-today {
+    margin-top: 1.5rem;
+  }
+  .pz-kind {
+    margin-top: 0.25rem;
+    font-size: 1.75rem;
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
+  .pz-earlier {
+    margin-top: 0.75rem;
+    font-weight: 800;
+  }
+  .pz-side {
+    display: grid;
+    gap: 1rem;
+  }
+  .pz-run p {
+    margin-top: 0.125rem;
+    font-weight: 700;
+  }
+  .pz-arch {
+    margin-top: -0.5rem;
+  }
+  .pz-arch li + li a {
+    border-top: 1px solid var(--line);
+  }
+  .pz-arch a {
+    display: flex;
+    min-height: 3.5rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.625rem;
+    text-decoration: none;
+  }
+  .pz-arch strong {
+    display: block;
+    font-weight: 800;
+  }
+  .pz-arch small {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .pz-arch a[aria-current='page'] strong {
+    color: var(--accent);
+  }
+  .pz-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+  .pz-status.ok {
+    color: var(--ink);
+  }
+  .pz-status :global(.icon) {
+    width: 1rem;
+    height: 1rem;
+    color: var(--accent);
+  }
+  .pz-hint {
+    padding: 0.75rem 1rem;
+    font-weight: 700;
+  }
+  .pz-actions {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+  }
+  .pz-actions .btn-secondary {
+    width: 100%;
+  }
+  .pz-share {
+    padding: 0.75rem 1rem;
+    border-radius: 1rem;
+    background: var(--surface-2);
+    font-weight: 700;
+  }
+  .pz-copy {
+    justify-self: start;
+  }
+</style>

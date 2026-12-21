@@ -20,6 +20,14 @@ async function addSessions(page: Page, n: number) {
     });
 }
 
+/** Opens one section of the You page (they show one at a time). */
+async function openSection(page: Page, name: string) {
+  await page
+    .getByRole('navigation', { name: 'Settings sections' })
+    .getByRole('link', { name: new RegExp(`^${name}`) })
+    .click();
+}
+
 test('a first visit opens with the welcome, and the settings stay within reach', async ({
   page,
 }) => {
@@ -45,6 +53,7 @@ test('Start practicing stores the picture and name and leads to the plan', async
   expect(profile.picture).toEqual({ kind: 'mark', id: 'moon' });
   await page.goto('user/');
   await expect(page.getByRole('heading', { name: 'Welcome to MiMynd' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Change your picture' }).click();
   await expect(page.getByLabel(/Your name/)).toHaveValue('Sam');
 });
 
@@ -85,7 +94,7 @@ test('Google Drive: a save from another device comes in and the welcome says wha
   await serveSource(first);
   await first.goto('./');
   await addSessions(first, 3);
-  await first.goto('user/');
+  await first.goto('user/?section=data');
   await first.getByRole('button', { name: 'Connect Google Drive' }).click();
   await expect(first.getByText('Everything is saved.')).toBeVisible();
 
@@ -100,6 +109,7 @@ test('Google Drive: a save from another device comes in and the welcome says wha
   await expect(second.getByRole('link', { name: "Go to today's plan" })).toBeVisible();
   await second.getByRole('button', { name: 'See my profile' }).click();
   await expect(second.getByRole('button', { name: 'Change your picture' })).toBeVisible();
+  await openSection(second, 'Your data');
   await expect(second.getByText('Saving to Google Drive')).toBeVisible();
 });
 
@@ -123,12 +133,13 @@ test('Dropbox: the round trip finishes in the welcome', async ({ page }) => {
 test('a save file brings everything in during the welcome', async ({ page }, info) => {
   await page.goto('./');
   await addSessions(page, 2);
-  await page.goto('user/');
+  await page.goto('user/?section=data');
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Save a copy' }).click();
   const file = info.outputPath('save.json');
   await (await download).saveAs(file);
   expect(JSON.parse(fs.readFileSync(file, 'utf8')).events).toHaveLength(2);
+  await openSection(page, 'Account');
   await page.getByRole('button', { name: 'Delete all data' }).click();
   await page.getByRole('button', { name: 'Delete everything' }).click();
   await expect(page).toHaveURL(/\/MiMynd\/$/);

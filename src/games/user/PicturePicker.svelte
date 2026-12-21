@@ -4,9 +4,11 @@
   // one 256 px image, so the save file grows by a few KB, not by the photo.
   import { onMount, untrack } from 'svelte';
   import Avatar from '../../components/Avatar.svelte';
+  import Icon from '../../components/Icon.svelte';
   import {
     initials,
     MARKS,
+    MAX_NAME,
     MONO_COLORS,
     PICTURE_MAX,
     PICTURE_SIZE,
@@ -20,7 +22,8 @@
   interface Props {
     picture: Picture;
     name: string;
-    onclose: (saved?: Picture) => void;
+    /** Closed: with the picture saved (if it changed) and the name to keep (if it was saved). */
+    onclose: (saved?: Picture, name?: string) => void;
   }
   let { picture, name, onclose }: Props = $props();
 
@@ -47,7 +50,13 @@
   let bytes = $state(0);
 
   // Monogram and mark.
+  let nameValue = $state(untrack(() => name));
+  let lettersEdited = $state(false);
   let letters = $state(initial.kind === 'mono' ? initial.letters : initials(untrack(() => name)));
+  // Until the letters are typed by hand, they follow the name.
+  $effect(() => {
+    if (!lettersEdited && initial.kind !== 'mono') letters = initials(nameValue);
+  });
   let color = $state<MonoColor>(initial.kind === 'mono' ? initial.color : 'accent');
   let mark = $state(initial.kind === 'mark' ? initial.id : 'sprout');
 
@@ -191,9 +200,9 @@
   }
 
   async function use() {
-    if (!preview) return;
-    await savePicture(preview);
-    onclose(preview);
+    // A name alone can be saved: without a new picture the old one stays.
+    if (preview) await savePicture(preview);
+    onclose(preview ?? undefined, nameValue);
     dialog?.close();
   }
 
@@ -214,26 +223,34 @@
   bind:this={dialog}
   onclose={() => onclose()}
   aria-labelledby="pp-title"
-  class="m-auto flex max-h-[calc(100dvh-2rem)] w-[min(42rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-[1.5rem] bg-surface p-0 text-ink backdrop:bg-black/60"
+  class="dialog picker"
 >
-  <header class="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
-    <h2 id="pp-title" class="text-xl font-extrabold">{t('picture.title')}</h2>
-    <button type="button" class="btn-secondary px-4" onclick={() => dialog?.close()}
-      >{t('picture.close')}</button
+  <header class="head">
+    <h2 id="pp-title">{t('picture.title')}</h2>
+    <button
+      type="button"
+      class="close"
+      aria-label={t('picture.close')}
+      onclick={() => dialog?.close()}><Icon name="close" /></button
     >
   </header>
 
-  <div class="overflow-y-auto px-5 py-5">
-    <div class="grid grid-cols-3 gap-2" role="tablist" aria-label={t('picture.kind')}>
+  <div class="content">
+    <label for="pp-name" class="label name-label">{t('user.name')}</label>
+    <input
+      id="pp-name"
+      bind:value={nameValue}
+      maxlength={MAX_NAME}
+      autocomplete="nickname"
+      class="ex-input"
+    />
+    <div class="ptabs" role="tablist" aria-label={t('picture.kind')}>
       {#each tabs as [id, label] (id)}
         <button
           type="button"
           role="tab"
           aria-selected={tab === id}
-          class={[
-            'min-h-12 rounded-[0.875rem] font-bold',
-            tab === id ? 'bg-tint text-accent ring-2 ring-accent' : 'bg-surface-2',
-          ]}
+          class={['ptab', tab === id && 'on']}
           onclick={() => {
             tab = id;
             error = '';
@@ -246,17 +263,18 @@
       <div>
         {#if tab === 'photo'}
           <label
-            class="flex min-h-32 cursor-pointer flex-col items-center justify-center gap-1 rounded-[1.125rem] border-2 border-dashed border-line px-4 py-5 text-center"
+            class="drop"
             ondragover={(e) => e.preventDefault()}
             ondrop={(e) => {
               e.preventDefault();
               onFile(e.dataTransfer?.files?.[0]);
             }}
           >
+            <Icon name="upload" />
             <span
               >{t('picture.drop')} <b class="text-accent underline">{t('picture.choose')}</b></span
             >
-            <span class="text-sm text-muted">{t('picture.private', { size: PICTURE_SIZE })}</span>
+            <span class="note">{t('picture.private', { size: PICTURE_SIZE })}</span>
             <input
               type="file"
               accept="image/*"
@@ -271,6 +289,7 @@
           <input
             id="pp-letters"
             bind:value={letters}
+            oninput={() => (lettersEdited = true)}
             maxlength="2"
             autocomplete="off"
             spellcheck="false"
@@ -375,18 +394,119 @@
     </div>
   </div>
 
-  <footer class="flex flex-wrap items-center justify-end gap-3 border-t border-line px-5 py-4">
-    <span class="me-auto text-sm text-muted">{t('picture.kept')}</span>
+  <footer class="foot">
+    <span class="kept">{t('picture.kept')}</span>
     {#if initial.kind !== 'mark' || initial.id !== 'sprout'}
       <button type="button" class="btn-secondary" onclick={reset}>{t('picture.remove')}</button>
     {/if}
-    <button type="button" class="btn-primary" disabled={!preview} onclick={use}
-      >{t('picture.use')}</button
-    >
+    <button type="button" class="btn-primary" onclick={use}>{t('picture.use')}</button>
   </footer>
 </dialog>
 
 <style>
+  .picker {
+    width: min(42rem, calc(100vw - 2rem));
+  }
+  @media (max-width: 47.99rem) {
+    .picker {
+      width: 100%;
+    }
+  }
+  .picker[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem 0.5rem 1.5rem;
+  }
+  .head h2 {
+    font-size: 1.375rem;
+    font-weight: 800;
+  }
+  .close {
+    display: grid;
+    width: 3rem;
+    height: 3rem;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .close:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+  .content {
+    overflow-y: auto;
+    padding: 0.5rem 1.5rem 1.5rem;
+  }
+  .name-label {
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+  .ptabs {
+    margin-top: 1.25rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 1rem;
+    background: var(--surface-2);
+  }
+  .ptab {
+    min-height: 2.75rem;
+    border-radius: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ptab.on {
+    background: var(--pop);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  .drop {
+    display: flex;
+    min-height: 8rem;
+    cursor: pointer;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 1.25rem 1rem;
+    border-radius: 1.125rem;
+    background: var(--surface-2);
+    text-align: center;
+  }
+  .drop:has(:focus-visible) {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .drop :global(.icon) {
+    color: var(--accent);
+  }
+  .note {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .kept {
+    margin-inline-end: auto;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
   .crop {
     width: var(--d);
     height: var(--d);

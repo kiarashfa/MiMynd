@@ -122,7 +122,8 @@ test('Visual Search: find the ring with the gap at the top on every board', asyn
 
 test('Practice lists the attention games, and Progress shows their bests', async ({ page }) => {
   await page.goto('practice/');
-  await expect(page.getByRole('heading', { level: 2, name: 'Attention' })).toBeVisible();
+  await page.getByRole('button', { name: 'Attention', exact: true }).click();
+  await expect(page.getByText(/^\d+ exercises?$/)).toBeVisible();
   for (const name of ['Go / No-Go', 'Trail Making', 'Visual Search'])
     await expect(page.getByRole('link', { name: new RegExp(`^${name}`) })).toBeVisible();
   await callSource(page, 'data/results.ts', 'recordResult', {

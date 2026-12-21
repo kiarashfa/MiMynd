@@ -23,6 +23,10 @@
     type SearchScore,
     type SearchTrial,
   } from '../../engine/search.ts';
+  import BestChip from '../frame/BestChip.svelte';
+  import Result from '../frame/Result.svelte';
+  import Run from '../frame/Run.svelte';
+  import Setup from '../frame/Setup.svelte';
   import { useT, type MessageKey } from '../../i18n/index.ts';
 
   interface Props {
@@ -185,135 +189,115 @@
   </svg>
 {/snippet}
 
-<div class="mx-auto w-full max-w-xl">
-  <p class="sr-only" aria-live="polite">{announce}</p>
+<div class="sr-only" aria-live="polite">{announce}</div>
 
-  {#if phase === 'intro'}
-    <section aria-labelledby="vs-intro" class="space-y-6">
-      <h2 id="vs-intro" class="sr-only">{t('game.visualSearch')}</h2>
-      <p class="text-lg text-muted">{t('search.intro')}</p>
-      <div class="card flex items-center gap-5 px-5 py-5">
-        <span class="gapring target">{@render ring('up', '4rem')}</span>
-        <p class="font-bold">{t('search.target')}</p>
-      </div>
-      <div class="card flex items-center gap-3 px-5 py-4" aria-hidden="true">
-        {#each ['right', 'down', 'left'] as const as g (g)}
-          <span class="gapring">{@render ring(g, '2.5rem')}</span>
-        {/each}
-        <p class="ms-2 text-muted">{t('search.others')}</p>
-      </div>
-      <ul class="card space-y-2 px-5 py-4 text-[0.9375rem]">
-        <li>{t('search.tip.fast')}</li>
-        <li>{t('trail.tip.keys')}</li>
-      </ul>
-      <dl class="card divide-y divide-line px-5">
-        <div class="flex justify-between gap-4 py-3">
-          <dt class="text-muted">{t('nback.level')}</dt>
-          <dd class="font-bold">
-            {t('search.levelName', {
-              n: quick ? 1 : suggested,
-              from: LEVEL_SIZES[quick ? 1 : suggested][0],
-              to: LEVEL_SIZES[quick ? 1 : suggested][1],
-            })}
-          </dd>
-        </div>
-      </dl>
-      <button type="button" class="btn-primary w-full text-lg" onclick={start}
-        >{t('nback.start')}</button
-      >
-    </section>
-  {:else if phase === 'countdown'}
-    <section class="grid min-h-[22rem] place-items-center text-center" aria-live="assertive">
+{#if phase === 'intro'}
+  <Setup
+    icon="visual-search"
+    title={t('game.visualSearch')}
+    lede={t('search.intro')}
+    tips={[t('search.tip.fast'), t('trail.tip.keys')]}
+    back={mode === 'free'}
+    startLabel={t('nback.start')}
+    onstart={start}
+  >
+    <div class="ex-example rings">
+      <span class="gapring target">{@render ring('up', '4rem')}</span>
+      <p class="font-bold">{t('search.target')}</p>
+    </div>
+    <div class="ex-example rings small" aria-hidden="true">
+      {#each ['right', 'down', 'left'] as const as g (g)}
+        <span class="gapring">{@render ring(g, '2.5rem')}</span>
+      {/each}
+      <p class="text-muted">{t('search.others')}</p>
+    </div>
+    <dl class="ex-facts">
       <div>
-        <p class="text-muted">{t('search.target')}</p>
-        <span class="gapring target mx-auto my-3 block w-fit">{@render ring('up', '3rem')}</span>
-        <p class="text-[4rem] leading-none font-extrabold tabular-nums">{countdown}</p>
+        <dt>{t('nback.level')}</dt>
+        <dd>
+          {t('search.levelName', {
+            n: quick ? 1 : suggested,
+            from: LEVEL_SIZES[quick ? 1 : suggested][0],
+            to: LEVEL_SIZES[quick ? 1 : suggested][1],
+          })}
+        </dd>
       </div>
-    </section>
-  {:else if phase === 'running' && trial}
-    <section aria-label={t('game.visualSearch')}>
-      <div class="flex items-center gap-3">
-        <span class="gapring target" aria-hidden="true">{@render ring('up', '2rem')}</span>
-        <span class="text-muted tabular-nums"
-          >{t('speed.progress', { n: index + 1, total: trials.length })}</span
-        >
-        <button
-          type="button"
-          class="ms-auto min-h-12 rounded-[0.875rem] bg-surface-2 px-4 font-bold"
-          onclick={stop}>{t('speed.stop')}</button
-        >
+    </dl>
+  </Setup>
+{:else if phase === 'countdown'}
+  <section class="ex-countdown" aria-live="assertive">
+    <div>
+      <p>{t('search.target')}</p>
+      <span class="gapring target countdown-ring">{@render ring('up', '3rem')}</span>
+      <p class="ex-countdown-n">{countdown}</p>
+    </div>
+  </section>
+{:else if phase === 'running' && trial}
+  <Run
+    icon="visual-search"
+    title={t('game.visualSearch')}
+    count={t('speed.progress', { n: index + 1, total: trials.length })}
+    progress={index / trials.length}
+    onpause={stop}
+    pauseLabel={t('speed.stop')}
+    pauseIcon="close"
+  >
+    {#snippet head()}
+      <div class="ex-q find" aria-hidden="true">
+        <span class="gapring target">{@render ring('up', '2rem')}</span>
+        <p>{t('search.target')}</p>
       </div>
-      {#key index}
-        <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-        <div
-          bind:this={board}
-          class="board mt-4"
-          role="group"
-          aria-label={t('search.boardLabel')}
-          tabindex="-1"
-          onkeydown={(e) => moveOnBoard(e, board)}
-        >
-          {#each trial.rings as r, i (i)}
-            <button
-              type="button"
-              class={['gapring spot', found && i === trial.target && 'hit', wrong === i && 'miss']}
-              style:left="{r.x}%"
-              style:top="{r.y}%"
-              data-x={r.x}
-              data-y={r.y}
-              data-target={i === trial.target ? '' : undefined}
-              aria-label={t(`search.ring.${r.gap}` as MessageKey)}
-              onclick={(e) => tap(i, e)}
-            >
-              {@render ring(r.gap, '100%')}
-            </button>
-          {/each}
-        </div>
-      {/key}
-    </section>
-  {:else if phase === 'done' && score}
-    <section aria-labelledby="vs-result" class="space-y-5">
-      <div class="card px-6 py-7 text-center">
-        <p class="font-bold text-muted">{t('search.result.time')}</p>
-        <h2
-          id="vs-result"
-          bind:this={heading}
-          tabindex="-1"
-          class="mt-1 text-[3.5rem] leading-none font-extrabold tabular-nums outline-none"
-        >
-          {t('search.seconds', { s: seconds.format(score.medianMs / 1000) })}
-        </h2>
-        <p class="mt-3 text-muted">
-          {t('search.detail', { percent: percent.format(score.firstTry) })}
-        </p>
-        {#if isBest}
-          <p
-            class="mt-4 inline-flex items-center gap-2 rounded-[0.875rem] bg-tint-memory px-4 py-2 font-bold text-memory"
-          >
-            {t('speed.newBest')}
-          </p>
-        {/if}
-      </div>
-      <p>{suggested > level ? t('search.grow', { n: suggested }) : t('search.keep')}</p>
-      {#if mode === 'plan'}
-        <button type="button" class="btn-primary w-full" onclick={() => onDone?.()}
-          >{t('plan.continue')}</button
-        >
-      {:else}
-        <div class="flex flex-col gap-3 sm:flex-row">
-          <button type="button" class="btn-primary flex-1" onclick={start}
-            >{t('nback.again')}</button
-          >
+    {/snippet}
+    {#key index}
+      <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+      <div
+        bind:this={board}
+        class="board"
+        role="group"
+        aria-label={t('search.boardLabel')}
+        tabindex="-1"
+        onkeydown={(e) => moveOnBoard(e, board)}
+      >
+        {#each trial.rings as r, i (i)}
           <button
             type="button"
-            class="min-h-12 flex-1 rounded-[1.125rem] bg-surface-2 px-6 font-bold"
-            onclick={stop}>{t('nback.back')}</button
+            class={['gapring spot', found && i === trial.target && 'hit', wrong === i && 'miss']}
+            style:left="{r.x}%"
+            style:top="{r.y}%"
+            data-x={r.x}
+            data-y={r.y}
+            data-target={i === trial.target ? '' : undefined}
+            aria-label={t(`search.ring.${r.gap}` as MessageKey)}
+            onclick={(e) => tap(i, e)}
           >
-        </div>
-      {/if}
-    </section>
-  {/if}
-</div>
+            {@render ring(r.gap, '100%')}
+          </button>
+        {/each}
+      </div>
+    {/key}
+  </Run>
+{:else if phase === 'done' && score}
+  {@const result = score}
+  <Result
+    icon="visual-search"
+    title={t('game.visualSearch')}
+    onplan={mode === 'plan' ? () => onDone?.() : undefined}
+    again={{ label: t('nback.again'), onclick: start }}
+    change={{ label: t('nback.back'), onclick: stop }}
+  >
+    {#snippet figure()}
+      <p class="ex-kicker">{t('search.result.time')}</p>
+      <h2 id="vs-result" bind:this={heading} tabindex="-1" class="ex-big">
+        {t('search.seconds', { s: seconds.format(result.medianMs / 1000) })}
+      </h2>
+      <p class="ex-detail">
+        {t('search.detail', { percent: percent.format(result.firstTry) })}
+      </p>
+      {#if isBest}<BestChip />{/if}
+    {/snippet}
+    <p>{suggested > level ? t('search.grow', { n: suggested }) : t('search.keep')}</p>
+  </Result>
+{/if}
 
 <style>
   .gapring {
@@ -333,6 +317,28 @@
   }
   .gapring.target {
     color: var(--accent);
+  }
+  .rings {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+  .rings.small {
+    gap: 0.75rem;
+  }
+  .countdown-ring {
+    margin-block: 0.75rem;
+  }
+  .find {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    font-weight: 700;
+  }
+  .find p {
+    margin: 0;
+    color: var(--muted);
   }
   .board {
     position: relative;

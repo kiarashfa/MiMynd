@@ -1,21 +1,28 @@
 ---
 // 404 page: a memory game of 404 with the middle card missing.
 import Base from '../layouts/Base.astro';
+import { localePath } from '../i18n/config.ts';
 import { useT } from '../i18n/index.ts';
 
 const t = useT();
-const home = (import.meta.env.BASE_URL + '/').replace('//', '/');
+const href = (path: string) => localePath('en', path, import.meta.env.BASE_URL);
 ---
 
 <Base title={t('notfound.title')} description={t('notfound.description')} noindex>
-  <main id="main" class="nf">
+  <main id="main" class="wrap page nf">
     <div class="nf-text">
-      <p class="nf-eyebrow">{t('notfound.eyebrow')}</p>
+      <p class="label">{t('notfound.eyebrow')}</p>
       <h1>{t('notfound.heading')}</h1>
       <p class="nf-body">{t('notfound.body')}</p>
-      <nav class="nf-ways" aria-label="Ways out">
-        <a class="nf-home" href={home}>
+      <nav class="nf-ways" aria-label={t('notfound.ways')}>
+        <a class="btn-primary" href={href('')}>
           {t('notfound.home')}
+        </a>
+        <a class="nf-link" href={href('practice/')}>
+          {t('nav.practice')}
+        </a>
+        <a class="nf-link" href={href('learn/')}>
+          {t('nav.learn')}
         </a>
       </nav>
     </div>
@@ -44,51 +51,50 @@ const home = (import.meta.env.BASE_URL + '/').replace('//', '/');
 </Base>
 
 <style>
+  /* Text on the left, the approved 4 ? 4 picture on the right; on a phone the picture comes first. */
   .nf {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 2rem;
     align-items: center;
-    width: 100%;
-    max-width: 64rem;
-    margin-inline: auto;
-    min-height: 70vh;
-    padding: 2rem 1.25rem 3rem;
+    gap: 2rem;
+    min-height: calc(100dvh - 12rem);
+    padding-block: 2rem 3rem;
   }
-  .nf-eyebrow {
-    margin: 0;
-    color: var(--muted);
-    font-size: 0.875rem;
-    font-weight: 700;
+  @media (min-width: 48rem) {
+    .nf {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 4rem;
+      padding-block: 4rem;
+    }
   }
   .nf-text h1 {
-    margin-top: 0.25rem;
-    font-size: clamp(2rem, 5vw, 2.75rem);
+    margin-top: 0.5rem;
+    font-size: clamp(2rem, 5vw, 3rem);
     font-weight: 800;
     line-height: 1.1;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
   }
   .nf-body {
-    margin-top: 0.75rem;
+    margin-top: 0.875rem;
     max-width: 28rem;
     color: var(--muted);
-    font-size: 1.125rem;
+    font-size: 1.1875rem;
   }
   .nf-ways {
     display: flex;
-    gap: 1rem;
-    margin-top: 1.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    margin-top: 2rem;
   }
-  .nf-home {
+  .nf-link {
     display: inline-flex;
     min-height: 3rem;
     align-items: center;
-    padding: 0.75rem 1.5rem;
-    border-radius: var(--radius-control);
-    background: var(--accent);
-    color: var(--on-accent);
+    color: var(--accent);
     font-weight: 700;
-    text-decoration: none;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
   }
   .nf-art {
     display: grid;
@@ -96,7 +102,7 @@ const home = (import.meta.env.BASE_URL + '/').replace('//', '/');
   }
   .nf-svg {
     width: 100%;
-    max-width: 22rem;
+    max-width: 24rem;
     height: auto;
   }
   .nf-shade {
@@ -121,12 +127,7 @@ const home = (import.meta.env.BASE_URL + '/').replace('//', '/');
     font-size: 54px;
     font-weight: 800;
   }
-  @media (max-width: 720px) {
-    .nf {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 1rem;
-      padding-top: 1rem;
-    }
+  @media (max-width: 47.99rem) {
     .nf-art {
       order: -1;
     }

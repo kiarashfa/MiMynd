@@ -21,6 +21,12 @@
     type NBackScore,
   } from '../../engine/nback.ts';
   import { newSeed } from '../../engine/rng.ts';
+  import BestChip from '../frame/BestChip.svelte';
+  import Countdown from '../frame/Countdown.svelte';
+  import Paused from '../frame/Paused.svelte';
+  import Result from '../frame/Result.svelte';
+  import Run from '../frame/Run.svelte';
+  import Setup from '../frame/Setup.svelte';
   import { useT, type MessageKey } from '../../i18n/index.ts';
   import { bestFor, levelFor } from './history.ts';
 
@@ -258,166 +264,125 @@
   </div>
 {/snippet}
 
-<div class="mx-auto w-full max-w-xl">
-  <p class="sr-only" aria-live="polite">{announce}</p>
+<p class="sr-only" aria-live="polite">{announce}</p>
 
-  {#if phase === 'intro'}
-    <section aria-labelledby="nb-intro" class="space-y-6">
-      <h2 id="nb-intro" class="sr-only">{t('game.nBack')}</h2>
-      <p class="text-lg text-muted">{t('nback.intro', { count: level })}</p>
-      <div class="card px-5 py-5">
-        <p class="text-sm font-bold text-muted">{t('nback.example', { n: level })}</p>
-        <ol class="mt-3 flex flex-wrap items-end gap-3">
-          {#each example as cell, i (i)}
-            <li class="text-center">
-              {@render board(CELLS, cell, 'small')}
-              <span
-                class={[
-                  'mt-1 block text-xs font-bold',
-                  i === example.length - 1 ? 'text-memory' : 'text-muted',
-                ]}
-                >{i === example.length - 1
-                  ? t('nback.example.match')
-                  : t('nback.example.step', { n: i + 1 })}</span
-              >
-            </li>
-          {/each}
-        </ol>
-        <p class="sr-only">{t('nback.example.spoken', { count: level })}</p>
-      </div>
-      <ul class="card space-y-2 px-5 py-4 text-[0.9375rem]">
-        <li>{t('nback.tip.keys')}</li>
-        <li>{t('nback.tip.calm')}</li>
-      </ul>
-      <dl class="card divide-y divide-line px-5">
-        <div class="flex justify-between gap-4 py-3">
-          <dt class="text-muted">{t('nback.level')}</dt>
-          <dd class="font-bold">{t('nback.levelName', { n: level })}</dd>
-        </div>
-        <div class="flex justify-between gap-4 py-3">
-          <dt class="text-muted">{t('nback.best')}</dt>
-          <dd class="font-bold tabular-nums">
-            {best === undefined ? t('speed.none') : t('nback.bestValue', { value: best })}
-          </dd>
-        </div>
-      </dl>
-      <button type="button" class="btn-primary w-full text-lg" onclick={start}
-        >{t('nback.start')}</button
-      >
-    </section>
-  {:else if phase === 'countdown'}
-    <section class="grid min-h-[22rem] place-items-center text-center" aria-live="assertive">
-      <div>
-        <p class="text-muted">{t('nback.ready', { n: round?.level ?? level })}</p>
-        <p class="text-[5rem] leading-none font-extrabold tabular-nums">{countdown}</p>
-      </div>
-    </section>
-  {:else if (phase === 'running' || phase === 'paused') && round}
-    <section aria-label={t('game.nBack')} bind:this={stage} tabindex="-1" class="outline-none">
-      <div class="flex items-baseline gap-3">
-        <span class="font-bold">{t('nback.levelName', { n: round.level })}</span>
-        <span class="text-muted tabular-nums"
-          >{t('speed.progress', { n: trial + 1, total: round.cells.length })}</span
-        >
-        <button
-          type="button"
-          class="ms-auto min-h-12 rounded-[0.875rem] bg-surface-2 px-4 font-bold"
-          onclick={phase === 'running' ? pause : resume}
-        >
-          {phase === 'running' ? t('speed.pause') : t('speed.resume')}
-        </button>
-      </div>
-      <div class="mt-3 h-1 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
-        <div
-          class="h-full rounded-full bg-memory"
-          style:width="{(trial / round.cells.length) * 100}%"
-        ></div>
-      </div>
-
-      {#if phase === 'paused'}
-        <div class="card mt-6 px-6 py-8 text-center">
-          <h2 bind:this={pauseHeading} tabindex="-1" class="text-2xl font-extrabold outline-none">
-            {t('speed.paused')}
-          </h2>
-          <p class="mt-2 text-muted">{t('nback.paused.body')}</p>
-          <div class="mt-6 flex flex-col gap-3">
-            <button type="button" class="btn-primary" onclick={resume}>{t('speed.resume')}</button>
-            <button type="button" class="text-link min-h-12" onclick={stop}
-              >{t('speed.stop')}</button
+{#if phase === 'intro'}
+  <Setup
+    icon="n-back"
+    title={t('game.nBack')}
+    lede={t('nback.intro', { count: level })}
+    tips={[t('nback.tip.keys'), t('nback.tip.calm')]}
+    tone="memory"
+    back={mode === 'free'}
+    startLabel={t('nback.start')}
+    onstart={start}
+  >
+    <div class="ex-example">
+      <p class="label">{t('nback.example', { n: level })}</p>
+      <ol class="example">
+        {#each example as cell, i (i)}
+          <li>
+            {@render board(CELLS, cell, 'small')}
+            <span class={['step', i === example.length - 1 && 'match-step']}
+              >{i === example.length - 1
+                ? t('nback.example.match')
+                : t('nback.example.step', { n: i + 1 })}</span
             >
-          </div>
-        </div>
-      {:else}
-        <div class="mt-6" data-lit={lit}>{@render board(CELLS, lit, 'big')}</div>
+          </li>
+        {/each}
+      </ol>
+      <p class="sr-only">{t('nback.example.spoken', { count: level })}</p>
+    </div>
+    <dl class="ex-facts">
+      <div>
+        <dt>{t('nback.level')}</dt>
+        <dd>{t('nback.levelName', { n: level })}</dd>
+      </div>
+      <div data-best>
+        <dt>{t('nback.best')}</dt>
+        <dd>{best === undefined ? t('speed.none') : t('nback.bestValue', { value: best })}</dd>
+      </div>
+    </dl>
+  </Setup>
+{:else if phase === 'countdown'}
+  <Countdown label={t('nback.ready', { n: round?.level ?? level })} n={countdown} />
+{:else if (phase === 'running' || phase === 'paused') && round}
+  {@const r = round}
+  <Run
+    icon="n-back"
+    title={t('game.nBack')}
+    label={t('nback.levelName', { n: round.level })}
+    tone="memory"
+    count={t('speed.progress', { n: trial + 1, total: round.cells.length })}
+    progress={trial / round.cells.length}
+    onpause={phase === 'running' ? pause : resume}
+    pauseLabel={phase === 'running' ? t('speed.pause') : t('speed.resume')}
+    pauseIcon={phase === 'running' ? 'pause' : 'play'}
+    hint={phase === 'running'
+      ? trial < round.level
+        ? t('nback.warmup', { count: round.level - trial })
+        : t('nback.hint', { count: round.level })
+      : undefined}
+    bind:root={stage}
+  >
+    {#if phase === 'paused'}
+      <Paused
+        body={t('nback.paused.body')}
+        onresume={resume}
+        onstop={stop}
+        bind:heading={pauseHeading}
+      />
+    {:else}
+      <div data-lit={lit}>{@render board(CELLS, lit, 'big')}</div>
+    {/if}
+    {#snippet action()}
+      {#if phase !== 'paused'}
         <button
           type="button"
-          class={['match mt-6 w-full', pressed && 'pressed']}
-          disabled={trial < round.level}
+          class={['match', pressed && 'pressed']}
+          disabled={trial < r.level}
           aria-pressed={pressed}
           onclick={(e) => match(e.detail === 0 ? 'keyboard' : 'touch')}
         >
           {pressed ? t('nback.noted') : t('nback.match')}
         </button>
-        <p class="mt-3 text-center text-sm text-muted">
-          {trial < round.level
-            ? t('nback.warmup', { count: round.level - trial })
-            : t('nback.hint', { count: round.level })}
-        </p>
       {/if}
-    </section>
-  {:else if phase === 'done' && score && round}
-    <section aria-labelledby="nb-result" class="space-y-5">
-      <div class="card px-6 py-7 text-center">
-        <p class="font-bold text-muted">{t('nback.levelName', { n: round.level })}</p>
-        <h2
-          id="nb-result"
-          bind:this={resultHeading}
-          tabindex="-1"
-          class="mt-1 text-[3.5rem] leading-none font-extrabold tabular-nums outline-none"
-        >
-          <span class="sr-only">{t('nback.result')}: </span>{percent.format(score.accuracy)}
-        </h2>
-        <p class="mt-3 text-muted">
-          {t('nback.detail', {
-            hits: score.hits,
-            targets: score.hits + score.misses,
-            extra: score.falseAlarms,
-          })}
-        </p>
-        {#if isBest}
-          <p
-            class="mt-4 inline-flex items-center gap-2 rounded-[0.875rem] bg-tint-memory px-4 py-2 font-bold text-memory"
-          >
-            {t('speed.newBest')}
-          </p>
-        {/if}
-      </div>
-      <p>
-        {next > round.level
-          ? t('nback.next.up', { n: next })
-          : next < round.level
-            ? t('nback.next.down', { n: next })
-            : t('nback.next.same', { n: next })}
+    {/snippet}
+  </Run>
+{:else if phase === 'done' && score && round}
+  {@const result = score}
+  {@const level_ = round.level}
+  <Result
+    icon="n-back"
+    title={t('game.nBack')}
+    tone="memory"
+    onplan={mode === 'plan' ? () => onDone?.() : undefined}
+    again={{ label: t('nback.again'), onclick: start }}
+    change={{ label: t('nback.back'), onclick: stop }}
+  >
+    {#snippet figure()}
+      <p class="ex-kicker">{t('nback.levelName', { n: level_ })}</p>
+      <h2 id="nb-result" bind:this={resultHeading} tabindex="-1" class="ex-big">
+        <span class="sr-only">{t('nback.result')}: </span>{percent.format(result.accuracy)}
+      </h2>
+      <p class="ex-detail">
+        {t('nback.detail', {
+          hits: result.hits,
+          targets: result.hits + result.misses,
+          extra: result.falseAlarms,
+        })}
       </p>
-      {#if mode === 'plan'}
-        <button type="button" class="btn-primary w-full" onclick={() => onDone?.()}
-          >{t('plan.continue')}</button
-        >
-      {:else}
-        <div class="flex flex-col gap-3 sm:flex-row">
-          <button type="button" class="btn-primary flex-1" onclick={start}
-            >{t('nback.again')}</button
-          >
-          <button
-            type="button"
-            class="min-h-12 flex-1 rounded-[1.125rem] bg-surface-2 px-6 font-bold"
-            onclick={stop}>{t('nback.back')}</button
-          >
-        </div>
-      {/if}
-    </section>
-  {/if}
-</div>
+      {#if isBest}<BestChip />{/if}
+    {/snippet}
+    <p>
+      {next > level_
+        ? t('nback.next.up', { n: next })
+        : next < level_
+          ? t('nback.next.down', { n: next })
+          : t('nback.next.same', { n: next })}
+    </p>
+  </Result>
+{/if}
 
 <style>
   .board {
@@ -453,6 +418,25 @@
     box-shadow:
       inset 0 0 0 2px var(--memory),
       inset 0 0 0 4px var(--ground);
+  }
+  .example {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+  }
+  .example li {
+    text-align: center;
+  }
+  .step {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .step.match-step {
+    color: var(--memory);
   }
   .match {
     min-height: 4rem;

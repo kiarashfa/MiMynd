@@ -17,6 +17,8 @@ export interface Settings {
   input: 'auto' | 'touch' | 'keyboard';
   /** First day of the week: 'auto' follows the language, or 0 (Sunday), 1 (Monday), 6 (Saturday). */
   weekStart: 'auto' | '0' | '1' | '6';
+  /** Whether exercise cards and start screens show personal bests (Progress always keeps them). */
+  bests: 'show' | 'hide';
 }
 
 export const DEFAULTS: Settings = {
@@ -28,6 +30,7 @@ export const DEFAULTS: Settings = {
   motion: 'auto',
   input: 'auto',
   weekStart: 'auto',
+  bests: 'show',
 };
 
 /** Allowed values; a stored value outside them is ignored. */
@@ -38,6 +41,7 @@ export const CHOICES: { [K in keyof Settings]?: readonly Settings[K][] } = {
   motion: ['auto', 'reduce'],
   input: ['auto', 'touch', 'keyboard'],
   weekStart: ['auto', '0', '1', '6'],
+  bests: ['show', 'hide'],
 };
 
 const RANGES: { [K in keyof Settings]?: [number, number] } = { readSize: [0, 3], textSize: [0, 3] };

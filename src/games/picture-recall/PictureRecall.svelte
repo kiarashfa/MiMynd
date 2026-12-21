@@ -20,6 +20,10 @@
     type PictureScore,
   } from '../../engine/pictures.ts';
   import { newSeed } from '../../engine/rng.ts';
+  import BestChip from '../frame/BestChip.svelte';
+  import Result from '../frame/Result.svelte';
+  import Run from '../frame/Run.svelte';
+  import Setup from '../frame/Setup.svelte';
   import { useT, type MessageKey } from '../../i18n/index.ts';
 
   interface Props {
@@ -210,170 +214,154 @@
   />
 {/snippet}
 
-<div class="mx-auto w-full max-w-2xl">
-  {#if phase === 'intro'}
-    <section aria-labelledby="pr-intro" class="space-y-6">
-      <h2 id="pr-intro" class="sr-only">{t('game.pictureRecall')}</h2>
-      <p class="text-lg text-muted">{t('pics.intro')}</p>
-      <ul class="card space-y-2 px-5 py-4 text-[0.9375rem]">
-        <li>{t('pics.tip.look')}</li>
-        <li>{t('pics.tip.pick')}</li>
-      </ul>
-      {#if mode === 'free'}
-        <fieldset>
-          <legend class="mb-2 text-sm font-bold text-muted">{t('pics.theme')}</legend>
-          <div class="grid grid-cols-3 gap-2">
-            {#each THEMES as th (th)}
-              <label class="choice">
-                <input
-                  type="radio"
-                  name="pr-theme"
-                  value={th}
-                  bind:group={theme}
-                  onchange={() => (themeChosen = true)}
-                  class="sr-only"
-                />
-                <span>{t(`pics.theme.${th}` as MessageKey)}</span>
-              </label>
-            {/each}
-          </div>
-        </fieldset>
-      {/if}
-      <dl class="card divide-y divide-line px-5">
-        <div class="flex justify-between gap-4 py-3">
-          <dt class="text-muted">{t('nback.level')}</dt>
-          <dd class="font-bold">
-            {t('pics.levelName', {
-              n: quick ? 1 : suggested,
-              count: (LEVELS[(quick ? 1 : suggested) - 1] ?? LEVELS[0])?.k ?? 4,
-            })}
-          </dd>
+{#if phase === 'intro'}
+  <Setup
+    icon="picture-recall"
+    title={t('game.pictureRecall')}
+    lede={t('pics.intro')}
+    tips={[t('pics.tip.look'), t('pics.tip.pick')]}
+    tone="memory"
+    back={mode === 'free'}
+    startLabel={t('pics.start')}
+    onstart={start}
+  >
+    {#if mode === 'free'}
+      <fieldset class="ex-field">
+        <legend class="label">{t('pics.theme')}</legend>
+        <div class="ex-choices" style:--n="3">
+          {#each THEMES as th (th)}
+            <label class="choice">
+              <input
+                type="radio"
+                name="pr-theme"
+                value={th}
+                bind:group={theme}
+                onchange={() => (themeChosen = true)}
+                class="sr-only"
+              />
+              <span>{t(`pics.theme.${th}` as MessageKey)}</span>
+            </label>
+          {/each}
         </div>
-      </dl>
-      <button type="button" class="btn-primary w-full text-lg" onclick={start}
-        >{t('pics.start')}</button
-      >
-    </section>
-  {:else if phase === 'loading'}
-    <section class="grid min-h-[16rem] place-items-center text-center" aria-live="polite">
-      <p class="text-lg text-muted">{t('pics.loading')}</p>
-    </section>
-  {:else if phase === 'study' && round}
-    <section aria-labelledby="pr-study" class="space-y-4">
-      <div class="flex items-baseline gap-3">
-        <h2
-          id="pr-study"
-          bind:this={heading}
-          tabindex="-1"
-          class="text-2xl font-extrabold outline-none"
-        >
+      </fieldset>
+    {/if}
+    <dl class="ex-facts">
+      <div>
+        <dt>{t('nback.level')}</dt>
+        <dd>
+          {t('pics.levelName', {
+            n: quick ? 1 : suggested,
+            count: (LEVELS[(quick ? 1 : suggested) - 1] ?? LEVELS[0])?.k ?? 4,
+          })}
+        </dd>
+      </div>
+    </dl>
+  </Setup>
+{:else if phase === 'loading'}
+  <section class="ex-loading" aria-live="polite">
+    <p>{t('pics.loading')}</p>
+  </section>
+{:else if phase === 'study' && round}
+  <Run
+    icon="picture-recall"
+    title={t('game.pictureRecall')}
+    tone="memory"
+    clock={pace === 'standard' ? formatClock(left + 999) : undefined}
+    layout="center"
+    onpause={stop}
+    pauseLabel={t('speed.stop')}
+    pauseIcon="close"
+  >
+    {#snippet head()}
+      <div class="ex-q">
+        <h2 id="pr-study" bind:this={heading} tabindex="-1" class="outline-none">
           {t('pics.study', { count: k })}
         </h2>
-        {#if pace === 'standard'}
-          <span class="ms-auto text-xl font-extrabold tabular-nums" aria-hidden="true"
-            >{formatClock(left + 999)}</span
-          >
-        {/if}
       </div>
-      <ul class={['grid gap-2', k > 6 ? 'grid-cols-4' : k > 4 ? 'grid-cols-3' : 'grid-cols-2']}>
-        {#each round.studied as p (p.id)}
-          <li class="overflow-hidden rounded-[1rem] bg-surface" data-studied={p.id}>
-            {@render picture(p, 'study')}
-          </li>
-        {/each}
-      </ul>
-      <button type="button" class="btn-primary w-full" onclick={test}>{t('pics.ready')}</button>
-      <button type="button" class="text-link min-h-12 w-full" onclick={stop}
-        >{t('speed.stop')}</button
-      >
-    </section>
-  {:else if phase === 'test' && round}
-    <section aria-labelledby="pr-test" class="space-y-4">
-      <h2
-        id="pr-test"
-        bind:this={heading}
-        tabindex="-1"
-        class="text-2xl font-extrabold outline-none"
-      >
-        {t('pics.test', { count: k })}
-      </h2>
-      <p class="text-muted" aria-live="polite">
-        {t('pics.picked', { n: picked.length, total: k })}
-      </p>
-      <ul class="grid grid-cols-3 gap-2 sm:grid-cols-4">
-        {#each round.grid as p (p.id)}
-          <li>
-            <button
-              type="button"
-              class="tile"
-              aria-pressed={picked.includes(p.id)}
-              aria-label={p.title}
-              data-pick={p.id}
-              onclick={() => toggle(p.id)}
-            >
-              {@render picture(p, 'test')}
-              {#if picked.includes(p.id)}<span class="tick" aria-hidden="true">✓</span>{/if}
-            </button>
-          </li>
-        {/each}
-      </ul>
-      <button type="button" class="btn-primary w-full text-lg" onclick={finish}
-        >{t('pics.done')}</button
-      >
-    </section>
-  {:else if phase === 'done' && round && score}
-    <section aria-labelledby="pr-result" class="space-y-5">
-      <div class="card px-6 py-7 text-center">
-        <p class="font-bold text-muted">{t('pics.levelName', { n: level, count: k })}</p>
-        <h2
-          id="pr-result"
-          bind:this={heading}
-          tabindex="-1"
-          class="mt-1 text-[3.5rem] leading-none font-extrabold tabular-nums outline-none"
-        >
-          <span class="sr-only">{t('pics.result')}: </span>{t('words.score', {
-            n: score.hits,
-            total: k,
-          })}
+    {/snippet}
+    <ul class={['grid gap-2', k > 6 ? 'grid-cols-4' : k > 4 ? 'grid-cols-3' : 'grid-cols-2']}>
+      {#each round.studied as p (p.id)}
+        <li class="overflow-hidden rounded-[1rem] bg-surface" data-studied={p.id}>
+          {@render picture(p, 'study')}
+        </li>
+      {/each}
+    </ul>
+    {#snippet action()}
+      <button type="button" class="btn-primary ex-action" onclick={test}>{t('pics.ready')}</button>
+    {/snippet}
+  </Run>
+{:else if phase === 'test' && round}
+  <Run
+    icon="picture-recall"
+    title={t('game.pictureRecall')}
+    tone="memory"
+    count={t('pics.picked', { n: picked.length, total: k })}
+    layout="center"
+  >
+    {#snippet head()}
+      <div class="ex-q">
+        <h2 id="pr-test" bind:this={heading} tabindex="-1" class="outline-none">
+          {t('pics.test', { count: k })}
         </h2>
-        <p class="mt-3 text-muted">{t('pics.extra', { count: score.falseAlarms })}</p>
-        {#if isBest}
-          <p
-            class="mt-4 inline-flex items-center gap-2 rounded-[0.875rem] bg-tint-memory px-4 py-2 font-bold text-memory"
-          >
-            {t('speed.newBest')}
-          </p>
-        {/if}
       </div>
-      <p>{suggested > level ? t('pics.grow', { n: suggested }) : t('pics.keep')}</p>
-      {#if offline}<p class="text-sm text-muted">{t('pics.offline')}</p>{/if}
-      <details class="card px-5 py-4">
-        <summary class="cursor-pointer font-bold">{t('pics.credits')}</summary>
-        <p class="mt-2 text-sm text-muted">{t('pics.credits.how')}</p>
-        <ul class="mt-2 space-y-1">
-          {#each round.grid as p (p.id)}
-            <li><a class="text-link" href={p.credit} rel="noopener">{p.title}</a></li>
-          {/each}
-        </ul>
-      </details>
-      {#if mode === 'plan'}
-        <button type="button" class="btn-primary w-full" onclick={() => onDone?.()}
-          >{t('plan.continue')}</button
-        >
-      {:else}
-        <div class="flex flex-col gap-3 sm:flex-row">
-          <button type="button" class="btn-primary flex-1" onclick={start}>{t('pics.again')}</button
-          >
+    {/snippet}
+    <ul class="grid grid-cols-3 gap-2 sm:grid-cols-4">
+      {#each round.grid as p (p.id)}
+        <li>
           <button
             type="button"
-            class="min-h-12 flex-1 rounded-[1.125rem] bg-surface-2 px-6 font-bold"
-            onclick={stop}>{t('nback.back')}</button
+            class="tile"
+            aria-pressed={picked.includes(p.id)}
+            aria-label={p.title}
+            data-pick={p.id}
+            onclick={() => toggle(p.id)}
           >
-        </div>
-      {/if}
-    </section>
-  {/if}
-</div>
+            {@render picture(p, 'test')}
+            {#if picked.includes(p.id)}<span class="tick" aria-hidden="true">✓</span>{/if}
+          </button>
+        </li>
+      {/each}
+    </ul>
+    {#snippet action()}
+      <button type="button" class="btn-primary ex-action" onclick={finish}>{t('pics.done')}</button>
+    {/snippet}
+  </Run>
+{:else if phase === 'done' && round && score}
+  {@const r = round}
+  {@const hits = score.hits}
+  {@const extra = score.falseAlarms}
+  <Result
+    icon="picture-recall"
+    title={t('game.pictureRecall')}
+    tone="memory"
+    onplan={mode === 'plan' ? () => onDone?.() : undefined}
+    again={{ label: t('pics.again'), onclick: start }}
+    change={{ label: t('nback.back'), onclick: stop }}
+  >
+    {#snippet figure()}
+      <p class="ex-kicker">{t('pics.levelName', { n: level, count: k })}</p>
+      <h2 id="pr-result" bind:this={heading} tabindex="-1" class="ex-big">
+        <span class="sr-only">{t('pics.result')}: </span>{t('words.score', {
+          n: hits,
+          total: k,
+        })}
+      </h2>
+      <p class="ex-detail">{t('pics.extra', { count: extra })}</p>
+      {#if isBest}<BestChip />{/if}
+    {/snippet}
+    <p>{suggested > level ? t('pics.grow', { n: suggested }) : t('pics.keep')}</p>
+    {#if offline}<p class="ex-small">{t('pics.offline')}</p>{/if}
+    <details class="ex-credits card">
+      <summary>{t('pics.credits')}</summary>
+      <p class="ex-small">{t('pics.credits.how')}</p>
+      <ul>
+        {#each r.grid as p (p.id)}
+          <li><a class="text-link" href={p.credit} rel="noopener">{p.title}</a></li>
+        {/each}
+      </ul>
+    </details>
+  </Result>
+{/if}
 
 <style>
   .pic {
@@ -418,5 +406,20 @@
     background: var(--accent);
     color: var(--on-accent);
     font-weight: 800;
+  }
+  .ex-credits {
+    padding: 1rem 1.25rem;
+  }
+  .ex-credits summary {
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .ex-credits p {
+    margin-top: 0.5rem;
+  }
+  .ex-credits ul {
+    margin-top: 0.5rem;
+    display: grid;
+    gap: 0.25rem;
   }
 </style>

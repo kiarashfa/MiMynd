@@ -13,6 +13,9 @@
   import { newSeed } from '../../engine/rng.ts';
   import { STROOP_INK, stroopList, type StroopItem } from '../../engine/stroop.ts';
   import { localePath } from '../../i18n/config.ts';
+  import Result from '../frame/Result.svelte';
+  import Run from '../frame/Run.svelte';
+  import Setup from '../frame/Setup.svelte';
   import { useT, type MessageKey } from '../../i18n/index.ts';
 
   const t = useT();
@@ -166,186 +169,261 @@
   }
 </script>
 
-{#snippet title(key: MessageKey, part?: number)}
-  {#if part}<p class="text-sm font-bold text-muted">
-      {t('check.part', { n: part, total: 3 })}
-    </p>{/if}
-  <h2 bind:this={heading} tabindex="-1" class="mt-1 text-2xl font-extrabold outline-none">
-    {t(key)}
-  </h2>
+{#snippet title(key: MessageKey)}
+  <div class="ex-q">
+    <h2 bind:this={heading} tabindex="-1" class="outline-none">{t(key)}</h2>
+  </div>
 {/snippet}
 
 {#snippet stroopCard(items: StroopItem[])}
-  <ol
-    class="mt-5 grid grid-cols-3 gap-x-4 gap-y-3 rounded-[1.5rem] bg-white px-5 py-6 sm:grid-cols-4"
-    aria-label={t('check.stroop.list')}
-  >
+  <ol class="stroop" aria-label={t('check.stroop.list')}>
     {#each items as item, i (i)}
-      <li
-        class="text-center text-[1.5rem] font-extrabold tracking-wide uppercase"
-        style:color={STROOP_INK[item.ink]}
-      >
+      <li style:color={STROOP_INK[item.ink]}>
         {t(`color.${item.word}` as MessageKey)}
       </li>
     {/each}
   </ol>
 {/snippet}
 
-<div class="mx-auto w-full max-w-2xl">
-  {#if step === 'intro'}
-    <section class="space-y-5">
-      {@render title('check.title')}
-      <p class="text-lg text-muted">{t('check.intro')}</p>
-      <ol class="card space-y-2 px-5 py-4">
-        <li>1. {t('check.count.name')}</li>
-        <li>2. {t('check.stroop.name')}</li>
-        <li>3. {t('check.recall.name')}</li>
-      </ol>
-      <p class="text-[0.9375rem] text-muted">{t('check.private')}</p>
-      <button type="button" class="btn-primary w-full text-lg" onclick={begin}
-        >{t('check.start')}</button
-      >
-    </section>
-  {:else if step === 'count-ready' || step === 'count-run'}
-    <section class="space-y-5">
-      {@render title('check.count.name', 1)}
-      <p>{t('check.count.how')}</p>
+{#if step === 'intro'}
+  <Setup
+    icon="self-check"
+    title={t('check.title')}
+    lede={t('check.intro')}
+    startLabel={t('check.start')}
+    onstart={begin}
+  >
+    <ol class="ex-parts">
+      <li><span>1</span>{t('check.count.name')}</li>
+      <li><span>2</span>{t('check.stroop.name')}</li>
+      <li><span>3</span>{t('check.recall.name')}</li>
+    </ol>
+    <p class="ex-note">{t('check.private')}</p>
+  </Setup>
+{:else if step === 'count-ready' || step === 'count-run'}
+  <Run
+    icon="self-check"
+    title={t('check.title')}
+    label={t('check.part', { n: 1, total: 3 })}
+    clock={step === 'count-run' ? formatClock(elapsed) : undefined}
+    layout="center"
+  >
+    {#snippet head()}{@render title('check.count.name')}{/snippet}
+    <p class="ex-text">{t('check.count.how')}</p>
+    {#snippet action()}
       {#if step === 'count-ready'}
-        <button type="button" class="btn-primary w-full text-lg" onclick={() => go('count-run')}
+        <button type="button" class="btn-primary ex-action" onclick={() => go('count-run')}
           >{t('check.go')}</button
         >
-        <button type="button" class="text-link min-h-12 w-full" onclick={() => go('stroop-m-ready')}
+        <button type="button" class="text-link min-h-12" onclick={() => go('stroop-m-ready')}
           >{t('check.skip')}</button
         >
       {:else}
-        <p class="text-center text-[3rem] font-extrabold tabular-nums" aria-hidden="true">
-          {formatClock(elapsed)}
-        </p>
-        <button type="button" class="btn-primary w-full text-lg" onclick={countDone}
+        <button type="button" class="btn-primary ex-action" onclick={countDone}
           >{t('check.done')}</button
         >
       {/if}
-    </section>
-  {:else if step.startsWith('stroop')}
-    <section class="space-y-5">
-      {@render title('check.stroop.name', 2)}
+    {/snippet}
+  </Run>
+{:else if step.startsWith('stroop')}
+  <Run
+    icon="self-check"
+    title={t('check.title')}
+    label={t('check.part', { n: 2, total: 3 })}
+    layout="center"
+  >
+    {#snippet head()}{@render title('check.stroop.name')}{/snippet}
+    {#if step === 'stroop-m-ready'}
+      <p class="ex-text">{t('check.stroop.how')}</p>
+      <p class="ex-text">{t('check.stroop.first')}</p>
+    {:else if step === 'stroop-m-run'}
+      {@render stroopCard(matching)}
+    {:else if step === 'stroop-x-ready'}
+      <p class="ex-text">{t('check.stroop.second')}</p>
+    {:else}
+      {@render stroopCard(mixed)}
+    {/if}
+    {#snippet action()}
       {#if step === 'stroop-m-ready'}
-        <p>{t('check.stroop.how')}</p>
-        <p>{t('check.stroop.first')}</p>
-        <button type="button" class="btn-primary w-full text-lg" onclick={() => go('stroop-m-run')}
+        <button type="button" class="btn-primary ex-action" onclick={() => go('stroop-m-run')}
           >{t('check.go')}</button
         >
-        <button type="button" class="text-link min-h-12 w-full" onclick={() => go('recall-study')}
+        <button type="button" class="text-link min-h-12" onclick={() => go('recall-study')}
           >{t('check.skip')}</button
         >
       {:else if step === 'stroop-m-run'}
-        {@render stroopCard(matching)}
-        <button type="button" class="btn-primary w-full text-lg" onclick={() => stroopDone('m')}
+        <button type="button" class="btn-primary ex-action" onclick={() => stroopDone('m')}
           >{t('check.done')}</button
         >
       {:else if step === 'stroop-x-ready'}
-        <p>{t('check.stroop.second')}</p>
-        <button type="button" class="btn-primary w-full text-lg" onclick={() => go('stroop-x-run')}
+        <button type="button" class="btn-primary ex-action" onclick={() => go('stroop-x-run')}
           >{t('check.go')}</button
         >
       {:else}
-        {@render stroopCard(mixed)}
-        <button type="button" class="btn-primary w-full text-lg" onclick={() => stroopDone('x')}
+        <button type="button" class="btn-primary ex-action" onclick={() => stroopDone('x')}
           >{t('check.done')}</button
         >
       {/if}
-    </section>
-  {:else if step === 'recall-study'}
-    <section class="space-y-5">
-      {@render title('check.recall.name', 3)}
-      <p>{t('check.recall.study')}</p>
-      <p class="text-center text-[2rem] font-extrabold tabular-nums" aria-hidden="true">
-        {formatClock(left + 999)}
-      </p>
-      <ul class="card grid grid-cols-2 gap-x-6 gap-y-2 px-6 py-5 text-lg sm:grid-cols-3">
-        {#each list as word (word)}<li>{word}</li>{/each}
-      </ul>
-      <button type="button" class="btn-primary w-full" onclick={() => go('recall-write')}
+    {/snippet}
+  </Run>
+{:else if step === 'recall-study'}
+  <Run
+    icon="self-check"
+    title={t('check.title')}
+    tone="memory"
+    label={t('check.part', { n: 3, total: 3 })}
+    clock={formatClock(left + 999)}
+    layout="center"
+  >
+    {#snippet head()}{@render title('check.recall.name')}{/snippet}
+    <p class="ex-text">{t('check.recall.study')}</p>
+    <ul class="card words">
+      {#each list as word (word)}<li>{word}</li>{/each}
+    </ul>
+    {#snippet action()}
+      <button type="button" class="btn-primary ex-action" onclick={() => go('recall-write')}
         >{t('check.recall.ready')}</button
       >
-    </section>
-  {:else if step === 'recall-write'}
-    <section class="space-y-5">
-      {@render title('check.recall.name', 3)}
-      <p>{t('check.recall.write')}</p>
-      <form class="flex gap-2" onsubmit={addEntry}>
-        <label for="sc-word" class="sr-only">{t('check.recall.word')}</label>
-        <input
-          id="sc-word"
-          bind:value={entry}
-          autocomplete="off"
-          autocapitalize="off"
-          spellcheck="false"
-          class="min-h-12 flex-1 rounded-[1.125rem] border border-line bg-surface px-4 text-lg"
-        />
-        <button type="submit" class="min-h-12 rounded-[1.125rem] bg-surface-2 px-5 font-bold"
-          >{t('check.recall.add')}</button
-        >
-      </form>
-      <p class="text-sm text-muted" aria-live="polite">
-        {t('check.recall.count', { count: entries.length })}
-      </p>
-      {#if entries.length}
-        <ul class="flex flex-wrap gap-x-4 gap-y-1 text-lg">
-          {#each entries as e, i (i)}<li>{e}</li>{/each}
-        </ul>
-      {/if}
-      <button type="button" class="btn-primary w-full text-lg" onclick={() => finish()}
+      <button type="button" class="text-link min-h-12" onclick={() => finish(true)}
+        >{t('check.skip')}</button
+      >
+    {/snippet}
+  </Run>
+{:else if step === 'recall-write'}
+  <Run
+    icon="self-check"
+    title={t('check.title')}
+    tone="memory"
+    label={t('check.part', { n: 3, total: 3 })}
+    count={t('check.recall.count', { count: entries.length })}
+    layout="center"
+  >
+    {#snippet head()}{@render title('check.recall.name')}{/snippet}
+    <p class="ex-text">{t('check.recall.write')}</p>
+    <form class="ex-inline" onsubmit={addEntry}>
+      <label for="sc-word" class="sr-only">{t('check.recall.word')}</label>
+      <input
+        id="sc-word"
+        bind:value={entry}
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        class="ex-input"
+      />
+      <button type="submit" class="btn-secondary">{t('check.recall.add')}</button>
+    </form>
+    {#if entries.length}
+      <ul class="ex-wordlist">
+        {#each entries as e, i (i)}<li>{e}</li>{/each}
+      </ul>
+    {/if}
+    {#snippet action()}
+      <button type="button" class="btn-primary ex-action" onclick={() => finish()}
         >{t('check.recall.finish')}</button
       >
-    </section>
-  {:else if step === 'done'}
-    <section class="space-y-5">
-      {@render title('check.result')}
-      <dl class="card divide-y divide-line px-5">
-        <div class="py-4">
-          <dt class="text-muted">{t('check.count.name')}</dt>
-          <dd class="mt-1">
+    {/snippet}
+  </Run>
+{:else if step === 'done'}
+  <Result
+    icon="self-check"
+    title={t('check.title')}
+    link={{ label: t('check.finish'), href: home }}
+  >
+    {#snippet figure()}
+      <h2 bind:this={heading} tabindex="-1" class="ex-kicker outline-none">{t('check.result')}</h2>
+      <dl class="sc-results">
+        <div>
+          <dt>{t('check.count.name')}</dt>
+          <dd>
             {#if result.c !== undefined}
-              <span class="text-2xl font-extrabold tabular-nums">{formatClock(result.c)}</span>
-              <span class="block text-sm text-muted">{timeChange(result.c, last?.c)}</span>
-            {:else}<span class="text-muted">{t('check.skipped')}</span>{/if}
+              <span class="sc-big">{formatClock(result.c)}</span>
+              <span class="ex-small">{timeChange(result.c, last?.c)}</span>
+            {:else}<span class="ex-small">{t('check.skipped')}</span>{/if}
           </dd>
         </div>
-        <div class="py-4">
-          <dt class="text-muted">{t('check.stroop.name')}</dt>
-          <dd class="mt-1">
+        <div>
+          <dt>{t('check.stroop.name')}</dt>
+          <dd>
             {#if result.sm !== undefined && result.sx !== undefined}
-              <span class="text-2xl font-extrabold tabular-nums">{formatClock(result.sx)}</span>
-              <span class="block text-sm text-muted">
+              <span class="sc-big">{formatClock(result.sx)}</span>
+              <span class="ex-small">
                 {t('check.stroop.gap', {
                   seconds: decimal.format(Math.max(0, result.sx - result.sm) / 1000),
                 })}
                 {timeChange(result.sx, last?.sx)}
               </span>
-            {:else}<span class="text-muted">{t('check.skipped')}</span>{/if}
+            {:else}<span class="ex-small">{t('check.skipped')}</span>{/if}
           </dd>
         </div>
-        <div class="py-4">
-          <dt class="text-muted">{t('check.recall.name')}</dt>
-          <dd class="mt-1">
+        <div>
+          <dt>{t('check.recall.name')}</dt>
+          <dd>
             {#if result.r !== undefined}
-              <span class="text-2xl font-extrabold tabular-nums"
+              <span class="sc-big"
                 >{t('check.recall.score', { n: result.r, total: RECALL_WORDS })}</span
               >
-              <span class="block text-sm text-muted">{countChange(result.r, last?.r)}</span>
-            {:else}<span class="text-muted">{t('check.skipped')}</span>{/if}
+              <span class="ex-small">{countChange(result.r, last?.r)}</span>
+            {:else}<span class="ex-small">{t('check.skipped')}</span>{/if}
           </dd>
         </div>
       </dl>
-      <p>{last ? t('check.trend') : t('check.first')}</p>
-      <p class="text-[0.9375rem] text-muted">{t('check.doctor')}</p>
-      <a class="btn-primary w-full" href={home}>{t('check.finish')}</a>
-    </section>
-  {/if}
-  {#if step === 'recall-study'}
-    <button type="button" class="text-link mt-3 min-h-12 w-full" onclick={() => finish(true)}
-      >{t('check.skip')}</button
-    >
-  {/if}
-</div>
+    {/snippet}
+    <p>{last ? t('check.trend') : t('check.first')}</p>
+    <p class="ex-small">{t('check.doctor')}</p>
+  </Result>
+{/if}
+
+<style>
+  .sc-results {
+    margin-top: 0.75rem;
+    text-align: start;
+  }
+  .sc-results > div {
+    padding: 0.875rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .sc-results dt {
+    color: var(--muted);
+  }
+  .sc-results dd {
+    display: grid;
+    margin-top: 0.125rem;
+  }
+  .sc-big {
+    font-size: 1.5rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .stroop {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+    padding: 1.5rem 1.25rem;
+    border-radius: 1.5rem;
+    background: white;
+  }
+  @media (min-width: 40rem) {
+    .stroop {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .stroop li {
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+  }
+  .words {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 1.5rem;
+    padding: 1.25rem 1.5rem;
+    font-size: 1.125rem;
+  }
+  @media (min-width: 40rem) {
+    .words {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

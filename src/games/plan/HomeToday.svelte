@@ -6,7 +6,9 @@
   import WeekRow from '../../components/WeekRow.svelte';
   import { gameName, games } from '../../config/games.ts';
   import { listActivity, type SessionPayload, type Stored } from '../../data/sessions.ts';
-  import { planMinutes, type PlanSlot } from '../../engine/plan.ts';
+  import { GYM_MINUTES, MINUTES, planMinutes, type PlanSlot } from '../../engine/plan.ts';
+  import Icon from '../../components/Icon.svelte';
+  import type { IconName } from '../../lib/icons.ts';
   import { checkDue, localeWeekStart, weekOf } from '../../engine/sessions.ts';
   import { DEFAULT_THRESHOLD, streak as weekStreak } from '../../engine/streak.ts';
   import type { VacationPayload } from '../../data/sessions.ts';
@@ -58,6 +60,18 @@
     ) && !snoozed,
   );
   const detail = (id: string): MessageKey | undefined => games.find((g) => g.id === id)?.detail;
+  const slotMinutes = (s: PlanSlot) => MINUTES[s.gameId]?.standard ?? GYM_MINUTES.standard;
+  /** How many exercises of today's plan are done. */
+  const done = $derived(doneToday ? slots.length : Math.min(step, slots.length));
+  const leftMinutes = $derived(slots.slice(done).reduce((sum, s) => sum + slotMinutes(s), 0));
+  const gymDomain = $derived(slots.find((s) => s.domain)?.domain);
+  /** One arc per exercise around the ring, with a small gap between them. */
+  const arcs = $derived(
+    slots.map((_, i) => ({
+      rotate: -90 + (i * 360) / slots.length + 4,
+      length: 100 / slots.length - 3,
+    })),
+  );
 
   onMount(async () => {
     weekStart = weekStartFrom((await readSettings()).weekStart, locale);
@@ -117,128 +131,313 @@
 </script>
 
 {#if ready}
-  {#if backupDue}
-    <section class="card mt-8 px-5 py-4" aria-labelledby="today-backup">
-      <h2 id="today-backup" class="font-bold">{t('home.backup.title')}</h2>
-      <p class="mt-1 text-muted">{backedUp ? t('home.backup.stale') : t('home.backup.body')}</p>
-      <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <button type="button" class="btn-primary" onclick={saveCopy}>{t('home.backup.save')}</button
-        >
-        <button type="button" class="text-link min-h-12" onclick={later}
-          >{t('home.backup.later')}</button
-        >
-      </div>
-    </section>
-  {/if}
-  <section class="card mt-8 px-5 pt-2 pb-5" aria-labelledby="today-plan">
-    <div class="flex items-baseline justify-between gap-4 pt-4 pb-1">
-      <h2 id="today-plan" class="text-sm font-bold text-muted">{t('home.plan')}</h2>
-      <p class="text-sm text-muted">
-        {t('home.minutes', { count: planMinutes(slots, 'standard') })}
-      </p>
-    </div>
-    <ol>
-      {#each slots as slot, i (slot.gameId)}
-        {@const name = gameName(slot.gameId)}
-        {@const more = detail(slot.gameId)}
-        <li class="flex items-center gap-4 border-b border-line py-3.5 last:border-b-0">
-          <span
-            class={[
-              'grid size-10 shrink-0 place-items-center rounded-[0.875rem] font-bold',
-              doneToday || i < step
-                ? 'bg-accent text-on-accent'
-                : slot.slot === 2
-                  ? 'bg-tint-memory text-memory'
-                  : 'bg-tint text-accent',
-            ]}
-            aria-hidden="true">{doneToday || i < step ? '✓' : i + 1}</span
+  <div class="mt-6 grid gap-8 md:mt-8 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-12">
+    <section class="card plan" aria-labelledby="today-plan">
+      <div class="plan-status">
+        <div class="plan-ring">
+          <svg
+            viewBox="0 0 120 120"
+            role="img"
+            aria-label={t('home.plan.ring', { done, total: slots.length })}
           >
-          <span>
-            <strong class="block text-[1.0625rem] font-bold">{name ? t(name) : slot.gameId}</strong>
-            {#if slot.reason && slot.domain}
-              <span class="text-[0.9375rem] text-muted"
-                >{t(`plan.why.${slot.reason}`, {
-                  domain: t(`plan.domain.${slot.domain}`),
-                })}</span
+            {#each arcs as arc, i (i)}
+              <circle
+                cx="60"
+                cy="60"
+                r="52"
+                pathLength="100"
+                transform={`rotate(${arc.rotate} 60 60)`}
+                stroke-dasharray={`${arc.length} ${100 - arc.length}`}
+                class={i < done ? 'arc-done' : 'arc-open'}
+              />
+            {/each}
+          </svg>
+          <div class="plan-ring-text" aria-hidden="true">
+            <b>{done}</b><span>{t('home.plan.of', { total: slots.length })}</span>
+          </div>
+        </div>
+        <div>
+          <h2 id="today-plan" class="section-title md:text-[1.5rem]">{t('home.plan')}</h2>
+          {#if gymDomain}<p class="mt-1 text-muted">
+              {t('home.plan.lead', { domain: t(`plan.domain.${gymDomain}`) })}
+            </p>{/if}
+          <p class="mt-2 flex items-center gap-2 text-[0.9375rem] font-bold text-muted">
+            <Icon name="clock" class="size-5" />
+            {done > 0 && !doneToday
+              ? t('home.minutesLeft', { count: leftMinutes })
+              : t('home.minutes', { count: planMinutes(slots, 'standard') })}
+          </p>
+        </div>
+      </div>
+
+      <div class="plan-main">
+        <ol class="plan-list">
+          {#each slots as slot, i (slot.gameId)}
+            {@const name = gameName(slot.gameId)}
+            {@const more = detail(slot.gameId)}
+            {@const isNext = !doneToday && i === done}
+            {@const isDone = i < done}
+            <li class={['plan-row', isNext && 'is-next', isDone && 'is-done']}>
+              <span
+                class="tile-icon"
+                data-tone={slot.slot === 2 && !isNext && !isDone ? 'memory' : undefined}
               >
-            {:else if more}<span class="text-[0.9375rem] text-muted">{t(more)}</span>{/if}
-          </span>
-        </li>
-      {/each}
-    </ol>
-    {#if doneToday}
-      <p class="mt-3 font-bold">{t('home.doneToday')}</p>
-      <a class="btn-primary mt-4 w-full" href={href('practice/')}>{t('plan.more')}</a>
-    {:else}
-      <a class="btn-primary mt-3 w-full text-lg" href={href('play/')}
-        >{step > 0 ? t('home.continue') : t('home.start')}</a
-      >
-    {/if}
-  </section>
-  {#if !doneToday}
-    <p class="mt-3 text-center text-[0.9375rem] text-muted">
-      {t('home.quick.lead')}
-      <a class="text-link" href={href('play/?mode=quick')}>{t('home.quick')}</a>
-    </p>
-  {/if}
-
-  <a
-    class="card mt-4 flex items-center gap-4 px-5 py-4 no-underline hover:bg-surface-2"
-    href={href('puzzle/')}
-    data-puzzle-card
-  >
-    <span
-      class="grid size-10 shrink-0 place-items-center rounded-[0.875rem] bg-tint-memory font-bold text-memory"
-      aria-hidden="true">{puzzleDone === undefined ? '?' : '✓'}</span
-    >
-    <span>
-      <strong class="block text-[1.0625rem] font-bold"
-        >{t('home.puzzle', { kind: t(`puzzle.kind.${todayPuzzle.kind}` as MessageKey) })}</strong
-      >
-      <span class="text-[0.9375rem] text-muted">
-        {puzzleDone === undefined
-          ? t('home.puzzle.open')
-          : puzzleDone
-            ? t('puzzle.solvedIn', { time: puzzleDone })
-            : t('puzzle.shownAnswer')}
-      </span>
-    </span>
-  </a>
-
-  <section class="card mt-4 px-5 py-4" aria-labelledby="today-week">
-    <div class="mb-3 flex items-baseline justify-between gap-4">
-      <h2 id="today-week" class="text-sm font-bold text-muted">{t('home.week')}</h2>
-      <p class="text-sm text-muted">{t('home.week.days', { count: daysThisWeek })}</p>
-    </div>
-    <WeekRow days={week} {practiced} {today} {locale} />
-    {#if streak.current > 0 || streak.best > 0}
-      <p class="mt-3 text-[0.9375rem]">
-        <b
-          >{streak.current > 0
-            ? t('streak.weeks', { count: streak.current })
-            : t('streak.none', { count: DEFAULT_THRESHOLD })}</b
-        >
-        <span class="text-muted">
-          {#if streak.onVacation}{t('streak.vacation')}{:else if streak.qualified}{t(
-              'streak.done',
-            )}{:else}{t('streak.needed', {
-              count: streak.needed,
-            })}{/if}
-        </span>
-      </p>
-    {/if}
-  </section>
-
-  {#if due}
-    <section class="card mt-4 px-5 py-4" aria-labelledby="today-check">
-      <h2 id="today-check" class="font-bold">{t('home.check.title')}</h2>
-      <p class="mt-1 text-muted">{t('home.check.body')}</p>
-      <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <a class="btn-primary" href={href('games/self-check/')}>{t('home.check.go')}</a>
-        <button type="button" class="text-link min-h-12" onclick={snooze}
-          >{t('home.check.later')}</button
-        >
+                <Icon name={isDone ? 'check' : (slot.gameId as IconName)} />
+              </span>
+              <div class="min-w-0 flex-1">
+                {#if isNext}<p class="text-sm font-extrabold text-accent">
+                    {t('home.plan.next')}
+                  </p>{:else if isDone}<p class="sr-only">{t('home.plan.done')}</p>{/if}
+                <h3 class="plan-name">{name ? t(name) : slot.gameId}</h3>
+                {#if slot.reason && slot.domain}
+                  <p class="text-[0.9375rem] text-muted">
+                    {t(`plan.why.${slot.reason}`, { domain: t(`plan.domain.${slot.domain}`) })}
+                  </p>
+                {:else if isNext && more}<p class="text-[0.9375rem] text-muted">{t(more)}</p>{/if}
+              </div>
+              <span class="hidden shrink-0 text-sm font-bold text-muted sm:block">
+                {t('home.minutes', { count: slotMinutes(slot) })}
+              </span>
+            </li>
+          {/each}
+        </ol>
+        {#if doneToday}
+          <p class="mt-5 font-bold">{t('home.doneToday')}</p>
+          <a class="btn-primary mt-4 w-full text-lg" href={href('practice/')}>{t('plan.more')}</a>
+        {:else}
+          <a class="btn-primary mt-5 w-full gap-2 text-lg" href={href('play/')}>
+            <Icon name="play" class="size-5" />
+            {step > 0 ? t('home.continue') : t('home.start')}
+          </a>
+          <p class="mt-3 text-center text-[0.9375rem] text-muted">
+            {t('home.quick.lead')}
+            <a class="text-link" href={href('play/?mode=quick')}>{t('home.quick')}</a>
+          </p>
+        {/if}
       </div>
     </section>
-  {/if}
+
+    <div class="side-col">
+      {#if due}
+        <section aria-labelledby="today-check">
+          <h2 id="today-check" class="text-[1.0625rem] font-extrabold">{t('home.check.title')}</h2>
+          <p class="mt-1 text-muted">{t('home.check.body')}</p>
+          <div class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <a class="btn-primary" href={href('games/self-check/')}>{t('home.check.go')}</a>
+            <button type="button" class="text-link min-h-12" onclick={snooze}
+              >{t('home.check.later')}</button
+            >
+          </div>
+        </section>
+      {/if}
+
+      <section aria-labelledby="today-week">
+        <div class="mb-3 flex items-baseline justify-between gap-4">
+          <h2 id="today-week" class="text-[1.0625rem] font-extrabold">{t('home.week')}</h2>
+          <p class="text-sm text-muted">{t('home.week.days', { count: daysThisWeek })}</p>
+        </div>
+        <WeekRow days={week} {practiced} {today} {locale} onGround />
+        {#if streak.current > 0 || streak.best > 0}
+          <p class="mt-3 text-[0.9375rem]">
+            <b
+              >{streak.current > 0
+                ? t('streak.weeks', { count: streak.current })
+                : t('streak.none', { count: DEFAULT_THRESHOLD })}</b
+            >
+            <span class="block text-muted">
+              {#if streak.onVacation}{t('streak.vacation')}{:else if streak.qualified}{t(
+                  'streak.done',
+                )}{:else}{t('streak.needed', { count: streak.needed })}{/if}
+            </span>
+          </p>
+        {/if}
+      </section>
+
+      <a class="puzzle-link" href={href('puzzle/')} data-puzzle-card>
+        <span class="tile-icon" data-tone="memory">
+          <Icon name={puzzleDone === undefined ? 'puzzle' : 'check'} />
+        </span>
+        <span class="min-w-0">
+          <strong class="block text-[1.0625rem] font-extrabold"
+            >{t('home.puzzle', {
+              kind: t(`puzzle.kind.${todayPuzzle.kind}` as MessageKey),
+            })}</strong
+          >
+          <span class="block text-[0.9375rem] text-muted">
+            {puzzleDone === undefined
+              ? t('home.puzzle.open')
+              : puzzleDone
+                ? t('puzzle.solvedIn', { time: puzzleDone })
+                : t('puzzle.shownAnswer')}
+          </span>
+          {#if puzzleDone === undefined}<span
+              class="mt-1 inline-flex items-center gap-1 font-bold text-memory"
+              >{t('home.puzzle.play')}<Icon name="arrow-right" class="size-4" /></span
+            >{/if}
+        </span>
+      </a>
+
+      {#if backupDue}
+        <section class="flex gap-3" aria-labelledby="today-backup">
+          <Icon name="cloud" class="mt-0.5 text-muted" />
+          <div>
+            <h2 id="today-backup" class="font-bold">{t('home.backup.title')}</h2>
+            <p class="mt-0.5 text-[0.9375rem] text-muted">
+              {backedUp ? t('home.backup.stale') : t('home.backup.body')}
+            </p>
+            <div class="mt-1 flex flex-wrap items-center gap-x-6">
+              <button type="button" class="text-link min-h-12" onclick={saveCopy}
+                >{t('home.backup.save')}</button
+              >
+              <button
+                type="button"
+                class="min-h-12 font-bold text-muted hover:text-ink"
+                onclick={later}>{t('home.backup.later')}</button
+              >
+            </div>
+          </div>
+        </section>
+      {/if}
+    </div>
+  </div>
 {/if}
+
+<style>
+  .plan {
+    display: grid;
+    gap: 1.25rem;
+    padding: 1.25rem;
+  }
+  .plan-status {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+  .plan-ring {
+    position: relative;
+    width: 5.5rem;
+    flex: none;
+  }
+  .plan-ring svg {
+    display: block;
+    width: 100%;
+    fill: none;
+    stroke-width: 9;
+    stroke-linecap: round;
+  }
+  .arc-done {
+    stroke: var(--accent);
+  }
+  .arc-open {
+    stroke: color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+  .plan-ring-text {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    line-height: 1;
+  }
+  .plan-ring-text b {
+    font-size: 1.75rem;
+    font-weight: 800;
+  }
+  .plan-ring-text span {
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .plan-list {
+    display: grid;
+  }
+  .plan-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 0.875rem;
+    border-top: 1px solid var(--line);
+  }
+  .plan-row:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .plan-row .tile-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+  .plan-name {
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+  .is-next .tile-icon {
+    width: 3.25rem;
+    height: 3.25rem;
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .is-next .plan-name {
+    font-size: 1.375rem;
+    font-weight: 800;
+  }
+  .is-done .tile-icon {
+    background: var(--tint);
+    color: var(--accent);
+  }
+  .is-done .plan-name {
+    color: var(--muted);
+  }
+  .side-col {
+    display: grid;
+    align-content: start;
+    gap: 1.5rem;
+  }
+  .side-col > * + * {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .puzzle-link {
+    display: flex;
+    gap: 1rem;
+    text-decoration: none;
+  }
+  .puzzle-link:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  @media (min-width: 48rem) {
+    .plan {
+      grid-template-columns: 13rem minmax(0, 1fr);
+      gap: 2.5rem;
+      padding: 2.25rem;
+    }
+    .plan-status {
+      flex-direction: column;
+      align-items: flex-start;
+      padding-inline-end: 2.5rem;
+      border-inline-end: 1px solid var(--line);
+    }
+    .plan-ring {
+      width: 9rem;
+    }
+    .plan-ring-text b {
+      font-size: 2.75rem;
+    }
+    .plan-ring-text span {
+      font-size: 0.9375rem;
+    }
+  }
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    .side-col {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 2.5rem;
+    }
+    .side-col > * + * {
+      padding-top: 0;
+      border-top: 0;
+    }
+  }
+</style>

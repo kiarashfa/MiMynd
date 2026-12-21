@@ -17,6 +17,7 @@
   if (p.motion === 'reduce') root.dataset.motion = 'reduce';
   const size = ['100%', '112.5%', '125%', '150%'][p.textSize];
   if (size) root.style.fontSize = size;
+  if (p.bests === 'hide') root.dataset.bests = 'hide';
 
   window.__paintAvatars = () => {
     let marks = {};

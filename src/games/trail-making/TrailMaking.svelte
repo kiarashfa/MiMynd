@@ -12,6 +12,12 @@
   import { formatClock, type Pace } from '../../engine/math/scoring.ts';
   import { newSeed } from '../../engine/rng.ts';
   import { makeTrail, tapTrail, type Node, type Part, type Trail } from '../../engine/trails.ts';
+  import BestChip from '../frame/BestChip.svelte';
+  import Countdown from '../frame/Countdown.svelte';
+  import Interlude from '../frame/Interlude.svelte';
+  import Result from '../frame/Result.svelte';
+  import Run from '../frame/Run.svelte';
+  import Setup from '../frame/Setup.svelte';
   import { useT } from '../../i18n/index.ts';
 
   interface Props {
@@ -189,7 +195,7 @@
 </script>
 
 {#snippet example(part: Part)}
-  <ol class="flex flex-wrap items-center gap-2" aria-hidden="true">
+  <ol class="trail-example" aria-hidden="true">
     {#each part === 'A' ? [1, 2, 3, 4] : [1, 1, 2, 2, 3] as n, i (i)}
       {@const shape = part === 'A' || i % 2 === 0 ? 'circle' : 'square'}
       <li class={['chip', shape]}>{n}</li>
@@ -199,164 +205,140 @@
   </ol>
 {/snippet}
 
-<div class="mx-auto w-full max-w-xl">
-  <p class="sr-only" aria-live="polite">{announce}</p>
+<div class="sr-only" aria-live="polite">{announce}</div>
 
-  {#if phase === 'intro'}
-    <section aria-labelledby="tm-intro" class="space-y-6">
-      <h2 id="tm-intro" class="sr-only">{t('game.trailMaking')}</h2>
-      <p class="text-lg text-muted">{t('trail.intro')}</p>
-      <div class="card space-y-4 px-5 py-5">
-        <div>
-          <p class="mb-2 text-sm font-bold text-muted">{t('trail.partA')}</p>
-          {@render example('A')}
-          <p class="sr-only">{t('trail.partA.how')}</p>
-        </div>
-        {#if !quick}
-          <div>
-            <p class="mb-2 text-sm font-bold text-muted">{t('trail.partB')}</p>
-            {@render example('B')}
-            <p class="mt-2 text-[0.9375rem]">{t('trail.partB.how')}</p>
-          </div>
-        {/if}
+{#if phase === 'intro'}
+  <Setup
+    icon="trail-making"
+    title={t('game.trailMaking')}
+    lede={t('trail.intro')}
+    tips={[t('trail.tip.wrong'), t('trail.tip.keys')]}
+    back={mode === 'free'}
+    startLabel={t('nback.start')}
+    onstart={start}
+  >
+    <div class="ex-example trail-intro">
+      <div>
+        <p class="label">{t('trail.partA')}</p>
+        {@render example('A')}
+        <p class="sr-only">{t('trail.partA.how')}</p>
       </div>
-      <ul class="card space-y-2 px-5 py-4 text-[0.9375rem]">
-        <li>{t('trail.tip.wrong')}</li>
-        <li>{t('trail.tip.keys')}</li>
-      </ul>
-      <dl class="card divide-y divide-line px-5">
+      {#if !quick}
+        <div>
+          <p class="label">{t('trail.partB')}</p>
+          {@render example('B')}
+          <p class="ex-small">{t('trail.partB.how')}</p>
+        </div>
+      {/if}
+    </div>
+    <dl class="ex-facts" data-best>
+      {#each parts as p (p)}
+        {@const b = bestOf(p === 'A' ? 'a' : 'b')}
+        <div data-best>
+          <dt>{t(p === 'A' ? 'trail.best.a' : 'trail.best.b')}</dt>
+          <dd>{b === undefined ? t('speed.none') : formatClock(b)}</dd>
+        </div>
+      {/each}
+    </dl>
+  </Setup>
+{:else if phase === 'countdown' && trail}
+  <Countdown label={t(trail.part === 'A' ? 'trail.partA' : 'trail.partB')} n={countdown} />
+{:else if phase === 'switch'}
+  <Interlude
+    icon="trail-making"
+    title={t('trail.switch.title')}
+    body={t('trail.partB.how')}
+    action={t('trail.switch.go')}
+    onaction={() => runPart('B')}
+    bind:heading
+  >
+    {@render example('B')}
+  </Interlude>
+{:else if phase === 'running' && trail}
+  <Run
+    icon="trail-making"
+    title={t('game.trailMaking')}
+    label={t(trail.part === 'A' ? 'trail.partA' : 'trail.partB')}
+    clock={pace === 'standard' ? formatClock(elapsed) : undefined}
+    count={t('speed.progress', { n: step, total: trail.order.length })}
+    progress={step / trail.order.length}
+    onpause={stop}
+    pauseLabel={t('speed.stop')}
+    pauseIcon="close"
+  >
+    <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+    <div
+      bind:this={board}
+      class="board"
+      role="group"
+      aria-label={t('trail.board')}
+      tabindex="-1"
+      onkeydown={(e) => moveOnBoard(e, board)}
+      data-part={trail.part}
+    >
+      <svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <polyline points={path} />
+      </svg>
+      {#each trail.nodes as n (n.id)}
+        <button
+          type="button"
+          class={['node', n.shape, done.has(n.id) && 'done', wrong === n.id && 'wrong']}
+          style:left="{n.x}%"
+          style:top="{n.y}%"
+          data-x={n.x}
+          data-y={n.y}
+          data-node={n.id}
+          aria-label={nodeLabel(n)}
+          aria-pressed={done.has(n.id)}
+          onclick={(e) => tap(n, e)}>{n.label}</button
+        >
+      {/each}
+    </div>
+  </Run>
+{:else if phase === 'done'}
+  <Result
+    icon="trail-making"
+    title={t('game.trailMaking')}
+    onplan={mode === 'plan' ? () => onDone?.() : undefined}
+    again={{ label: t('nback.again'), onclick: start }}
+    change={{ label: t('nback.back'), onclick: stop }}
+  >
+    {#snippet figure()}
+      <h2 id="tm-result" bind:this={heading} tabindex="-1" class="ex-kicker outline-none">
+        {t('trail.result')}
+      </h2>
+      <dl class="ex-figures">
         {#each parts as p (p)}
-          {@const b = bestOf(p === 'A' ? 'a' : 'b')}
-          <div class="flex justify-between gap-4 py-3">
-            <dt class="text-muted">{t(p === 'A' ? 'trail.best.a' : 'trail.best.b')}</dt>
-            <dd class="font-bold tabular-nums">
-              {b === undefined ? t('speed.none') : formatClock(b)}
-            </dd>
+          {@const key = p === 'A' ? 'a' : 'b'}
+          <div>
+            <dt>{t(p === 'A' ? 'trail.partA' : 'trail.partB')}</dt>
+            <dd class="ex-big mid">{formatClock(times[key] ?? 0)}</dd>
+            <dd class="ex-small">{t('trail.errors', { count: errors[key] })}</dd>
+            {#if newBest.includes(p)}
+              <dd><BestChip /></dd>
+            {/if}
           </div>
         {/each}
       </dl>
-      <button type="button" class="btn-primary w-full text-lg" onclick={start}
-        >{t('nback.start')}</button
-      >
-    </section>
-  {:else if phase === 'countdown' && trail}
-    <section class="grid min-h-[22rem] place-items-center text-center" aria-live="assertive">
-      <div>
-        <p class="text-muted">{t(trail.part === 'A' ? 'trail.partA' : 'trail.partB')}</p>
-        <p class="text-[5rem] leading-none font-extrabold tabular-nums">{countdown}</p>
-      </div>
-    </section>
-  {:else if phase === 'switch'}
-    <section class="space-y-5">
-      <h2 bind:this={heading} tabindex="-1" class="text-2xl font-extrabold outline-none">
-        {t('trail.switch.title')}
-      </h2>
-      {@render example('B')}
-      <p class="text-lg">{t('trail.partB.how')}</p>
-      <button type="button" class="btn-primary w-full text-lg" onclick={() => runPart('B')}
-        >{t('trail.switch.go')}</button
-      >
-    </section>
-  {:else if phase === 'running' && trail}
-    <section aria-label={t('game.trailMaking')}>
-      <div class="flex items-baseline gap-3">
-        <span class="font-bold">{t(trail.part === 'A' ? 'trail.partA' : 'trail.partB')}</span>
-        {#if pace === 'standard'}
-          <span class="text-muted tabular-nums" aria-hidden="true">{formatClock(elapsed)}</span>
-        {/if}
-        <button
-          type="button"
-          class="ms-auto min-h-12 rounded-[0.875rem] bg-surface-2 px-4 font-bold"
-          onclick={stop}>{t('speed.stop')}</button
-        >
-      </div>
-      <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-      <div
-        bind:this={board}
-        class="board mt-4"
-        role="group"
-        aria-label={t('trail.board')}
-        tabindex="-1"
-        onkeydown={(e) => moveOnBoard(e, board)}
-        data-part={trail.part}
-      >
-        <svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <polyline points={path} />
-        </svg>
-        {#each trail.nodes as n (n.id)}
-          <button
-            type="button"
-            class={['node', n.shape, done.has(n.id) && 'done', wrong === n.id && 'wrong']}
-            style:left="{n.x}%"
-            style:top="{n.y}%"
-            data-x={n.x}
-            data-y={n.y}
-            data-node={n.id}
-            aria-label={nodeLabel(n)}
-            aria-pressed={done.has(n.id)}
-            onclick={(e) => tap(n, e)}>{n.label}</button
-          >
-        {/each}
-      </div>
-      <p class="mt-3 text-center text-sm text-muted tabular-nums">
-        {t('speed.progress', { n: step, total: trail.order.length })}
-      </p>
-    </section>
-  {:else if phase === 'done'}
-    <section aria-labelledby="tm-result" class="space-y-5">
-      <div class="card px-6 py-7 text-center">
-        <h2
-          id="tm-result"
-          bind:this={heading}
-          tabindex="-1"
-          class="text-sm font-bold text-muted outline-none"
-        >
-          {t('trail.result')}
-        </h2>
-        <dl class="mt-3 flex justify-center gap-10">
-          {#each parts as p (p)}
-            {@const key = p === 'A' ? 'a' : 'b'}
-            <div>
-              <dt class="text-muted">{t(p === 'A' ? 'trail.partA' : 'trail.partB')}</dt>
-              <dd class="text-[2.75rem] leading-none font-extrabold tabular-nums">
-                {formatClock(times[key] ?? 0)}
-              </dd>
-              <dd class="mt-1 text-sm text-muted">
-                {t('trail.errors', { count: errors[key] })}
-              </dd>
-              {#if newBest.includes(p)}
-                <dd
-                  class="mt-2 rounded-[0.875rem] bg-tint-memory px-3 py-1 text-sm font-bold text-memory"
-                >
-                  {t('speed.newBest')}
-                </dd>
-              {/if}
-            </div>
-          {/each}
-        </dl>
-      </div>
-      <p>{t(quick ? 'trail.explain.a' : 'trail.explain')}</p>
-      {#if mode === 'plan'}
-        <button type="button" class="btn-primary w-full" onclick={() => onDone?.()}
-          >{t('plan.continue')}</button
-        >
-      {:else}
-        <div class="flex flex-col gap-3 sm:flex-row">
-          <button type="button" class="btn-primary flex-1" onclick={start}
-            >{t('nback.again')}</button
-          >
-          <button
-            type="button"
-            class="min-h-12 flex-1 rounded-[1.125rem] bg-surface-2 px-6 font-bold"
-            onclick={stop}>{t('nback.back')}</button
-          >
-        </div>
-      {/if}
-    </section>
-  {/if}
-</div>
+    {/snippet}
+    <p>{t(quick ? 'trail.explain.a' : 'trail.explain')}</p>
+  </Result>
+{/if}
 
 <style>
+  .trail-intro {
+    display: grid;
+    gap: 1rem;
+  }
+  .trail-intro .label {
+    margin-bottom: 0.5rem;
+  }
+  .trail-example {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
   .board {
     position: relative;
     width: min(100%, 26rem);
@@ -422,5 +404,8 @@
   }
   .chip.square {
     border-radius: 0.375rem;
+  }
+  .ex-big.mid {
+    font-size: 2.75rem;
   }
 </style>

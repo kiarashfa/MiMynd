@@ -33,7 +33,7 @@ async function uploadPhoto(page: Page) {
   await page.keyboard.press('+');
   await page.keyboard.press('ArrowLeft');
   await expect(page.getByText(/^\d+ KB$/)).toBeVisible();
-  await page.getByRole('button', { name: 'Use this picture' }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 }
 
@@ -41,7 +41,7 @@ test('a photo is cut to a small circle, shows in the sidebar and survives a relo
   page,
 }) => {
   await uploadPhoto(page);
-  const sidebarPhoto = page.locator('aside [data-avatar] img');
+  const sidebarPhoto = page.locator('[data-menu-button] [data-avatar] img');
   await expect(sidebarPhoto).toHaveAttribute('src', /^data:image\/(webp|jpeg);base64,/);
   const profile = await callSource<{ picture: { kind: string; data: string } }>(
     page,
@@ -52,7 +52,7 @@ test('a photo is cut to a small circle, shows in the sidebar and survives a relo
   expect(profile.picture.data.length).toBeLessThan(200_000);
 
   await page.goto('practice/');
-  await expect(page.locator('aside [data-avatar] img')).toBeVisible();
+  await expect(page.locator('[data-menu-button] [data-avatar] img')).toBeVisible();
 });
 
 test('a new photo removes the old one for good, also from the saved copy', async ({
@@ -69,6 +69,7 @@ test('a new photo removes the old one for good, also from the saved copy', async
   // The first photo replaced none; the second removed the first.
   expect(events.filter((e) => e.t === 'event.deleted')).toHaveLength(1);
 
+  await page.goto('user/?section=data');
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Save a copy' }).click();
   const file = info.outputPath('save.json');
@@ -80,22 +81,28 @@ test('a new photo removes the old one for good, also from the saved copy', async
 });
 
 test('letters and marks work too, and Remove picture goes back to the sprout', async ({ page }) => {
-  await page.getByLabel(/Your name/).fill('Sara Moradi');
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  // The name is part of the picker: it sets the letters until they are typed by hand.
   await openPicker(page);
+  await page.getByLabel(/Your name/).fill('Sara Moradi');
   await page.getByRole('tab', { name: 'Letters' }).click();
   await expect(page.getByLabel('Letters')).toHaveValue('SM');
   await page.getByRole('radio', { name: 'Sand' }).click();
-  await page.getByRole('button', { name: 'Use this picture' }).click();
-  await expect(page.locator('aside [data-avatar]')).toHaveAttribute('data-mono', 'memory');
-  await expect(page.locator('aside [data-avatar]')).toHaveText('SM');
-  await expect(page.locator('aside [data-profile-name]')).toHaveText('Sara Moradi');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.locator('[data-menu-button] [data-avatar]')).toHaveAttribute(
+    'data-mono',
+    'memory',
+  );
+  await expect(page.locator('[data-menu-button] [data-avatar]')).toHaveText('SM');
+  await expect(page.locator('[data-menu-button] [data-profile-name]')).toHaveText('Sara Moradi');
 
   await openPicker(page);
   await page.getByRole('tab', { name: 'Mark' }).click();
   await page.getByRole('radio', { name: 'Moon' }).click();
-  await page.getByRole('button', { name: 'Use this picture' }).click();
-  await expect(page.locator('aside [data-avatar]')).toHaveAttribute('data-kind', 'mark');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.locator('[data-menu-button] [data-avatar]')).toHaveAttribute(
+    'data-kind',
+    'mark',
+  );
 
   await openPicker(page);
   await page.getByRole('button', { name: 'Remove picture' }).click();

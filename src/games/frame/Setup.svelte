@@ -1,0 +1,88 @@
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+  import Icon from '../../components/Icon.svelte';
+  import { localePath } from '../../i18n/config.ts';
+  import { useT } from '../../i18n/index.ts';
+  import type { IconName } from '../../lib/icons.ts';
+  import { useMedia } from '../../lib/media.svelte.ts';
+  import PlanSteps from './PlanSteps.svelte';
+  import { usePlan } from './plan.ts';
+
+  interface Props {
+    icon: IconName;
+    title: string;
+    lede: string;
+    tips?: string[];
+    /** Memory exercises and the daily puzzle use the memory color. */
+    tone?: 'memory';
+    /** Show "All exercises" above the title (not inside the daily plan). */
+    back?: boolean;
+    startLabel: string;
+    onstart: () => void;
+    startDisabled?: boolean;
+    /** The options, the examples and the best rows; the Start button follows them. */
+    children?: Snippet;
+  }
+  let {
+    icon,
+    title,
+    lede,
+    tips = [],
+    tone,
+    back = true,
+    startLabel,
+    onstart,
+    startDisabled = false,
+    children,
+  }: Props = $props();
+
+  const t = useT();
+  const plan = usePlan();
+  const href = localePath('en', 'practice/', import.meta.env.BASE_URL);
+
+  // The tips sit in the left column on a wide screen and in a closed disclosure below the card on
+  // a narrower one; only one of them is in the page.
+  const wide = useMedia('(min-width: 64rem)');
+</script>
+
+<div class="ex-setup">
+  <div class="ex-cover">
+    {#if plan}
+      <PlanSteps {plan} />
+    {:else if back}
+      <a class="ex-back" {href}>
+        <Icon name="chevron-left" />
+        {t('game.back')}
+      </a>
+    {/if}
+    <header class="ex-head">
+      <span class="tile-icon" data-tone={tone}><Icon name={icon} /></span>
+      <h1 class="page-title">{title}</h1>
+    </header>
+    <p class="ex-lede">{lede}</p>
+    {#if tips.length && wide.matches}
+      <div class="ex-tipwide">
+        <p class="label">{t('game.tips')}</p>
+        <ul class="ex-tips">
+          {#each tips as tip (tip)}<li>{tip}</li>{/each}
+        </ul>
+      </div>
+    {/if}
+  </div>
+
+  <section class="ex-panel card" aria-label={title}>
+    {@render children?.()}
+    <button type="button" class="btn-primary ex-start" onclick={onstart} disabled={startDisabled}>
+      {startLabel}
+    </button>
+  </section>
+
+  {#if tips.length && !wide.matches}
+    <details class="ex-tipbox">
+      <summary><Icon name="chevron-right" />{t('game.tips')}</summary>
+      <ul class="ex-tips">
+        {#each tips as tip (tip)}<li>{tip}</li>{/each}
+      </ul>
+    </details>
+  {/if}
+</div>

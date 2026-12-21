@@ -19,6 +19,12 @@
   } from '../../engine/gonogo.ts';
   import type { InputMethod, Pace } from '../../engine/math/scoring.ts';
   import { newSeed } from '../../engine/rng.ts';
+  import BestChip from '../frame/BestChip.svelte';
+  import Countdown from '../frame/Countdown.svelte';
+  import Paused from '../frame/Paused.svelte';
+  import Result from '../frame/Result.svelte';
+  import Run from '../frame/Run.svelte';
+  import Setup from '../frame/Setup.svelte';
   import { useT } from '../../i18n/index.ts';
 
   interface Props {
@@ -236,142 +242,95 @@
   </svg>
 {/snippet}
 
-<div class="mx-auto w-full max-w-xl">
-  <p class="sr-only" aria-live="assertive">{announce}</p>
+<div class="sr-only" aria-live="assertive">{announce}</div>
 
-  {#if phase === 'intro'}
-    <section aria-labelledby="gng-intro" class="space-y-6">
-      <h2 id="gng-intro" class="sr-only">{t('game.goNoGo')}</h2>
-      <p class="text-lg text-muted">{t('gng.intro')}</p>
-      <div class="card grid grid-cols-2 gap-4 px-5 py-5 text-center">
-        <div>
-          {@render shape('go', '5rem')}
-          <p class="mt-2 font-bold">{t('gng.go')}</p>
-        </div>
-        <div>
-          {@render shape('stop', '5rem')}
-          <p class="mt-2 font-bold">{t('gng.stop')}</p>
-        </div>
+{#if phase === 'intro'}
+  <Setup
+    icon="go-no-go"
+    title={t('game.goNoGo')}
+    lede={t('gng.intro')}
+    tips={[t('gng.tip.keys'), t('gng.tip.calm')]}
+    back={mode === 'free'}
+    startLabel={t('nback.start')}
+    onstart={start}
+  >
+    <div class="ex-example shapes">
+      <figure>
+        {@render shape('go', '5rem')}
+        <figcaption>{t('gng.go')}</figcaption>
+      </figure>
+      <figure>
+        {@render shape('stop', '5rem')}
+        <figcaption>{t('gng.stop')}</figcaption>
+      </figure>
+    </div>
+    <dl class="ex-facts" data-best>
+      <div data-best>
+        <dt>{t('speed.best')}</dt>
+        <dd>{best === undefined ? t('speed.none') : t('gng.ms', { ms: whole.format(best) })}</dd>
       </div>
-      <ul class="card space-y-2 px-5 py-4 text-[0.9375rem]">
-        <li>{t('gng.tip.keys')}</li>
-        <li>{t('gng.tip.calm')}</li>
-      </ul>
-      <dl class="card divide-y divide-line px-5">
-        <div class="flex justify-between gap-4 py-3">
-          <dt class="text-muted">{t('speed.best')}</dt>
-          <dd class="font-bold tabular-nums">
-            {best === undefined ? t('speed.none') : t('gng.ms', { ms: whole.format(best) })}
-          </dd>
-        </div>
-      </dl>
-      <button type="button" class="btn-primary w-full text-lg" onclick={start}
-        >{t('nback.start')}</button
+    </dl>
+  </Setup>
+{:else if phase === 'countdown'}
+  <Countdown label={t('speed.ready')} n={countdown} />
+{:else if phase === 'running' || phase === 'paused'}
+  <Run
+    icon="go-no-go"
+    title={t('game.goNoGo')}
+    count={t('speed.progress', { n: Math.min(index + 1, trials.length), total: trials.length })}
+    progress={index / trials.length}
+    onpause={phase === 'running' ? pause : resume}
+    pauseLabel={phase === 'running' ? t('speed.pause') : t('speed.resume')}
+    pauseIcon={phase === 'running' ? 'pause' : 'play'}
+    hint={phase === 'running' ? t('gng.hint') : undefined}
+    bind:root={stage}
+  >
+    {#if phase === 'paused'}
+      <Paused body={t('gng.paused.body')} onresume={resume} onstop={stop} bind:heading />
+    {:else}
+      <button
+        type="button"
+        class="pad"
+        data-showing={showing ?? ''}
+        aria-label={t('gng.press')}
+        onpointerdown={(e) => {
+          e.preventDefault();
+          press('touch');
+        }}
+        onclick={(e) => {
+          if (e.detail === 0) press('keyboard');
+        }}
       >
-    </section>
-  {:else if phase === 'countdown'}
-    <section class="grid min-h-[22rem] place-items-center text-center" aria-live="assertive">
-      <div>
-        <p class="text-muted">{t('speed.ready')}</p>
-        <p class="text-[5rem] leading-none font-extrabold tabular-nums">{countdown}</p>
-      </div>
-    </section>
-  {:else if phase === 'running' || phase === 'paused'}
-    <section aria-label={t('game.goNoGo')} bind:this={stage} tabindex="-1" class="outline-none">
-      <div class="flex items-baseline gap-3">
-        <span class="text-muted tabular-nums"
-          >{t('speed.progress', {
-            n: Math.min(index + 1, trials.length),
-            total: trials.length,
-          })}</span
-        >
-        <button
-          type="button"
-          class="ms-auto min-h-12 rounded-[0.875rem] bg-surface-2 px-4 font-bold"
-          onclick={phase === 'running' ? pause : resume}
-        >
-          {phase === 'running' ? t('speed.pause') : t('speed.resume')}
-        </button>
-      </div>
-      {#if phase === 'paused'}
-        <div class="card mt-6 px-6 py-8 text-center">
-          <h2 bind:this={heading} tabindex="-1" class="text-2xl font-extrabold outline-none">
-            {t('speed.paused')}
-          </h2>
-          <p class="mt-2 text-muted">{t('gng.paused.body')}</p>
-          <div class="mt-6 flex flex-col gap-3">
-            <button type="button" class="btn-primary" onclick={resume}>{t('speed.resume')}</button>
-            <button type="button" class="text-link min-h-12" onclick={stop}
-              >{t('speed.stop')}</button
-            >
-          </div>
-        </div>
-      {:else}
-        <button
-          type="button"
-          class="pad mt-5"
-          data-showing={showing ?? ''}
-          aria-label={t('gng.press')}
-          onpointerdown={(e) => {
-            e.preventDefault();
-            press('touch');
-          }}
-          onclick={(e) => {
-            if (e.detail === 0) press('keyboard');
-          }}
-        >
-          {#if showing && !pressedNow}{@render shape(showing, '62%')}{/if}
-          {#if showing && pressedNow}<span class="noted" aria-hidden="true"></span>{/if}
-        </button>
-        <p class="mt-3 text-center text-sm text-muted">{t('gng.hint')}</p>
-      {/if}
-    </section>
-  {:else if phase === 'done' && score}
-    <section aria-labelledby="gng-result" class="space-y-5">
-      <div class="card px-6 py-7 text-center">
-        <p class="font-bold text-muted">{t('gng.result.rt')}</p>
-        <h2
-          id="gng-result"
-          bind:this={heading}
-          tabindex="-1"
-          class="mt-1 text-[3.5rem] leading-none font-extrabold tabular-nums outline-none"
-        >
-          {t('gng.ms', { ms: whole.format(score.medianRt) })}
-        </h2>
-        <p class="mt-3 text-muted">
-          {t('gng.detail', {
-            percent: percent.format(score.accuracy),
-            stops: score.falseAlarms,
-          })}
-        </p>
-        {#if isBest}
-          <p
-            class="mt-4 inline-flex items-center gap-2 rounded-[0.875rem] bg-tint-memory px-4 py-2 font-bold text-memory"
-          >
-            {t('speed.newBest')}
-          </p>
-        {/if}
-      </div>
-      <p>{score.valid ? t('gng.explain') : t('gng.invalid')}</p>
-      {#if mode === 'plan'}
-        <button type="button" class="btn-primary w-full" onclick={() => onDone?.()}
-          >{t('plan.continue')}</button
-        >
-      {:else}
-        <div class="flex flex-col gap-3 sm:flex-row">
-          <button type="button" class="btn-primary flex-1" onclick={start}
-            >{t('nback.again')}</button
-          >
-          <button
-            type="button"
-            class="min-h-12 flex-1 rounded-[1.125rem] bg-surface-2 px-6 font-bold"
-            onclick={stop}>{t('nback.back')}</button
-          >
-        </div>
-      {/if}
-    </section>
-  {/if}
-</div>
+        {#if showing && !pressedNow}{@render shape(showing, '62%')}{/if}
+        {#if showing && pressedNow}<span class="noted" aria-hidden="true"></span>{/if}
+      </button>
+    {/if}
+  </Run>
+{:else if phase === 'done' && score}
+  {@const result = score}
+  <Result
+    icon="go-no-go"
+    title={t('game.goNoGo')}
+    onplan={mode === 'plan' ? () => onDone?.() : undefined}
+    again={{ label: t('nback.again'), onclick: start }}
+    change={{ label: t('nback.back'), onclick: stop }}
+  >
+    {#snippet figure()}
+      <p class="ex-kicker">{t('gng.result.rt')}</p>
+      <h2 id="gng-result" bind:this={heading} tabindex="-1" class="ex-big">
+        {t('gng.ms', { ms: whole.format(result.medianRt) })}
+      </h2>
+      <p class="ex-detail">
+        {t('gng.detail', {
+          percent: percent.format(result.accuracy),
+          stops: result.falseAlarms,
+        })}
+      </p>
+      {#if isBest}<BestChip />{/if}
+    {/snippet}
+    <p>{result.valid ? t('gng.explain') : t('gng.invalid')}</p>
+  </Result>
+{/if}
 
 <style>
   .shape {
@@ -389,6 +348,16 @@
   .shape .inner {
     fill: var(--ground);
   }
+  .shapes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    text-align: center;
+  }
+  .shapes figcaption {
+    margin-top: 0.5rem;
+    font-weight: 700;
+  }
   .pad {
     display: grid;
     width: 100%;
@@ -399,6 +368,11 @@
     background: var(--surface);
     touch-action: manipulation;
     user-select: none;
+  }
+  @media (min-width: 48rem) {
+    .pad {
+      background: var(--surface);
+    }
   }
   .noted {
     width: 30%;

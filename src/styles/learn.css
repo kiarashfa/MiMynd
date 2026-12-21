@@ -1,0 +1,29 @@
+/* Learn: the index cards and the article list move into each other when you open an article
+   (cross-document view transitions: no script, no client router). Both pages load this file, which
+   is what opts them in; other pages are unchanged. Each card and list item carries the same
+   view-transition-name (set on the element), so the browser animates one into the other. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+/* The bars stay put while the page changes. */
+.topbar {
+  view-transition-name: topbar;
+}
+.bottom-tabs {
+  view-transition-name: tabs;
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.4s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* The reduced motion setting inside the app: swap at once. */
+:root[data-motion='reduce']::view-transition-group(*),
+:root[data-motion='reduce']::view-transition-old(*),
+:root[data-motion='reduce']::view-transition-new(*) {
+  animation: none !important;
+}

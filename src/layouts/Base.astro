@@ -2,10 +2,12 @@
 import '../styles/pwa.css';
 import ConsentBar from '../components/ConsentBar.astro';
 import '../styles/global.css';
+import '../styles/exercise.css';
 import Icon from '../components/Icon.astro';
 import Wordmark from '../components/Wordmark.astro';
 import { MARK_SVGS } from '../lib/avatar.ts';
-import { mainNav, moreNav } from '../config/nav.ts';
+import { mainNav, moreNav, phoneNav } from '../config/nav.ts';
+import { TEXT_SCALES } from '../lib/prefs.ts';
 import { defaultLocale, dirOf, localePath, type Locale } from '../i18n/config.ts';
 import { useT } from '../i18n/index.ts';
 
@@ -30,9 +32,11 @@ const href = (path: string) => localePath(locale, path, import.meta.env.BASE_URL
 const isCurrent = (path: string) => {
   const target = href(path);
   if (path === '') return here === target;
-  return here.startsWith(target) || (path === 'practice/' && here.startsWith(href('games/')));
+  return (
+    here.startsWith(target) ||
+    (path === 'practice/' && (here.startsWith(href('games/')) || here.startsWith(href('puzzle/'))))
+  );
 };
-const tabs = mainNav.length > 1;
 ---
 
 <!doctype html>
@@ -66,89 +70,130 @@ const tabs = mainNav.length > 1;
     <a class="skip-link" href="#main">
       {t('a11y.skip')}
     </a>
-    <div class="min-h-dvh md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
-      <aside class="hidden border-e border-line bg-bar md:flex md:flex-col md:gap-8 md:px-5 md:py-7 md:sticky md:top-0 md:h-dvh">
-        <div class="ps-3">
+    <div class="flex min-h-dvh flex-col">
+      <header class="topbar focus-hide">
+        <div class="wrap topbar-in">
           <Wordmark locale={locale} />
-        </div>
-        <nav aria-label={t('nav.main')}>
-          <ul class="flex flex-col gap-1">
-            {mainNav.map((item) => {
-              const current = isCurrent(item.path);
-              return (
-                <li>
-                  <a
-                    href={href(item.path)}
-                    aria-current={current ? 'page' : undefined}
-                    class:list={[
-                      'flex min-h-12 items-center gap-3 rounded-[0.875rem] px-3 text-base no-underline',
-                      current ? 'bg-tint font-bold text-accent' : 'text-muted hover:text-ink',
-                    ]}
-                  >
-                    <Icon name={item.icon} />
-                    {t(item.key)}
-                  </a>
-                </li>
-              );
-            })}
-            <li data-install-slot></li>
-          </ul>
-        </nav>
-        <a
-          href={href('user/')}
-          class:list={[
-            'mt-auto flex min-h-12 items-center gap-3 rounded-[0.875rem] px-2 py-2 no-underline',
-            isCurrent('user/') ? 'bg-tint' : 'hover:bg-surface-2',
-          ]}
-        >
-          <span class="avatar" style="--av: 2.5rem" data-avatar aria-hidden="true"></span>
-          <span class="min-w-0">
-            <span class="block truncate font-bold" data-profile-name data-fallback={t('nav.you')}>
+          <nav class="tabs" aria-label={t('nav.main')}>
+            {mainNav.map((item) => (
+              <a
+                class="tab"
+                href={href(item.path)}
+                aria-current={isCurrent(item.path) ? 'page' : undefined}
+              >
+                <Icon name={item.icon} />
+                {t(item.key)}
+              </a>
+            ))}
+          </nav>
+          <button
+            type="button"
+            class="me"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="me-menu"
+            data-menu-button
+          >
+            <span class="avatar" style="--av: 2.5rem" data-avatar aria-hidden="true"></span>
+            <span class="me-name" data-profile-name data-fallback={t('nav.you')}>
               {t('nav.you')}
             </span>
-            <span
-              class="block text-sm text-muted"
-              data-profile-sub
-              data-fallback={t('nav.profile')}
-            >
-              {t('nav.profile')}
-            </span>
-          </span>
-        </a>
-      </aside>
-      <div class="flex min-h-dvh min-w-0 flex-col">
-        <header class="focus-hide flex items-center justify-between px-5 pt-5 md:hidden">
-          <Wordmark locale={locale} />
-          <div class="flex items-center gap-3">
-            <span data-install-slot></span>
-            <a href={href('user/')} class="rounded-full" aria-label={t('nav.profile')}>
-              <span class="avatar" style="--av: 2.25rem" data-avatar aria-hidden="true"></span>
-            </a>
+            <span class="sr-only">{t('menu.open')}</span>
+            <Icon name="chevron-down" class="me-chev" />
+          </button>
+          <div class="me-scrim" hidden data-menu-scrim></div>
+          <div class="me-menu" id="me-menu" hidden data-menu>
+            <div class="menu-head">
+              <span class="avatar" style="--av: 3.25rem" data-avatar aria-hidden="true"></span>
+              <div class="min-w-0">
+                <strong class="truncate" data-profile-name data-fallback={t('nav.you')}>
+                  {t('nav.you')}
+                </strong>
+                <span data-profile-sub data-fallback={t('nav.profile')}>
+                  {t('nav.profile')}
+                </span>
+              </div>
+            </div>
+            <hr class="menu-sep" />
+            <fieldset class="menu-block">
+              <legend class="menu-label">{t('user.theme')}</legend>
+              <div class="seg">
+                {(['auto', 'light', 'dark'] as const).map((v) => (
+                  <label>
+                    <input type="radio" name="menu-theme" value={v} class="sr-only" />
+                    <Icon name={v === 'auto' ? 'auto' : v === 'light' ? 'sun' : 'moon'} />
+                    {t(`user.theme.${v}`)}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset class="menu-block">
+              <legend class="menu-label">{t('user.textSize')}</legend>
+              <div class="seg">
+                {TEXT_SCALES.map((scale, i) => (
+                  <label>
+                    <input type="radio" name="menu-text" value={i} class="sr-only" />
+                    <span aria-hidden="true" style={`font-size: ${0.875 + i * 0.1875}rem`}>
+                      A
+                    </span>
+                    <span class="sr-only">{scale}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <div class="menu-block menu-row">
+              <span id="menu-contrast">{t('user.contrast')}</span>
+              <button
+                type="button"
+                class="switch"
+                role="switch"
+                aria-checked="false"
+                aria-labelledby="menu-contrast"
+                data-menu-contrast
+              ></button>
+            </div>
+            <hr class="menu-sep" />
+            <nav class="menu-links" aria-label={t('nav.more')}>
+              <a href={href('user/')}>
+                <Icon name="you" />
+                {t('menu.settings')}
+              </a>
+              <a href={href('user/?section=data')}>
+                <Icon name="cloud" />
+                {t('menu.data')}
+              </a>
+              <a href={href('learn/')} class="phone-only">
+                <Icon name="learn" />
+                {t('nav.learn')}
+              </a>
+              <a href={href('about/')}>
+                <Icon name="about" />
+                {t('nav.about')}
+              </a>
+              <span data-install-slot></span>
+            </nav>
           </div>
-        </header>
-        <div data-update role="status" hidden class="pwa-update focus-hide">
-          <p class="pwa-update-text">{t('update.ready')}</p>
-          <button type="button" class="pwa-button pwa-primary" data-update-reload>
-            {t('update.apply')}
-          </button>
-          <button type="button" class="pwa-button" data-update-later>
-            {t('update.later')}
-          </button>
         </div>
-        <slot />
-        <footer
-          class:list={[
-            'focus-hide mt-auto flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line px-5 pt-6 text-sm text-muted md:px-12 md:pb-6',
-            tabs ? 'pb-24' : 'pb-6',
-          ]}
-        >
+      </header>
+      <div data-update role="status" hidden class="pwa-update focus-hide">
+        <p class="pwa-update-text">{t('update.ready')}</p>
+        <button type="button" class="pwa-button pwa-primary" data-update-reload>
+          {t('update.apply')}
+        </button>
+        <button type="button" class="pwa-button" data-update-later>
+          {t('update.later')}
+        </button>
+      </div>
+      <slot />
+      <footer class="site-foot focus-hide mt-auto">
+        <div class="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-6">
           <nav aria-label={t('nav.more')}>
-            <ul class="flex gap-5">
+            <ul class="flex gap-6">
               {moreNav.map((item) => (
                 <li>
                   <a
                     href={href(item.path)}
-                    class="inline-flex min-h-6 items-center underline-offset-4 hover:underline"
+                    class="inline-flex min-h-6 items-center font-bold underline-offset-4 hover:underline"
                   >
                     {t(item.key)}
                   </a>
@@ -157,40 +202,28 @@ const tabs = mainNav.length > 1;
             </ul>
           </nav>
           <p>{t('app.promise')}</p>
-        </footer>
-      </div>
+        </div>
+      </footer>
     </div>
-    {tabs && (
-      <nav
-        aria-label={t('nav.main')}
-        class="focus-hide fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bar pb-[env(safe-area-inset-bottom)] md:hidden"
-      >
-        <ul class="grid" style={`grid-template-columns: repeat(${mainNav.length}, minmax(0, 1fr))`}>
-          {mainNav.map((item) => {
-            const current = isCurrent(item.path);
-            return (
-              <li>
-                <a
-                  href={href(item.path)}
-                  aria-current={current ? 'page' : undefined}
-                  class:list={[
-                    'flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs no-underline',
-                    current ? 'font-bold text-accent' : 'text-muted',
-                  ]}
-                >
-                  <Icon name={item.icon} />
-                  {t(item.key)}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-    )}
+    <nav aria-label={t('nav.main')} class="bottom-tabs focus-hide">
+      <ul>
+        {phoneNav.map((item) => (
+          <li>
+            <a href={href(item.path)} aria-current={isCurrent(item.path) ? 'page' : undefined}>
+              <Icon name={item.icon} />
+              {t(item.key)}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
     <script type="application/json" id="mimynd-marks" set:html={JSON.stringify(MARK_SVGS)} />
     <script>
       import '../lib/cloud-hook.ts';
+      import { initMenu } from '../lib/menu.ts';
       import { initPwa } from '../lib/pwa.ts';
+
+      initMenu();
 
       // Installable app and offline use. A new version waits until the visitor chooses to update
       // (the [data-update] note above); the note is hidden while an exercise runs, so nothing

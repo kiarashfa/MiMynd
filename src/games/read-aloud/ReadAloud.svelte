@@ -19,6 +19,10 @@
     type PassageLength,
   } from '../../engine/reading.ts';
   import { localDate } from '../../engine/time.ts';
+  import BestChip from '../frame/BestChip.svelte';
+  import Result from '../frame/Result.svelte';
+  import Run from '../frame/Run.svelte';
+  import Setup from '../frame/Setup.svelte';
   import { useT, type MessageKey } from '../../i18n/index.ts';
   import { bestWpm, readIds, readInsight, type ReadInsight, type ReadKind } from './history.ts';
 
@@ -196,183 +200,128 @@
   const lengths: ReadKind[] = ['short', 'medium', 'long', 'own'];
 </script>
 
-<div class="mx-auto w-full max-w-2xl">
-  {#if phase === 'intro'}
-    <section aria-labelledby="ra-intro" class="space-y-6">
-      <h2 id="ra-intro" class="sr-only">{t('game.readAloud')}</h2>
-      <p class="text-lg text-muted">{t('read.intro')}</p>
-      <ul class="card space-y-2 px-5 py-4 text-[0.9375rem]">
-        <li>{t('read.tip.pace')}</li>
-        <li>{t('read.tip.done')}</li>
-      </ul>
-
-      {#if mode === 'free'}
-        <fieldset>
-          <legend class="mb-2 text-sm font-bold text-muted">{t('read.length')}</legend>
-          <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {#each lengths as l (l)}
-              <label class="choice">
-                <input
-                  type="radio"
-                  name="ra-length"
-                  value={l}
-                  bind:group={choice}
-                  class="sr-only"
-                />
-                <span>{t(`read.length.${l}` as MessageKey)}</span>
-              </label>
-            {/each}
-          </div>
-        </fieldset>
-
-        {#if choice === 'own'}
-          <div>
-            <label for="ra-own" class="mb-2 block text-sm font-bold text-muted"
-              >{t('read.own.label')}</label
-            >
-            <textarea
-              id="ra-own"
-              bind:value={ownText}
-              rows="6"
-              class="w-full rounded-[1.125rem] border border-line bg-surface p-4 text-base"
-            ></textarea>
-            <p class="mt-1 text-sm text-muted">
-              {t('read.own.count', { count: ownWords, min: MIN_WORDS })}
-            </p>
-          </div>
-        {/if}
-
-        <dl class="card divide-y divide-line px-5">
-          <div class="flex justify-between gap-4 py-3">
-            <dt class="text-muted">{t('read.best')}</dt>
-            <dd class="font-bold tabular-nums">
-              {best === undefined
-                ? t('speed.none')
-                : t('read.wpm.short', { wpm: whole.format(best) })}
-            </dd>
-          </div>
-        </dl>
-      {/if}
-
-      <button
-        type="button"
-        class="btn-primary w-full text-lg"
-        onclick={start}
-        disabled={choice === 'own' && ownWords < MIN_WORDS}>{t('read.start')}</button
-      >
-    </section>
-  {:else if phase === 'reading' && text}
-    <section aria-labelledby="ra-title">
-      <div class="flex items-center gap-3">
-        <span class="text-muted tabular-nums" aria-hidden="true">{formatClock(elapsed)}</span>
-        <div class="ms-auto flex gap-2" role="group" aria-label={t('read.size')}>
-          <button type="button" class="size-btn" onclick={() => resize(-1)} disabled={size === 0}
-            ><span aria-hidden="true">A−</span><span class="sr-only">{t('read.size.down')}</span
-            ></button
-          >
-          <button
-            type="button"
-            class="size-btn text-lg"
-            onclick={() => resize(1)}
-            disabled={size === SIZES.length - 1}
-            ><span aria-hidden="true">A+</span><span class="sr-only">{t('read.size.up')}</span
-            ></button
-          >
+{#if phase === 'intro'}
+  <Setup
+    icon="read-aloud"
+    title={t('game.readAloud')}
+    lede={t('read.intro')}
+    tips={[t('read.tip.pace'), t('read.tip.done')]}
+    back={mode === 'free'}
+    startLabel={t('read.start')}
+    onstart={start}
+    startDisabled={choice === 'own' && ownWords < MIN_WORDS}
+  >
+    {#if mode === 'free'}
+      <fieldset class="ex-field">
+        <legend class="label">{t('read.length')}</legend>
+        <div class="ex-choices" style:--n="4" data-many>
+          {#each lengths as l (l)}
+            <label class="choice">
+              <input type="radio" name="ra-length" value={l} bind:group={choice} class="sr-only" />
+              <span>{t(`read.length.${l}` as MessageKey)}</span>
+            </label>
+          {/each}
         </div>
-      </div>
-      <article class="card mt-4 px-6 py-6">
-        <h2
-          id="ra-title"
-          bind:this={heading}
-          tabindex="-1"
-          class="text-xl font-extrabold outline-none"
-        >
-          {text.title}
-        </h2>
-        {#if text.source}
-          <p class="mt-1 text-sm text-muted">
-            {text.source.by} · {text.source.chapter}
-          </p>
-        {/if}
-        <p class="mt-3 leading-relaxed whitespace-pre-line" style:font-size={SIZES[size]}>
-          {text.body}
-        </p>
-      </article>
-      <button type="button" class="btn-primary mt-5 w-full text-lg" onclick={done}
-        >{t('read.done')}</button
-      >
-    </section>
-  {:else if phase === 'done' && result}
-    <section aria-labelledby="ra-result" class="space-y-5">
-      <div class="card px-6 py-7 text-center">
-        <h2 id="ra-result" bind:this={resultHeading} tabindex="-1" class="outline-none">
-          <span class="block text-[3.5rem] leading-none font-extrabold tabular-nums"
-            >{whole.format(result.wpm)}</span
-          >
-          <span class="mt-1 block font-bold text-muted">{t('read.wpm.long')}</span>
-        </h2>
-        <p class="mt-3 text-muted">
-          {t('read.detail', { words: result.words, time: formatClock(result.ms) })}
-        </p>
-        {#if result.best}
-          <p
-            class="mt-4 inline-flex rounded-[0.875rem] bg-tint-memory px-4 py-2 font-bold text-memory"
-          >
-            {t('speed.newBest')}
-          </p>
-        {/if}
-      </div>
-      <p>{result.ok ? insightText(result.insight) : t('read.invalid')}</p>
-      {#if mode === 'plan'}
-        <button type="button" class="btn-primary w-full" onclick={() => onDone?.()}
-          >{t('plan.continue')}</button
-        >
-      {:else}
-        <div class="flex flex-col gap-3 sm:flex-row">
-          <button type="button" class="btn-primary flex-1" onclick={start}
-            >{t('read.another')}</button
-          >
-          <button
-            type="button"
-            class="min-h-12 flex-1 rounded-[1.125rem] bg-surface-2 px-6 font-bold"
-            onclick={() => (phase = 'intro')}>{t('read.change')}</button
-          >
+      </fieldset>
+
+      {#if choice === 'own'}
+        <div>
+          <label for="ra-own" class="label mb-2 block">{t('read.own.label')}</label>
+          <textarea id="ra-own" bind:value={ownText} rows="6" class="ex-textarea"></textarea>
+          <p class="ex-note">{t('read.own.count', { count: ownWords, min: MIN_WORDS })}</p>
         </div>
       {/if}
-    </section>
-  {/if}
-</div>
+
+      <dl class="ex-facts" data-best>
+        <div data-best>
+          <dt>{t('read.best')}</dt>
+          <dd>
+            {best === undefined
+              ? t('speed.none')
+              : t('read.wpm.short', { wpm: whole.format(best) })}
+          </dd>
+        </div>
+      </dl>
+    {/if}
+  </Setup>
+{:else if phase === 'reading' && text}
+  <Run
+    icon="read-aloud"
+    title={t('game.readAloud')}
+    clock={formatClock(elapsed)}
+    layout="center"
+    fill
+  >
+    {#snippet tools()}
+      <div class="ex-sizes" role="group" aria-label={t('read.size')}>
+        <button type="button" class="ex-tool" onclick={() => resize(-1)} disabled={size === 0}
+          ><span aria-hidden="true">A−</span><span class="sr-only">{t('read.size.down')}</span
+          ></button
+        >
+        <button
+          type="button"
+          class="ex-tool"
+          onclick={() => resize(1)}
+          disabled={size === SIZES.length - 1}
+          ><span aria-hidden="true">A+</span><span class="sr-only">{t('read.size.up')}</span
+          ></button
+        >
+      </div>
+    {/snippet}
+    <article class="card passage" aria-labelledby="ra-title">
+      <h2 id="ra-title" bind:this={heading} tabindex="-1" class="outline-none">{text.title}</h2>
+      {#if text.source}
+        <p class="by">{text.source.by} · {text.source.chapter}</p>
+      {/if}
+      <p class="body" style:font-size={SIZES[size]}>{text.body}</p>
+    </article>
+    {#snippet action()}
+      <button type="button" class="btn-primary ex-action" onclick={done}>{t('read.done')}</button>
+    {/snippet}
+  </Run>
+{:else if phase === 'done' && result}
+  {@const r = result}
+  <Result
+    icon="read-aloud"
+    title={t('game.readAloud')}
+    onplan={mode === 'plan' ? () => onDone?.() : undefined}
+    again={{ label: t('read.another'), onclick: start }}
+    change={{ label: t('read.change'), onclick: () => (phase = 'intro') }}
+  >
+    {#snippet figure()}
+      <h2 id="ra-result" bind:this={resultHeading} tabindex="-1" class="outline-none">
+        <span class="ex-big block">{whole.format(r.wpm)}</span>
+        <span class="ex-biglabel block">{t('read.wpm.long')}</span>
+      </h2>
+      <p class="ex-detail">
+        {t('read.detail', { words: r.words, time: formatClock(r.ms) })}
+      </p>
+      {#if r.best}<BestChip />{/if}
+    {/snippet}
+    <p>{r.ok ? insightText(r.insight) : t('read.invalid')}</p>
+  </Result>
+{/if}
 
 <style>
-  .choice {
-    display: flex;
-    min-height: 3rem;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.875rem;
-    background: var(--surface);
-    box-shadow: var(--shadow);
-    font-weight: 700;
-    cursor: pointer;
+  .passage {
+    min-height: 0;
+    overflow-y: auto;
+    padding: 1.25rem 1.5rem;
+    max-height: calc(100dvh - 12rem);
   }
-  .choice:has(input:checked) {
-    background: var(--tint);
-    color: var(--accent);
-    box-shadow: inset 0 0 0 2px var(--accent);
-  }
-  .choice:has(input:focus-visible) {
-    outline: 3px solid var(--accent);
-    outline-offset: 3px;
-  }
-  .size-btn {
-    min-width: 3rem;
-    min-height: 3rem;
-    border-radius: 0.875rem;
-    background: var(--surface-2);
+  .passage h2 {
+    font-size: 1.25rem;
     font-weight: 800;
   }
-  .size-btn:disabled {
-    opacity: 0.45;
+  .by {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .body {
+    margin-top: 0.75rem;
+    line-height: 1.6;
+    white-space: pre-line;
   }
   button.btn-primary:disabled {
     opacity: 0.5;

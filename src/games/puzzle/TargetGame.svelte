@@ -81,9 +81,11 @@
     const s = solution[0];
     return s ? t('puzzle.target.hint', { a: s.a, op: SYMBOL[s.op], b: s.b, result: s.result }) : '';
   }
+  // Numbers in tidy rows as they combine: four as two by two, five as three and two, then 3, 2, 1.
+  const numberCols = $derived(tiles.length === 4 ? 2 : Math.min(tiles.length, 3));
 </script>
 
-<div class="space-y-5">
+<div class="ex-board">
   <div class="card px-5 py-5 text-center">
     <p class="text-sm font-bold text-muted">{t('puzzle.target.goal')}</p>
     <p class="text-[3.25rem] leading-none font-extrabold tabular-nums" data-target={p.target}>
@@ -95,7 +97,12 @@
       {#each solution as s, i (i)}<li>{s.a} {SYMBOL[s.op]} {s.b} = {s.result}</li>{/each}
     </ol>
   {:else}
-    <div class="grid grid-cols-3 gap-2" role="group" aria-label={t('puzzle.target.numbers')}>
+    <div
+      class="grid gap-2"
+      style={`grid-template-columns: repeat(${numberCols}, minmax(0, 1fr))`}
+      role="group"
+      aria-label={t('puzzle.target.numbers')}
+    >
       {#each tiles as n, i (`${i}:${n}:${tiles.length}`)}
         <button
           type="button"

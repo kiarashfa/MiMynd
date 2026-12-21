@@ -2,6 +2,7 @@
   // Cloud save on the You page: connect Google Drive or Dropbox, see whether everything is saved,
   // save now, disconnect. The cloud code loads only when it is needed.
   import { onMount } from 'svelte';
+  import Icon from '../../components/Icon.svelte';
   import { cloudConfig } from '../../lib/cloud/config.ts';
   import {
     cloudDot,
@@ -180,10 +181,11 @@
           {#if available[provider]}
             <button
               type="button"
-              class="btn-primary"
+              class="btn-secondary gap-2 bg-surface"
               onclick={() => connect(provider)}
               disabled={busy}
             >
+              <Icon name="cloud" class="size-5" />
               {t('cloud.connect', { provider: PROVIDERS[provider] })}
             </button>
           {/if}

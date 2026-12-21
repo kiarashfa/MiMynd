@@ -8,7 +8,7 @@ import { cloudDot, cloudState, markChanged, PROVIDERS } from './cloud/state.ts';
 
 onAppend(() => markChanged());
 
-// The sidebar's second line says how the save is doing; without a cloud it stays "Your profile".
+// The avatar menu's second line says how the save is doing; without a cloud it stays "Your profile".
 function paintNavStatus(): void {
   const el = document.querySelector<HTMLElement>('[data-profile-sub]');
   if (!el) return;

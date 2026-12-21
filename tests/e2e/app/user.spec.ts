@@ -27,26 +27,30 @@ async function addSessions(page: Page, n: number) {
 
 test('display settings apply at once and on every page after a reload', async ({ page }) => {
   await page.goto('user/');
-  await page.getByText('Dark', { exact: true }).click();
-  await page.getByText('High contrast').click();
-  await page.locator('label', { has: page.getByRole('radio', { name: '150%' }) }).click();
+  const main = page.getByRole('main');
+  await main.getByText('Dark', { exact: true }).click();
+  await main.getByText('High contrast').click();
+  await main.locator('label', { has: page.getByRole('radio', { name: '150%' }) }).click();
   const html = page.locator('html');
   await expect(html).toHaveAttribute('data-theme', 'dark');
   await expect(html).toHaveAttribute('data-contrast', 'more');
   await page.goto('practice/');
   await expect(html).toHaveAttribute('data-theme', 'dark');
   await expect(html).toHaveAttribute('style', /font-size: 150%/);
-  await page.goto('user/');
-  await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked();
+  await page.goto('user/?section=appearance');
+  await expect(page.getByRole('main').getByRole('radio', { name: 'Dark' })).toBeChecked();
 });
 
 test('the name greets you on Home', async ({ page }) => {
   await seedProfile(page);
-  await page.goto('user/');
+  await page.goto('user/?section=profile');
+  await page.getByRole('button', { name: 'Change your picture' }).click();
   await page.getByLabel(/Your name/).fill('Sam');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByRole('main').getByText('Sam', { exact: true })).toBeVisible();
-  await expect(page.locator('aside [data-profile-name]')).toHaveText('Sam');
+  await expect(
+    page.getByRole('region', { name: 'Profile' }).getByText('Sam', { exact: true }),
+  ).toBeVisible();
+  await expect(page.locator('[data-menu-button] [data-profile-name]')).toHaveText('Sam');
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/, Sam\.$/);
 });
@@ -56,7 +60,7 @@ test('save a copy, delete everything, then restore it by adding and by replacing
 }, info) => {
   await page.goto('./');
   await addSessions(page, 2);
-  await page.goto('user/');
+  await page.goto('user/?section=data');
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Save a copy' }).click();
   const file = info.outputPath('save.json');
@@ -66,6 +70,7 @@ test('save a copy, delete everything, then restore it by adding and by replacing
   expect(saved.events).toHaveLength(2);
   await expect(page.getByText(/Last copy saved:/)).toBeVisible();
 
+  await page.getByRole('link', { name: /^Account/ }).click();
   await page.getByRole('button', { name: 'Delete all data' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByRole('button', { name: 'Delete everything' }).click();
@@ -73,7 +78,7 @@ test('save a copy, delete everything, then restore it by adding and by replacing
   expect(await sessions(page)).toBe(0);
 
   await seedProfile(page);
-  await page.goto('user/');
+  await page.goto('user/?section=data');
   await page.locator('input[type=file]').setInputFiles(file);
   await expect(page.getByText('2 new entries added from 2.')).toBeVisible();
   expect(await sessions(page)).toBe(2);
@@ -94,7 +99,7 @@ test('a file that is not a save file changes nothing', async ({ page }, info) =>
   await addSessions(page, 1);
   const bad = info.outputPath('bad.json');
   fs.writeFileSync(bad, JSON.stringify({ hello: 'world' }));
-  await page.goto('user/');
+  await page.goto('user/?section=data');
   await page.getByText('Replace this device').click();
   await page.locator('input[type=file]').setInputFiles(bad);
   await expect(
@@ -162,9 +167,14 @@ for (const profile of [false, true]) {
       }) => {
         await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
         if (profile) await seedProfile(page);
-        await page.goto('user/');
-        if (contrast) await page.getByText('High contrast').click();
-        await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+        await page.goto(profile ? 'user/?section=appearance' : 'user/');
+        if (contrast) await page.getByRole('main').getByText('High contrast').click();
+        // Audit from the top: a click on a lower control scrolls the page, and axe then reports
+        // the targets parked under the sticky top bar as obscured.
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await expect(
+          page.getByRole('heading', { name: profile ? 'Appearance' : 'Settings' }),
+        ).toBeVisible();
         const result = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
           .analyze();
@@ -188,7 +198,7 @@ for (const profile of [false, true]) {
 test('Sign out with nothing connected warns, then returns to the welcome', async ({ page }) => {
   await page.goto('./');
   await addSessions(page, 1);
-  await page.goto('user/');
+  await page.goto('user/?section=account');
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Sign out of this browser?' });
   await expect(dialog).toContainText('Save a copy first');

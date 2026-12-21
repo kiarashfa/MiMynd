@@ -87,6 +87,10 @@ The faces of new people are drawn by MiMynd's own code (`src/engine/face-art.ts`
 
 `public/images/tmdb.svg` is TMDB's approved "Alt short (blue)" logo from its [logos and attribution page](https://www.themoviedb.org/about/logos-attribution), unchanged. It is a mark of TMDB, shown only to credit TMDB next to its photos and on the About page.
 
+### Donation marks
+
+The PayPal and Buy Me a Coffee marks (`src/assets/paypal.svg` and `src/assets/buy-me-a-coffee.svg`) appear on the About page to identify the donation links. They are the trademarks of their owners and are not covered by the KFA Source-Available License.
+
 ## License texts
 
 <details>

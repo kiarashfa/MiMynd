@@ -73,7 +73,7 @@
   }
 </script>
 
-<div class="space-y-4">
+<div class="ex-board">
   <p class="text-muted" aria-live="polite">
     {showing ? t('puzzle.path.watch') : done ? '' : t('puzzle.path.trace', { n: route.length })}
   </p>

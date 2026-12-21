@@ -1,5 +1,5 @@
-// Where MiMynd shows installing (the shared offline suite tests the behavior itself): one more item in
-// the sidebar on a computer, a circle beside the profile circle on a phone.
+// Where MiMynd shows installing (the shared offline suite tests the behavior itself): one more row of
+// the avatar menu, on a computer and on a phone.
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
@@ -15,16 +15,17 @@ async function offerInstall(page: Page) {
   });
 }
 
-test('on a computer, installing is one more item of the sidebar menu', async ({ page }) => {
+test('on a computer, installing is one more row of the avatar menu', async ({ page }) => {
   await page.goto('./');
   await offerInstall(page);
-  const item = page.locator('aside [data-install]');
+  await page.locator('[data-menu-button]').click();
+  const item = page.locator('#me-menu [data-install]');
   await expect(item).toBeVisible();
   const [mine, other] = await Promise.all([
     item.boundingBox(),
-    page.locator('aside nav ul li a').first().boundingBox(),
+    page.locator('#me-menu .menu-links a').first().boundingBox(),
   ]);
-  // as high and as wide as the other items, and below them
+  // as high and as wide as the other rows, and below them
   expect(mine!.height).toBeCloseTo(other!.height, 0);
   expect(mine!.width).toBeCloseTo(other!.width, 0);
   expect(mine!.y).toBeGreaterThan(other!.y);
@@ -38,19 +39,14 @@ test('on a computer, installing is one more item of the sidebar menu', async ({ 
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
-  test('installing is a circle beside the profile circle, not in the middle', async ({ page }) => {
+  test('installing is a row of the avatar sheet', async ({ page }) => {
     await page.goto('./');
     await offerInstall(page);
-    const button = page.locator('header [data-install]');
-    await expect(button).toBeVisible();
-    const [mine, profile] = await Promise.all([
-      button.boundingBox(),
-      page.locator('header a[aria-label]').boundingBox(),
-    ]);
-    expect(mine!.width).toBeCloseTo(36, 0);
-    expect(mine!.x + mine!.width).toBeLessThan(profile!.x);
-    expect(profile!.x - (mine!.x + mine!.width)).toBeLessThan(20);
-    expect(mine!.x).toBeGreaterThan(390 / 2);
+    await page.locator('[data-menu-button]').click();
+    const item = page.locator('#me-menu [data-install]');
+    await expect(item).toBeVisible();
+    const box = await item.boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(48);
   });
 
   test('the update note sits above the tab bar', async ({ page }) => {
@@ -60,7 +56,7 @@ test.describe('on a phone', () => {
     });
     const [note, tabs] = await Promise.all([
       page.locator('[data-update]').boundingBox(),
-      page.locator('nav.fixed, nav[class*="fixed"]').first().boundingBox(),
+      page.locator('nav.bottom-tabs').boundingBox(),
     ]);
     expect(note!.y + note!.height).toBeLessThanOrEqual(tabs!.y);
   });

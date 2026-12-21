@@ -1,23 +1,13 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import SelfCheck from '../../../games/self-check/SelfCheck.svelte';
-import { localePath } from '../../../i18n/config.ts';
 import { useT } from '../../../i18n/index.ts';
 
 const t = useT();
 ---
 
 <Base title={t('game.selfCheck')} description={t('game.selfCheck.description')}>
-  <main id="main" class="mx-auto w-full max-w-2xl px-5 pt-4 pb-12 md:px-0 md:pt-10">
-    <a
-      class="focus-hide text-link text-sm"
-      href={localePath('en', 'practice/', import.meta.env.BASE_URL)}
-    >
-      {t('game.back')}
-    </a>
-    <h1 class="focus-hide mt-3 mb-5 text-[2rem] leading-tight font-extrabold tracking-[-0.015em]">
-      {t('game.selfCheck')}
-    </h1>
+  <main id="main" class="wrap page ex-page">
     <SelfCheck client:only="svelte" />
   </main>
 </Base>

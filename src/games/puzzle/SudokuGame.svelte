@@ -80,7 +80,7 @@
   };
 </script>
 
-<div class="space-y-5">
+<div class="ex-board">
   <p class="text-muted">{t('puzzle.sudoku.how', { n: size })}</p>
   <div
     class="grid gap-1"

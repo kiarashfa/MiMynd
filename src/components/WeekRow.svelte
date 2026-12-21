@@ -4,8 +4,10 @@
     practiced: Set<string>;
     today: string;
     locale: string;
+    /** Drawn on the page ground instead of a card. */
+    onGround?: boolean;
   }
-  let { days, practiced, today, locale }: Props = $props();
+  let { days, practiced, today, locale, onGround = false }: Props = $props();
   const short = $derived(new Intl.DateTimeFormat(locale, { weekday: 'narrow', timeZone: 'UTC' }));
   const long = $derived(new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }));
   const label = (day: string) => new Date(`${day}T00:00:00Z`);
@@ -18,7 +20,10 @@
       class={[
         'grid size-10 place-items-center rounded-full text-sm',
         done ? 'bg-accent font-bold text-on-accent' : 'border border-line text-muted',
-        day === today && 'ring-2 ring-memory ring-offset-2 ring-offset-surface',
+        day === today &&
+          (onGround
+            ? 'ring-2 ring-memory ring-offset-2 ring-offset-ground'
+            : 'ring-2 ring-memory ring-offset-2 ring-offset-surface'),
       ]}
     >
       <span aria-hidden="true">{short.format(label(day))}</span>

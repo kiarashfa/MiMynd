@@ -7,8 +7,8 @@ const t = useT();
 ---
 
 <Base title={t('user.title')} description={t('user.description')}>
-  <main id="main" class="mx-auto w-full max-w-3xl px-5 pt-6 pb-12 md:px-12 md:pt-12">
-    <h1 class="mb-6 text-[2.25rem] leading-tight font-extrabold tracking-[-0.015em]">
+  <main id="main" class="wrap page">
+    <h1 class="page-title mb-6 md:mb-8" data-page-title>
       {t('user.title')}
     </h1>
     <User client:only="svelte" />

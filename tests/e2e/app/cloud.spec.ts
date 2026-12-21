@@ -27,12 +27,20 @@ const savedEvents = (cloud: CloudHandle) =>
   (JSON.parse(cloud.files.get(FILE)?.text ?? '{"events":[]}') as { events: { t: string }[] })
     .events;
 
+/** Opens one section of the You page (they show one at a time). */
+async function openSection(page: Page, name: string) {
+  await page
+    .getByRole('navigation', { name: 'Settings sections' })
+    .getByRole('link', { name: new RegExp(`^${name}`) })
+    .click();
+}
+
 test('Google Drive: connecting saves everything and names the profile after the account', async ({
   page,
 }) => {
   const cloud = await stubCloud(page);
   await serveSource(page);
-  await page.goto('user/');
+  await page.goto('user/?section=data');
   await addSessions(page, 2);
   await page.reload();
   await page.getByRole('button', { name: 'Connect Google Drive' }).click();
@@ -47,7 +55,7 @@ test('a second device brings everything in, and changes travel both ways', async
   const first = await (await browser.newContext()).newPage();
   const cloud = await stubCloud(first);
   await serveSource(first);
-  await first.goto('user/');
+  await first.goto('user/?section=data');
   await addSessions(first, 3);
   await first.reload();
   await first.getByRole('button', { name: 'Connect Google Drive' }).click();
@@ -56,7 +64,7 @@ test('a second device brings everything in, and changes travel both ways', async
   const second = await (await browser.newContext()).newPage();
   await stubCloud(second, { share: cloud });
   await serveSource(second);
-  await second.goto('user/');
+  await second.goto('user/?section=data');
   await addSessions(second, 1);
   await second.reload();
   await second.getByRole('button', { name: 'Connect Google Drive' }).click();
@@ -74,11 +82,13 @@ test('changes save in the background while connected', async ({ page }) => {
   const cloud = await stubCloud(page);
   await serveSource(page);
   await seedProfile(page);
-  await page.goto('user/');
+  await page.goto('user/?section=data');
   await page.getByRole('button', { name: 'Connect Google Drive' }).click();
   await expect(page.getByText('Everything is saved.')).toBeVisible();
   const uploads = cloud.uploads.length;
+  await openSection(page, 'Practice');
   await page.getByText('Relaxed', { exact: true }).click();
+  await openSection(page, 'Your data');
   await expect(page.getByText('Changes are waiting to be saved.')).toBeVisible();
   await expect.poll(() => cloud.uploads.length, { timeout: 20_000 }).toBeGreaterThan(uploads);
   await expect(page.getByText('Everything is saved.')).toBeVisible();
@@ -108,7 +118,7 @@ test('nothing cloud-related loads before a visitor connects', async ({ page }) =
   const cloud = await stubCloud(page);
   await serveSource(page);
   await seedProfile(page);
-  await page.goto('user/');
+  await page.goto('user/?section=data');
   await expect(page.getByRole('button', { name: 'Connect Google Drive' })).toBeVisible();
   expect(cloud.calls).toEqual([]);
 });
@@ -120,9 +130,10 @@ test('Sign out saves first, disconnects, and leaves a first visit with the cloud
   await serveSource(page);
   await page.goto('./');
   await addSessions(page, 2);
-  await page.goto('user/');
+  await page.goto('user/?section=data');
   await page.getByRole('button', { name: 'Connect Google Drive' }).click();
   await expect(page.getByText('Everything is saved.')).toBeVisible();
+  await openSection(page, 'Account');
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Sign out of this browser?' })).toBeVisible();
   await page.getByRole('dialog').getByRole('button', { name: 'Sign out', exact: true }).click();
@@ -143,17 +154,20 @@ test('Sign out removes nothing when the last changes cannot be saved first', asy
   await serveSource(page);
   await page.goto('./');
   await addSessions(page, 1);
-  await page.goto('user/');
+  await page.goto('user/?section=data');
   await page.getByRole('button', { name: 'Connect Google Drive' }).click();
   await expect(page.getByText('Everything is saved.')).toBeVisible();
+  await openSection(page, 'Practice');
   await page.getByText('Relaxed', { exact: true }).click();
+  await openSection(page, 'Your data');
   await expect(page.getByText('Changes are waiting to be saved.')).toBeVisible();
   cloud.offline = true;
+  await openSection(page, 'Account');
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(
     page.getByText(/Could not save to Google Drive first, so nothing was removed/),
   ).toBeVisible();
   expect(await sessionCount(page)).toBe(1);
-  await expect(page).toHaveURL(/\/user\/$/);
+  await expect(page).toHaveURL(/\/user\/\?section=account$/);
 });

@@ -47,7 +47,7 @@
   }
 </script>
 
-<form class="space-y-4" onsubmit={check}>
+<form class="ex-board" onsubmit={check}>
   <p class="text-muted">{t('puzzle.pattern.how')}</p>
   {#each seqs as s, i (i)}
     <div class="card px-5 py-4">

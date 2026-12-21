@@ -1,0 +1,961 @@
+/* The exercise frame: one set of parts shared by every exercise, Play and the Daily puzzle.
+   Markup lives in src/games/frame (Setup, Run, Result, Paused, Countdown); the boards inside
+   (keypad, worksheet, grids, faces, passage) belong to each exercise.
+
+   From 48rem the frame is a split desk: the exercise on the left, set up and start on the right;
+   while it runs the numbers sit beside the board; the score sits beside what it means. Below
+   48rem it is one calm column, and the running screen fills the phone without scrolling. */
+
+@layer components {
+  /* ---------- The page around an exercise ---------- */
+  .ex-page {
+    /* Room for the phone tabs is already reserved by the body; no extra bottom padding. */
+    padding-bottom: 1.5rem;
+  }
+  body[data-focus] .ex-page {
+    padding: 0;
+  }
+  .ex-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 3rem;
+    margin-inline-start: -0.25rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .ex-back:hover {
+    color: var(--ink);
+  }
+  .ex-back .icon {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  /* ---------- Today's plan: three segments ---------- */
+  .ex-plan {
+    margin-bottom: 0.75rem;
+  }
+  .ex-steps {
+    display: grid;
+    grid-template-columns: repeat(var(--steps, 3), minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+  .ex-steps li {
+    display: grid;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .ex-steps i {
+    display: block;
+    height: 0.25rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+  }
+  .ex-steps li[data-s='done'] i {
+    background: var(--accent);
+  }
+  .ex-steps li[data-s='now'] {
+    color: var(--ink);
+  }
+  .ex-steps li[data-s='now'] i {
+    background: var(--accent);
+    opacity: 0.55;
+  }
+
+  /* ---------- Setup ---------- */
+  .ex-setup {
+    display: grid;
+    gap: 1rem;
+    max-width: 40rem;
+    margin-inline: auto;
+  }
+  .ex-head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.25rem;
+  }
+  .ex-head .tile-icon {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 1rem;
+  }
+  .ex-lede {
+    margin-top: 0.75rem;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .ex-panel {
+    display: grid;
+    gap: 1.25rem;
+    padding: 1.25rem;
+  }
+  @media (min-width: 48rem) {
+    .ex-panel {
+      gap: 1.5rem;
+      padding: 1.75rem;
+    }
+  }
+  .ex-start {
+    width: 100%;
+    min-height: 3.5rem;
+    font-size: 1.125rem;
+  }
+  .ex-start:disabled {
+    opacity: 0.5;
+  }
+  .ex-field {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .ex-field legend {
+    margin-bottom: 0.5rem;
+    padding: 0;
+  }
+  .ex-choices {
+    display: grid;
+    grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  @media (max-width: 30rem) {
+    .ex-choices[data-many] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .ex-note {
+    margin-top: 0.5rem;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .ex-facts > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .ex-panel > .ex-facts:first-child > div:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .ex-facts dt {
+    color: var(--muted);
+  }
+  .ex-facts dd {
+    margin: 0;
+    font-weight: 700;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  /* An example drawn on the ground inside the card (N-Back squares, Go / No-Go shapes, trails). */
+  .ex-example {
+    padding: 1rem;
+    border-radius: 1.125rem;
+    background: var(--ground);
+  }
+  .ex-example > .label {
+    margin-bottom: 0.625rem;
+  }
+  .ex-tips {
+    display: grid;
+    gap: 0.625rem;
+  }
+  .ex-tips li {
+    position: relative;
+    padding-inline-start: 1.25rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .ex-tips li::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0.6em;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.8;
+  }
+  /* Tips: a closed disclosure under the card on a phone; open in the left column from 64rem. */
+  .ex-tipbox summary {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 3rem;
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--muted);
+    list-style: none;
+  }
+  .ex-tipbox summary::-webkit-details-marker {
+    display: none;
+  }
+  .ex-tipbox summary .icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    transition: rotate 0.15s;
+  }
+  .ex-tipbox[open] summary .icon {
+    rotate: 90deg;
+  }
+  .ex-tipbox .ex-tips {
+    padding: 0.25rem 0 1rem;
+  }
+  .ex-tipwide {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .ex-tipwide > .label {
+    margin-bottom: 0.75rem;
+  }
+  @media (min-width: 64rem) {
+    .ex-setup {
+      grid-template-columns: minmax(0, 24rem) minmax(0, 34rem);
+      column-gap: clamp(3rem, 7vw, 6rem);
+      align-items: start;
+      justify-content: center;
+      max-width: none;
+    }
+    .ex-cover {
+      position: sticky;
+      top: 6.5rem;
+    }
+    .ex-head {
+      margin-top: 1rem;
+    }
+  }
+
+  /* ---------- Counting down and paused ---------- */
+  .ex-countdown {
+    display: grid;
+    min-height: calc(100dvh - 2rem);
+    place-items: center;
+    text-align: center;
+  }
+  .ex-countdown p:first-child {
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .ex-countdown-n {
+    font-size: 6rem;
+    line-height: 1.1;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .ex-paused {
+    display: grid;
+    gap: 0.5rem;
+    padding: 2rem 1.5rem;
+    text-align: center;
+  }
+  .ex-paused h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+  }
+  .ex-paused p {
+    color: var(--muted);
+  }
+  .ex-paused-actions {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  /* ---------- Running ---------- */
+  /* Phone: a grid of the bar, the numbers, the progress, the board; it fills the screen. */
+  .ex-run {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto auto minmax(0, 1fr);
+    align-content: start;
+    column-gap: 0.75rem;
+    min-height: 100dvh;
+    max-width: 36rem;
+    margin-inline: auto;
+    padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom));
+    outline: none;
+  }
+  .ex-bar,
+  .ex-side,
+  .ex-body {
+    display: contents;
+  }
+  .ex-who {
+    grid-row: 1;
+    grid-column: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+    font-weight: 800;
+  }
+  .ex-who h1 {
+    min-width: 0;
+    font-size: 1rem;
+    font-weight: 800;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ex-sep {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .ex-sep::before {
+    content: '·';
+    margin-inline-end: 0.625rem;
+  }
+  .ex-tools {
+    grid-row: 1;
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .ex-pause {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding-inline: 1rem;
+    border-radius: 0.875rem;
+    background: var(--surface-2);
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .ex-pause .icon {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .ex-tool {
+    min-width: 3rem;
+    min-height: 3rem;
+    padding-inline: 0.875rem;
+    border-radius: 0.875rem;
+    background: var(--surface-2);
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .ex-tool:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .ex-stats {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+  .ex-clock {
+    font-size: 1.875rem;
+    line-height: 1;
+    font-weight: 800;
+  }
+  .ex-count {
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  /* With a clock the phone puts the numbers on the bar's row and drops the name. */
+  .ex-run[data-clock] .ex-who {
+    display: none;
+  }
+  .ex-run[data-clock] .ex-stats {
+    grid-row: 1;
+    grid-column: 1;
+    margin-top: 0;
+    align-items: center;
+  }
+  .ex-prog {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    margin-top: 0.625rem;
+    height: 0.25rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--surface-2);
+  }
+  .ex-prog i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+  .ex-run[data-tone='memory'] .ex-prog i {
+    background: var(--memory);
+  }
+  .ex-sidecontent:empty {
+    display: none;
+  }
+  .ex-sidecontent {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    margin-top: 0.75rem;
+    min-height: 0;
+    max-height: 15.5rem;
+    overflow-y: auto;
+  }
+  .ex-main {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    margin-top: 0.75rem;
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1rem;
+  }
+  .ex-main.fill {
+    justify-content: flex-start;
+  }
+  .ex-q {
+    text-align: center;
+  }
+  .ex-q h2 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .ex-q p {
+    margin-top: 0.25rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .ex-board {
+    display: grid;
+    gap: 1rem;
+  }
+  .ex-hint {
+    text-align: center;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .ex-action {
+    width: 100%;
+    min-height: 3.5rem;
+    font-size: 1.125rem;
+  }
+
+  @media (min-width: 48rem) {
+    .ex-run {
+      display: block;
+      min-height: calc(100dvh - 2rem);
+      max-width: 62rem;
+      padding: 1.5rem 2rem 2rem;
+    }
+    .ex-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .ex-who {
+      margin-inline-end: auto;
+    }
+    .ex-run[data-clock] .ex-who {
+      display: flex;
+    }
+    .ex-body {
+      display: grid;
+      grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+      margin-top: 1.5rem;
+    }
+    .ex-side {
+      display: grid;
+      align-content: start;
+      gap: 0.625rem;
+      padding: 1.5rem;
+      border-radius: var(--radius-card);
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
+    }
+    .ex-stats,
+    .ex-prog,
+    .ex-sidecontent,
+    .ex-main,
+    .ex-run[data-clock] .ex-stats {
+      grid-row: auto;
+      grid-column: auto;
+    }
+    .ex-stats {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.25rem;
+    }
+    .ex-clock {
+      font-size: 3.25rem;
+    }
+    .ex-count {
+      font-size: 1.125rem;
+    }
+    .ex-run:not([data-clock]) .ex-count {
+      font-size: 2rem;
+      color: var(--ink);
+    }
+    .ex-sidecontent {
+      max-height: calc(100dvh - 22rem);
+      min-height: 12rem;
+      margin-top: 0.5rem;
+    }
+    .ex-hint-side {
+      display: block;
+      margin-top: 0.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      text-align: start;
+    }
+    .ex-main {
+      width: 100%;
+      max-width: 28rem;
+      min-height: 26rem;
+      margin-inline: auto;
+      align-self: center;
+    }
+    .ex-run[data-bare] .ex-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ex-run[data-bare] .ex-side {
+      display: none;
+    }
+    /* A wide board (a passage, a worksheet of text) takes the middle and drops the side card. */
+    .ex-run[data-layout='center'] .ex-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ex-run[data-layout='center'] .ex-side {
+      display: flex;
+      align-items: baseline;
+      gap: 1.5rem;
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .ex-run[data-layout='center'] .ex-stats {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 1rem;
+    }
+    .ex-run[data-layout='center'] .ex-clock {
+      font-size: 2rem;
+    }
+    .ex-run[data-layout='center'] .ex-prog {
+      flex: 1;
+      align-self: center;
+    }
+    .ex-run[data-layout='center'] .ex-main {
+      max-width: 44rem;
+      min-height: 0;
+      align-self: start;
+    }
+    .ex-run[data-layout='single'] .ex-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ex-run[data-layout='single'] .ex-side {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 0.75rem 1.25rem;
+    }
+    .ex-run[data-layout='single'] .ex-stats {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 1rem;
+    }
+    .ex-run[data-layout='single'] .ex-clock {
+      font-size: 2rem;
+    }
+    .ex-run[data-layout='single'] .ex-prog {
+      flex: 1;
+    }
+    .ex-run[data-layout='single'] .ex-main {
+      min-height: 0;
+      align-self: start;
+    }
+  }
+
+  /* ---------- The result ---------- */
+  .ex-result {
+    display: grid;
+    gap: 1rem;
+    max-width: 36rem;
+    margin-inline: auto;
+    padding-top: 0.5rem;
+  }
+  .ex-score {
+    padding: 1.75rem 1.5rem;
+    text-align: center;
+  }
+  .ex-score-who {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    font-weight: 800;
+  }
+  .ex-score-who h1 {
+    font-size: 1rem;
+    font-weight: 800;
+  }
+  .ex-kicker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .ex-big {
+    margin-top: 0.25rem;
+    font-size: 3.5rem;
+    line-height: 1;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+  }
+  .ex-title {
+    font-size: 2rem;
+    font-weight: 800;
+    outline: none;
+  }
+  .ex-biglabel {
+    margin-top: 0.375rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .ex-detail {
+    margin-top: 0.75rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .ex-figures {
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    margin-top: 0.75rem;
+  }
+  .ex-figures dt {
+    color: var(--muted);
+  }
+  .ex-figures dd + dd {
+    margin-top: 0.25rem;
+  }
+  .ex-chip-best {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.875rem;
+    background: var(--tint-memory);
+    color: var(--memory);
+    font-weight: 700;
+  }
+  .ex-chip-best .icon {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .ex-rows {
+    margin-top: 1rem;
+    text-align: start;
+  }
+  .ex-after {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+  }
+  .ex-insight {
+    display: grid;
+    gap: 0.625rem;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+  .ex-small {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .ex-actions {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .ex-actions .btn-primary,
+  .ex-actions .btn-secondary {
+    min-height: 3.5rem;
+    font-size: 1.0625rem;
+  }
+  .ex-next {
+    margin-inline-start: 0.4em;
+    font-weight: 600;
+    opacity: 0.85;
+  }
+  .ex-result-plan {
+    grid-column: 1 / -1;
+  }
+  .btn-primary .icon,
+  .btn-secondary .icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-inline-end: 0.5rem;
+  }
+  @media (min-width: 48rem) {
+    .ex-result {
+      grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+      gap: 3rem;
+      max-width: 62rem;
+      padding-top: 1.5rem;
+    }
+    .ex-score {
+      padding: 2.5rem 2rem;
+    }
+    .ex-after {
+      padding-top: 1rem;
+    }
+    .ex-actions {
+      grid-template-columns: repeat(auto-fit, minmax(0, max-content));
+    }
+    .ex-actions .btn-primary,
+    .ex-actions .btn-secondary {
+      padding-inline: 2rem;
+    }
+  }
+
+  /* ---------- Parts several exercises use ---------- */
+  .ex-input {
+    min-height: 3rem;
+    width: 100%;
+    padding-inline: 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    font-size: 1.125rem;
+  }
+  .ex-textarea {
+    width: 100%;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    font-size: 1rem;
+  }
+  .ex-inline {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .ex-wordlist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    font-size: 1.125rem;
+  }
+  .ex-key {
+    min-height: 3.5rem;
+    border-radius: var(--radius-control);
+    background: var(--surface-2);
+    font-size: 1.625rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    touch-action: manipulation;
+  }
+  .ex-key:active {
+    background: var(--line);
+  }
+  .ex-key.fn {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--muted);
+    font-size: 1rem;
+  }
+  .ex-key.go {
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 1rem;
+  }
+  .ex-medal {
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 50%;
+  }
+  .ex-medal.gold {
+    background: #d4aa3f;
+  }
+  .ex-medal.silver {
+    background: #aeb3ba;
+  }
+  .ex-medal.bronze {
+    background: #c07b4e;
+  }
+}
+
+@layer components {
+  /* ---------- Done for today ---------- */
+  .ex-check {
+    display: inline-grid;
+    width: 4rem;
+    height: 4rem;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--tint);
+    color: var(--accent);
+  }
+  .ex-check .icon {
+    width: 2rem;
+    height: 2rem;
+  }
+  .ex-week {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .ex-week > :last-child {
+    width: 100%;
+    max-width: 22rem;
+  }
+  .ex-due {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding: 1rem 0;
+    border-block: 1px solid var(--line);
+  }
+  .ex-due .ex-small {
+    max-width: 28rem;
+    margin-top: 0.125rem;
+  }
+}
+
+@layer components {
+  /* ---------- Between two parts ---------- */
+  .ex-interlude {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+    max-width: 36rem;
+    margin: 1rem auto;
+    padding: 1.5rem;
+  }
+  @media (min-width: 48rem) {
+    .ex-interlude {
+      margin-top: 3rem;
+      padding: 2rem;
+    }
+  }
+  .ex-interlude .tile-icon {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 1rem;
+  }
+  .ex-interlude h1 {
+    font-size: 1.75rem;
+    line-height: 1.15;
+    font-weight: 800;
+  }
+  .ex-interlude p {
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+}
+
+@layer components {
+  /* ---------- Faces and name choices (Name and Face, famous faces) ---------- */
+  .ex-facecard {
+    padding: 1.25rem;
+    text-align: center;
+  }
+  .ex-facename {
+    margin-top: 0.5rem;
+    font-size: 2.125rem;
+    font-weight: 800;
+  }
+  .ex-feedback {
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  .ex-picks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .ex-pick {
+    min-height: 3.5rem;
+    border-radius: 1rem;
+    background: var(--surface-2);
+    font-size: 1.125rem;
+    font-weight: 800;
+    touch-action: manipulation;
+  }
+  .ex-pick.quiet {
+    grid-column: span 2;
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--muted);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .ex-loading {
+    display: grid;
+    min-height: 16rem;
+    place-items: center;
+    text-align: center;
+    font-size: 1.125rem;
+    color: var(--muted);
+  }
+}
+
+@layer components {
+  .ex-sizes {
+    display: flex;
+    gap: 0.5rem;
+  }
+}
+
+@layer components {
+  .ex-parts {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .ex-parts li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 700;
+  }
+  .ex-parts span {
+    display: grid;
+    width: 1.75rem;
+    height: 1.75rem;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--tint);
+    color: var(--accent);
+    font-size: 0.875rem;
+  }
+  .ex-text {
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+}
