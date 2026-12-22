@@ -9,7 +9,7 @@ export type StroopColor = (typeof STROOP_COLORS)[number];
 
 /** Ink on the light Stroop card. */
 export const STROOP_INK: Record<StroopColor, string> = {
-  red: '#c44f00',
+  red: '#c4161c',
   blue: '#0067a3',
   green: '#007a5a',
   black: '#1a1a1a',

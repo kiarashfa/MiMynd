@@ -1,4 +1,10 @@
 <script lang="ts">
+  import Icon from '../../components/Icon.svelte';
+  import { discardable, type Discard } from '../../data/discard.ts';
+  import Ask from '../frame/Ask.svelte';
+  import LockedButton from '../frame/LockedButton.svelte';
+  import WordEntry from '../frame/WordEntry.svelte';
+  import { activeNow, holdClock } from '../../lib/active-clock.ts';
   import { onMount, tick } from 'svelte';
   import { words as wordPool } from '../../content/words/en.ts';
   import { requestPersistence } from '../../data/persist.ts';
@@ -8,8 +14,9 @@
     type SelfCheckPayload,
     type Stored,
   } from '../../data/sessions.ts';
+  import { STROOP_MIN_MS_PER_ITEM, stroopCounts } from '../../engine/counts.ts';
   import { formatClock } from '../../engine/math/scoring.ts';
-  import { pickWords, scoreRecall } from '../../engine/recall.ts';
+  import { addWords, pickWords, scoreRecall } from '../../engine/recall.ts';
   import { newSeed } from '../../engine/rng.ts';
   import { STROOP_INK, stroopList, type StroopItem } from '../../engine/stroop.ts';
   import { localePath } from '../../i18n/config.ts';
@@ -54,6 +61,13 @@
   let found = $state(0);
   let heading: HTMLElement | undefined = $state();
   let startAt = 0;
+  let asking = $state(false);
+  let discard = $state.raw<Discard | undefined>();
+  const written = $derived(addWords(entries, entry).length);
+  // Parts already done are kept when the check is left.
+  const anyDone = $derived(
+    result.c !== undefined || result.sm !== undefined || result.sx !== undefined,
+  );
   let frame = 0;
 
   const last = $derived(earlier.at(-1)?.p);
@@ -67,9 +81,9 @@
     cancelAnimationFrame(frame);
     step = next;
     if (next.endsWith('-run') || next === 'recall-study') {
-      startAt = performance.now();
+      startAt = activeNow();
       const loop = () => {
-        elapsed = performance.now() - startAt;
+        elapsed = activeNow() - startAt;
         left = Math.max(0, STUDY_MS - elapsed);
         if (step === 'recall-study' && left === 0) {
           void go('recall-write');
@@ -80,7 +94,7 @@
       loop();
     }
     await tick();
-    heading?.focus();
+    heading?.focus({ preventScroll: true });
   }
 
   // Focus mode during the tasks: the page chrome hides (see global.css).
@@ -104,7 +118,7 @@
   }
 
   function lap(): number {
-    return Math.round(performance.now() - startAt);
+    return Math.round(activeNow() - startAt);
   }
 
   function countDone() {
@@ -114,41 +128,63 @@
   }
 
   function stroopDone(kind: 'm' | 'x') {
-    if (kind === 'm') {
-      result.sm = lap();
-      void go('stroop-x-ready');
-    } else {
-      result.sx = lap();
-      void go('recall-study');
+    const ms = lap();
+    if (stroopCounts(ms, STROOP_ITEMS)) result[kind === 'm' ? 'sm' : 'sx'] = ms;
+    void go(kind === 'm' ? 'stroop-x-ready' : 'recall-study');
+  }
+
+  /** Saves whatever was done. */
+  async function save() {
+    if (result.c === undefined && result.sm === undefined && result.r === undefined) return;
+    try {
+      // A plain copy: IndexedDB cannot store the reactive proxy.
+      const event = await recordSelfCheck($state.snapshot(result));
+      discard = discardable(event, () => {});
+      void requestPersistence();
+    } catch {
+      // The results still show; they are only not saved.
     }
   }
 
-  function addEntry(event: SubmitEvent) {
-    event.preventDefault();
-    const word = entry.trim();
-    if (word) entries = [...entries, word];
+  /** Ending study early asks first while much of the time is left. */
+  let early = $state(false);
+  function ready() {
+    if (left <= STUDY_MS / 2) {
+      void go('recall-write');
+      return;
+    }
+    holdClock(true);
+    early = true;
+  }
+  function answerEarly(write: boolean) {
+    early = false;
+    holdClock(false);
+    if (write) void go('recall-write');
+  }
+
+  async function leave() {
+    cancelAnimationFrame(frame);
+    step = 'intro';
+    entries = [];
     entry = '';
+    await save();
+    result = {};
+    earlier = (await listActivity()).checks;
   }
 
   async function finish(skipRecall = false) {
     cancelAnimationFrame(frame);
-    if (!skipRecall) {
+    // Nothing written is a skipped part, not a score of zero.
+    if (!skipRecall && (entries.length || entry.trim())) {
       found = scoreRecall(list, entries).found.length;
       result.r = found;
       result.rl = list;
     }
+    discard = undefined;
     step = 'done';
-    if (result.c !== undefined || result.sm !== undefined || result.r !== undefined) {
-      try {
-        // A plain copy: IndexedDB cannot store the reactive proxy.
-        await recordSelfCheck($state.snapshot(result));
-        void requestPersistence();
-      } catch {
-        // The results still show; they are only not saved.
-      }
-    }
+    await save();
     await tick();
-    heading?.focus();
+    heading?.focus({ preventScroll: true });
   }
 
   /** "{n} s faster/slower than last time", for times (lower is quicker). */
@@ -207,6 +243,8 @@
     label={t('check.part', { n: 1, total: 3 })}
     clock={step === 'count-run' ? formatClock(elapsed) : undefined}
     layout="center"
+    onquit={leave}
+    quitBody={anyDone ? t('check.quitBody') : undefined}
   >
     {#snippet head()}{@render title('check.count.name')}{/snippet}
     <p class="ex-text">{t('check.count.how')}</p>
@@ -219,9 +257,12 @@
           >{t('check.skip')}</button
         >
       {:else}
-        <button type="button" class="btn-primary ex-action" onclick={countDone}
-          >{t('check.done')}</button
-        >
+        <LockedButton
+          open={elapsed >= MIN_COUNT_MS}
+          label={t('check.done')}
+          why={t('check.count.locked')}
+          onclick={countDone}
+        />
       {/if}
     {/snippet}
   </Run>
@@ -231,6 +272,8 @@
     title={t('check.title')}
     label={t('check.part', { n: 2, total: 3 })}
     layout="center"
+    onquit={leave}
+    quitBody={anyDone ? t('check.quitBody') : undefined}
   >
     {#snippet head()}{@render title('check.stroop.name')}{/snippet}
     {#if step === 'stroop-m-ready'}
@@ -252,17 +295,23 @@
           >{t('check.skip')}</button
         >
       {:else if step === 'stroop-m-run'}
-        <button type="button" class="btn-primary ex-action" onclick={() => stroopDone('m')}
-          >{t('check.done')}</button
-        >
+        <LockedButton
+          open={elapsed >= STROOP_ITEMS * STROOP_MIN_MS_PER_ITEM}
+          label={t('check.done')}
+          why={t('check.stroop.locked')}
+          onclick={() => stroopDone('m')}
+        />
       {:else if step === 'stroop-x-ready'}
         <button type="button" class="btn-primary ex-action" onclick={() => go('stroop-x-run')}
           >{t('check.go')}</button
         >
       {:else}
-        <button type="button" class="btn-primary ex-action" onclick={() => stroopDone('x')}
-          >{t('check.done')}</button
-        >
+        <LockedButton
+          open={elapsed >= STROOP_ITEMS * STROOP_MIN_MS_PER_ITEM}
+          label={t('check.done')}
+          why={t('check.stroop.locked')}
+          onclick={() => stroopDone('x')}
+        />
       {/if}
     {/snippet}
   </Run>
@@ -274,6 +323,8 @@
     label={t('check.part', { n: 3, total: 3 })}
     clock={formatClock(left + 999)}
     layout="center"
+    onquit={leave}
+    quitBody={anyDone ? t('check.quitBody') : undefined}
   >
     {#snippet head()}{@render title('check.recall.name')}{/snippet}
     <p class="ex-text">{t('check.recall.study')}</p>
@@ -281,7 +332,7 @@
       {#each list as word (word)}<li>{word}</li>{/each}
     </ul>
     {#snippet action()}
-      <button type="button" class="btn-primary ex-action" onclick={() => go('recall-write')}
+      <button type="button" class="btn-primary ex-action" onclick={ready}
         >{t('check.recall.ready')}</button
       >
       <button type="button" class="text-link min-h-12" onclick={() => finish(true)}
@@ -297,37 +348,24 @@
     label={t('check.part', { n: 3, total: 3 })}
     count={t('check.recall.count', { count: entries.length })}
     layout="center"
+    onquit={leave}
+    quitBody={anyDone ? t('check.quitBody') : undefined}
   >
+    {#snippet tools()}
+      <button type="button" class="ex-pause ex-finish" onclick={() => (asking = true)}>
+        <Icon name="check" />{t('words.finish')}
+      </button>
+    {/snippet}
     {#snippet head()}{@render title('check.recall.name')}{/snippet}
     <p class="ex-text">{t('check.recall.write')}</p>
-    <form class="ex-inline" onsubmit={addEntry}>
-      <label for="sc-word" class="sr-only">{t('check.recall.word')}</label>
-      <input
-        id="sc-word"
-        bind:value={entry}
-        autocomplete="off"
-        autocapitalize="off"
-        spellcheck="false"
-        class="ex-input"
-      />
-      <button type="submit" class="btn-secondary">{t('check.recall.add')}</button>
-    </form>
-    {#if entries.length}
-      <ul class="ex-wordlist">
-        {#each entries as e, i (i)}<li>{e}</li>{/each}
-      </ul>
-    {/if}
-    {#snippet action()}
-      <button type="button" class="btn-primary ex-action" onclick={() => finish()}
-        >{t('check.recall.finish')}</button
-      >
-    {/snippet}
+    <WordEntry id="sc-word" bind:entry bind:entries />
   </Run>
 {:else if step === 'done'}
   <Result
     icon="self-check"
     title={t('check.title')}
     link={{ label: t('check.finish'), href: home }}
+    {discard}
   >
     {#snippet figure()}
       <h2 bind:this={heading} tabindex="-1" class="ex-kicker outline-none">{t('check.result')}</h2>
@@ -347,9 +385,12 @@
             {#if result.sm !== undefined && result.sx !== undefined}
               <span class="sc-big">{formatClock(result.sx)}</span>
               <span class="ex-small">
-                {t('check.stroop.gap', {
-                  seconds: decimal.format(Math.max(0, result.sx - result.sm) / 1000),
-                })}
+                {t(
+                  Math.abs(result.sx - result.sm) < 500 ? 'check.stroop.level' : 'check.stroop.gap',
+                  {
+                    seconds: decimal.format(Math.max(0, result.sx - result.sm) / 1000),
+                  },
+                )}
                 {timeChange(result.sx, last?.sx)}
               </span>
             {:else}<span class="ex-small">{t('check.skipped')}</span>{/if}
@@ -371,6 +412,33 @@
     <p>{last ? t('check.trend') : t('check.first')}</p>
     <p class="ex-small">{t('check.doctor')}</p>
   </Result>
+{/if}
+
+{#if asking}
+  <Ask
+    icon="check"
+    title={t('words.finish.title', { count: written })}
+    body={t('words.finish.body')}
+    safe={t('words.finish.stay')}
+    act={t('words.finish.go')}
+    onsafe={() => (asking = false)}
+    onact={() => {
+      asking = false;
+      void finish();
+    }}
+  />
+{/if}
+
+{#if early}
+  <Ask
+    icon="word-list"
+    title={t('words.start.title')}
+    body={t('words.start.body')}
+    safe={t('words.start.stay')}
+    act={t('words.start.go')}
+    onsafe={() => answerEarly(false)}
+    onact={() => answerEarly(true)}
+  />
 {/if}
 
 <style>

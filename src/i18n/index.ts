@@ -19,7 +19,10 @@ export function createT<K extends string>(messages: Record<K, Message>, locale: 
     const text =
       typeof message === 'string'
         ? message
-        : (message[plurals.select(Number(params['count'] ?? 0))] ?? message.other);
+        : // A form for none is used when given; English plural rules never ask for it.
+          ((Number(params['count'] ?? 0) === 0 ? message.zero : undefined) ??
+          message[plurals.select(Number(params['count'] ?? 0))] ??
+          message.other);
     return text.replace(/\{(\w+)\}/g, (whole, name: string) => {
       const value = params[name];
       if (value === undefined) return whole;

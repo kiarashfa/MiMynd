@@ -34,6 +34,7 @@ async function play(
   page: Page,
   count: number,
   opts: { by: 'keyboard' | 'keypad'; perProblemMs: number; wrongFirst?: boolean },
+  ends: RegExp | string = /Result/,
 ) {
   for (let i = 0; i < count; i++) {
     await expect(page.getByText(`${i + 1} of ${count}`, { exact: true })).toBeVisible();
@@ -54,7 +55,7 @@ async function play(
       }
     }
   }
-  await expect(page.getByRole('heading', { level: 2, name: /Result/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: ends })).toBeVisible();
 }
 
 async function storedResults(page: Page) {
@@ -118,13 +119,13 @@ test('a keypad run on flashcards is stored as touch input', async ({ page }) => 
 
 test('pausing hides the problems and stops the clock', async ({ page }) => {
   await startSheet(page, '10');
-  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Pause' }).click();
   await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
   await expect(page.locator('[data-current]')).toHaveCount(0);
   const clock = await page.locator('[aria-hidden="true"].tabular-nums').first().textContent();
   await page.waitForTimeout(1200);
   expect(await page.locator('[aria-hidden="true"].tabular-nums').first().textContent()).toBe(clock);
-  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Resume' }).first().click();
   await expect(page.locator('[data-current]')).toBeVisible();
   await play(page, 10, { by: 'keyboard', perProblemMs: 350 });
   const results = await storedResults(page);
@@ -133,7 +134,7 @@ test('pausing hides the problems and stops the clock', async ({ page }) => {
 
 test('answering faster than humanly possible does not count', async ({ page }) => {
   await startSheet(page, '10');
-  await play(page, 10, { by: 'keyboard', perProblemMs: 0 });
+  await play(page, 10, { by: 'keyboard', perProblemMs: 0 }, 'This run does not count');
   await expect(page.getByText(/too quick to be a real one/)).toBeVisible();
   const results = await storedResults(page);
   expect(results[0]?.r.ok).toBe(false);

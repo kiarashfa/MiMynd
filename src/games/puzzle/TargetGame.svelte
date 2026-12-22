@@ -8,8 +8,10 @@
     onSolved: () => void;
     onMistake: () => void;
     reveal: boolean;
+    /** The state a half-done puzzle was left in. */
+    resume?: unknown;
   }
-  let { puzzle, onSolved, onMistake, reveal }: Props = $props();
+  let { puzzle, onSolved, onMistake, reveal, resume }: Props = $props();
 
   const t = useT();
   const SYMBOL: Record<Op, string> = { '+': '+', '-': '−', x: '×' };
@@ -27,6 +29,13 @@
   let op = $state<Op | null>(null);
   let note = $state('');
   let done = $state(false);
+  // svelte-ignore state_referenced_locally
+  const left = resume as { tiles: number[]; history: number[][] } | undefined;
+  // svelte-ignore state_referenced_locally
+  if (left) {
+    tiles = [...left.tiles];
+    history = left.history.map((h) => [...h]);
+  }
   const solution = solveTarget(p) ?? [];
 
   function pickTile(i: number) {
@@ -75,11 +84,31 @@
     note = '';
   }
 
-  /** A hint: the first step of a shortest way from the starting numbers. */
+  export function snapshot() {
+    return $state.snapshot({ tiles, history });
+  }
+
+  // Asking again about the same numbers gives the same step, so it is not another hint.
+  let hintedAt = $state('');
+  export function canHint(): boolean {
+    return tiles.join() !== hintedAt;
+  }
+
+  /** A hint: the next step from the numbers as they are, or from the start after a dead end. */
   export function hint(): string {
-    reset();
-    const s = solution[0];
-    return s ? t('puzzle.target.hint', { a: s.a, op: SYMBOL[s.op], b: s.b, result: s.result }) : '';
+    let way = solveTarget({ ...p, numbers: tiles });
+    const stuck = !way;
+    if (stuck) {
+      reset();
+      way = solution;
+    }
+    first = null;
+    op = null;
+    const s = way?.[0];
+    if (!s) return '';
+    hintedAt = tiles.join();
+    const text = t('puzzle.target.hint', { a: s.a, op: SYMBOL[s.op], b: s.b, result: s.result });
+    return stuck ? `${t('puzzle.target.restart')} ${text}` : text;
   }
   // Numbers in tidy rows as they combine: four as two by two, five as three and two, then 3, 2, 1.
   const numberCols = $derived(tiles.length === 4 ? 2 : Math.min(tiles.length, 3));

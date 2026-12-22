@@ -22,7 +22,7 @@
   import { cloudState, markChanged, PROVIDERS, unsaved } from '../../lib/cloud/state.ts';
   import { listAllResults } from '../../data/results.ts';
   import { listActivity, recordVacation } from '../../data/sessions.ts';
-  import { listPuzzles } from '../../data/puzzles.ts';
+  import { listPuzzles, solves } from '../../data/puzzles.ts';
   import { solvedOnTheDay } from '../../engine/puzzle/streak.ts';
   import { DEFAULTS, readSettings, saveSetting, type Settings } from '../../data/settings.ts';
   import { localDate } from '../../engine/time.ts';
@@ -92,7 +92,7 @@
     activity = {
       results,
       ...a,
-      puzzleDays: solvedOnTheDay(puzzles.map((x) => ({ day: x.day, d: x.p.d, ok: x.p.ok }))),
+      puzzleDays: solvedOnTheDay(solves(puzzles)),
     };
     backedUp = lastBackup();
     persisted = (await navigator.storage?.persisted?.()) ?? undefined;

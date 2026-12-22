@@ -615,9 +615,8 @@
 
   /* Segmented control: radios drawn as one row of buttons. */
   .seg {
-    display: grid;
-    grid-auto-columns: minmax(0, 1fr);
-    grid-auto-flow: column;
+    display: flex;
+    flex-wrap: wrap;
     gap: 0.25rem;
     padding: 0.25rem;
     border-radius: 1rem;
@@ -630,6 +629,7 @@
     padding-inline: 0.375rem;
   }
   .seg label {
+    flex: 1 1 auto;
     display: flex;
     min-height: 2.75rem;
     align-items: center;
@@ -661,6 +661,9 @@
 
   /* On/off switch: a button with role="switch". */
   .switch {
+    appearance: none;
+    margin: 0;
+    cursor: pointer;
     position: relative;
     flex: none;
     width: 3.25rem;
@@ -681,11 +684,11 @@
     background: var(--muted);
     transition: inset-inline-start 0.15s;
   }
-  .switch[aria-checked='true'] {
+  .switch:is([aria-checked='true'], :checked) {
     background: var(--accent);
     box-shadow: none;
   }
-  .switch[aria-checked='true']::after {
+  .switch:is([aria-checked='true'], :checked)::after {
     inset-inline-start: 1.5rem;
     background: var(--on-accent);
   }
@@ -895,5 +898,44 @@
   }
   .btn-danger:hover {
     background: var(--tint-danger);
+  }
+}
+
+/* The consent bar waits while an exercise runs: it must not cover a keypad or take a tap. */
+body[data-focus] [data-consent] {
+  display: none !important;
+}
+
+/* A button that has just appeared ignores the pointer for a moment, so the second tap of a double
+   tap cannot land on it. This is not visible motion, so reduced motion keeps it. */
+@keyframes settle {
+  from,
+  to {
+    pointer-events: none;
+  }
+}
+
+:root :is(button, a):is(.ex-start, .ex-action),
+:root .dialog-actions > button,
+:root :is(button, a).ex-quiet,
+:root :is(.ex-actions, .ex-picks) > :is(button, a) {
+  animation: settle 0.5s !important;
+}
+
+@layer components {
+  .btn-secondary:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+}
+
+@layer components {
+  /* Long words and names wrap instead of widening the page. */
+  .ex-wordlist li,
+  .ex-wordlist li > button,
+  .missed li,
+  .dialog-body h2 {
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 }

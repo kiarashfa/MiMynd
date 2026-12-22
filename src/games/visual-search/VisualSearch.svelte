@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { activeNow, later, type Later } from '../../lib/active-clock.ts';
+  import { discardable, type Discard } from '../../data/discard.ts';
   import { onMount, tick } from 'svelte';
   import { requestPersistence } from '../../data/persist.ts';
   import {
@@ -9,6 +11,7 @@
   } from '../../data/results.ts';
   import { readSettings } from '../../data/settings.ts';
   import { moveOnBoard } from '../../lib/board-keys.ts';
+  import { searchCounts } from '../../engine/counts.ts';
   import type { Pace } from '../../engine/math/scoring.ts';
   import { newSeed } from '../../engine/rng.ts';
   import {
@@ -25,6 +28,7 @@
   } from '../../engine/search.ts';
   import BestChip from '../frame/BestChip.svelte';
   import Result from '../frame/Result.svelte';
+  import Quit from '../frame/Quit.svelte';
   import Run from '../frame/Run.svelte';
   import Setup from '../frame/Setup.svelte';
   import { useT, type MessageKey } from '../../i18n/index.ts';
@@ -47,6 +51,8 @@
   const ROTATE: Record<Gap, number> = { up: 0, right: 90, down: 180, left: 270 };
 
   type Phase = 'intro' | 'countdown' | 'running' | 'done';
+  let discard = $state.raw<Discard | undefined>();
+  let counted = $state(true);
   let phase = $state<Phase>('intro');
   let pace = $state<Pace>('standard');
   let history = $state<StoredResult<SearchResult>[]>([]);
@@ -65,12 +71,14 @@
   let touches = 0;
   let keys = 0;
   let seed = '';
-  let timers: ReturnType<typeof setTimeout>[] = [];
+  let timers: Later[] = [];
   let heading: HTMLElement | undefined = $state();
   let board: HTMLElement | undefined = $state();
 
   const suggested = $derived(
-    suggestedLevel(history.map((h) => ({ level: h.r.c.l, firstTry: h.r.m.ft }))),
+    suggestedLevel(
+      history.filter((h) => h.r.ok).map((h) => ({ level: h.r.c.l, firstTry: h.r.m.ft })),
+    ),
   );
   const trial = $derived(trials[index]);
 
@@ -78,7 +86,7 @@
     void listResults('visual-search').then((r) => (history = r));
     void readSettings().then((s) => (pace = s.pace));
     return () => {
-      for (const id of timers) clearTimeout(id);
+      for (const id of timers) id.cancel();
     };
   });
 
@@ -109,10 +117,10 @@
     phase = 'countdown';
     const step = () => {
       countdown -= 1;
-      if (countdown > 0) timers.push(setTimeout(step, 1000));
+      if (countdown > 0) timers.push(later(step, 1000));
       else void show();
     };
-    timers.push(setTimeout(step, 1000));
+    timers.push(later(step, 1000));
   }
 
   async function show() {
@@ -121,7 +129,7 @@
     wrongs[index] = 0;
     announce = t('search.board', { n: index + 1, total: trials.length });
     await tick();
-    shownAt = performance.now();
+    shownAt = activeNow();
     board?.focus();
   }
 
@@ -133,14 +141,14 @@
       wrongs[index] = (wrongs[index] ?? 0) + 1;
       wrong = i;
       announce = t('search.wrong');
-      timers.push(setTimeout(() => (wrong = null), 400));
+      timers.push(later(() => (wrong = null), 400));
       return;
     }
-    times.push(Math.round(performance.now() - shownAt));
+    times.push(Math.round(activeNow() - shownAt));
     found = true;
     announce = t('search.found');
     timers.push(
-      setTimeout(
+      later(
         () => {
           if (index + 1 < trials.length) {
             index += 1;
@@ -156,29 +164,36 @@
     const s = scoreSearch(times, wrongs);
     const before = bestAt(level);
     score = s;
-    isBest = before !== undefined && s.medianMs < before;
+    const ok = searchCounts(s.firstTry);
+    counted = ok;
+    isBest = ok && before !== undefined && s.medianMs < before;
+    discard = undefined;
     const result: SearchResult = {
       g: 'visual-search',
       c: { l: level, n: trials.length, s: seed },
       m: { ms: s.medianMs, ft: Math.round(s.firstTry * 1000) / 1000, w: s.wrong },
       im: touches > keys ? 'touch' : 'keyboard',
       pace,
-      ok: true,
+      ok,
     };
     phase = 'done';
     try {
       const event = await recordResult(result);
-      history = [...history, { id: event.id, ts: event.ts, day: event.day, r: result }];
+      const kept = history;
+      history = [...kept, { id: event.id, ts: event.ts, day: event.day, r: result }];
+      discard = discardable(event, (now) => {
+        history = now ? [...kept, { id: now.id, ts: now.ts, day: now.day, r: result }] : kept;
+      });
       void requestPersistence();
     } catch {
       // The result still shows; it is only not saved.
     }
     await tick();
-    heading?.focus();
+    heading?.focus({ preventScroll: true });
   }
 
   function stop() {
-    for (const id of timers) clearTimeout(id);
+    for (const id of timers) id.cancel();
     phase = 'intro';
   }
 </script>
@@ -225,8 +240,9 @@
     </dl>
   </Setup>
 {:else if phase === 'countdown'}
-  <section class="ex-countdown" aria-live="assertive">
-    <div>
+  <section class="ex-countdown">
+    <Quit onleave={stop} corner />
+    <div aria-live="assertive">
       <p>{t('search.target')}</p>
       <span class="gapring target countdown-ring">{@render ring('up', '3rem')}</span>
       <p class="ex-countdown-n">{countdown}</p>
@@ -238,9 +254,7 @@
     title={t('game.visualSearch')}
     count={t('speed.progress', { n: index + 1, total: trials.length })}
     progress={index / trials.length}
-    onpause={stop}
-    pauseLabel={t('speed.stop')}
-    pauseIcon="close"
+    onquit={stop}
   >
     {#snippet head()}
       <div class="ex-q find" aria-hidden="true">
@@ -279,6 +293,8 @@
 {:else if phase === 'done' && score}
   {@const result = score}
   <Result
+    uncounted={counted ? undefined : t('search.invalid')}
+    {discard}
     icon="visual-search"
     title={t('game.visualSearch')}
     onplan={mode === 'plan' ? () => onDone?.() : undefined}
@@ -351,7 +367,7 @@
   .spot {
     position: absolute;
     width: 14%;
-    min-width: 3rem;
+    min-width: 44px;
     aspect-ratio: 1;
     padding: 0.375rem;
     translate: -50% -50%;

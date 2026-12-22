@@ -1,6 +1,8 @@
 // Daily puzzle results in the event log. One `puzzle.completed` event per finished puzzle; the
 // puzzle itself is never stored, since its date rebuilds it.
 
+import type { Solve } from '../engine/puzzle/streak.ts';
+import { localDate } from '../engine/time.ts';
 import type { PuzzleKind } from '../engine/puzzle/daily.ts';
 import { appendEvent, listEvents } from './events.ts';
 
@@ -39,3 +41,13 @@ export function firstFinishes(list: readonly StoredPuzzle[]): Map<string, Stored
   for (const item of list) if (!out.has(item.p.d)) out.set(item.p.d, item);
   return out;
 }
+
+/** Stored finishes in the shape the run rules read. */
+export const solves = (list: readonly StoredPuzzle[]): Solve[] =>
+  list.map((x) => ({
+    day: x.day,
+    d: x.p.d,
+    ok: x.p.ok,
+    h: x.p.h,
+    began: localDate(new Date(x.ts - x.p.ms)),
+  }));

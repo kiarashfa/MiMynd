@@ -51,18 +51,23 @@ test('Read Aloud with your own text gives words per minute and is stored', async
 test('the self-check runs its three parts, forgives a typo and stores the result', async ({
   page,
 }) => {
+  await page.clock.install();
   await page.goto('games/self-check/');
   await page.getByRole('button', { name: 'Begin' }).click();
   await page.getByRole('button', { name: 'Skip this part' }).click();
   await page.getByRole('button', { name: 'Go' }).click();
   await expect(page.getByRole('list', { name: 'Color words' })).toBeVisible();
+  // Each list takes a believable time to read, or it would not be kept.
+  await page.clock.runFor(8000);
   await page.getByRole('button', { name: 'Done' }).click();
   await page.getByRole('button', { name: 'Go' }).click();
+  await page.clock.runFor(8000);
   await page.getByRole('button', { name: 'Done' }).click();
 
   const list = await page.locator('ul.card li').allTextContents();
   expect(list).toHaveLength(30);
   await page.getByRole('button', { name: 'I am ready to write' }).click();
+  await page.getByRole('button', { name: 'Start writing' }).click();
   const input = page.getByLabel('A word you remember');
   const long = list.find((w) => w.length >= 5) as string;
   for (const word of [
@@ -74,7 +79,8 @@ test('the self-check runs its three parts, forgives a typo and stores the result
     await input.press('Enter');
   }
   await expect(page.getByText('3 words so far')).toBeVisible();
-  await page.getByRole('button', { name: 'That is all I remember' }).click();
+  await page.getByRole('button', { name: 'Finish list' }).click();
+  await page.getByRole('button', { name: 'Finish', exact: true }).click();
   await expect(page.getByText('2 of 30')).toBeVisible();
   await expect(
     page.getByText('If you have real concerns about your memory, talk to a doctor.'),
@@ -108,9 +114,25 @@ test('quick mode runs the plan, resumes after a reload, and marks the day on Hom
   await page.reload();
   await expect(page.getByRole('button', { name: 'Show 10 words' })).toBeVisible();
   await page.getByRole('button', { name: 'Show 10 words' }).click();
+  const words = await page.locator('[data-words] li').allTextContents();
   await page.getByRole('button', { name: 'I am ready to write' }).click();
-  await page.getByRole('button', { name: 'That is all I remember' }).click();
-  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Start writing' }).click();
+  // One word of the list, so the round counts.
+  await page.getByLabel('A word you remember').fill(words[0] as string);
+  await page.getByRole('button', { name: 'Add word' }).click();
+  await page.getByRole('button', { name: 'Finish list' }).click();
+  await page.getByRole('button', { name: 'Finish', exact: true }).click();
+  // The day is recorded as soon as the last result shows, so leaving now loses nothing.
+  const finish = page.getByRole('button', { name: "Finish today's plan" });
+  await expect(finish).toBeVisible();
+  await expect
+    .poll(
+      async () =>
+        (await callSource<{ sessions: unknown[] }>(page, 'data/sessions.ts', 'listActivity'))
+          .sessions.length,
+    )
+    .toBe(1);
+  await finish.click();
   await expect(page.getByRole('heading', { name: 'Done for today.' })).toBeVisible();
 
   await page.getByRole('link', { name: 'Back to Today' }).click();
@@ -142,4 +164,32 @@ test('Home offers a self-check after five sessions, and Not now hides it for the
   await page.reload();
   await expect(page.getByText('Done for today. See you tomorrow.')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Time for a self-check' })).toHaveCount(0);
+});
+
+test('a double tap on Continue does not skip the next exercise, and Home keeps the day straight', async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date('2027-01-02T09:00:00') });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('play/?mode=quick');
+  await playSpeedMath(page, 10);
+  const next = page.getByRole('button', { name: 'Continue' });
+  await page.waitForTimeout(700);
+  await next.dblclick();
+  await expect(page.getByRole('button', { name: 'Show 10 words' })).toBeVisible();
+  await page.waitForTimeout(700);
+  await page.getByRole('button', { name: 'Skip this exercise' }).click();
+  await expect(page.getByRole('heading', { name: 'Done for today.' })).toBeVisible();
+  // Home lists what was played, and nothing else as done.
+  await page.goto('./');
+  await expect(page.getByRole('img', { name: '1 of 1 done' })).toBeVisible();
+});
+
+test('a plan where everything is skipped counts nothing', async ({ page }) => {
+  await page.goto('play/?mode=quick');
+  for (let i = 0; i < 2; i++) {
+    await page.waitForTimeout(700);
+    await page.getByRole('button', { name: 'Skip this exercise' }).click();
+  }
+  await expect(page.getByRole('heading', { name: 'Plan set aside' })).toBeVisible();
 });

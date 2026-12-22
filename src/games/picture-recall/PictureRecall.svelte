@@ -1,4 +1,9 @@
 <script lang="ts">
+  import Review from '../frame/Review.svelte';
+  import Icon from '../../components/Icon.svelte';
+  import Ask from '../frame/Ask.svelte';
+  import { activeNow } from '../../lib/active-clock.ts';
+  import { discardable, type Discard } from '../../data/discard.ts';
   import { onMount, tick } from 'svelte';
   import poolData from '../../content/pictures/pool.json';
   import { requestPersistence } from '../../data/persist.ts';
@@ -9,6 +14,7 @@
     type StoredResult,
   } from '../../data/results.ts';
   import { readSettings } from '../../data/settings.ts';
+  import { recallCounts } from '../../engine/counts.ts';
   import { formatClock, type Pace } from '../../engine/math/scoring.ts';
   import {
     buildPictureRound,
@@ -22,6 +28,7 @@
   import { newSeed } from '../../engine/rng.ts';
   import BestChip from '../frame/BestChip.svelte';
   import Result from '../frame/Result.svelte';
+  import Quit from '../frame/Quit.svelte';
   import Run from '../frame/Run.svelte';
   import Setup from '../frame/Setup.svelte';
   import { useT, type MessageKey } from '../../i18n/index.ts';
@@ -52,6 +59,8 @@
   const base = import.meta.env.BASE_URL;
 
   type Phase = 'intro' | 'loading' | 'study' | 'test' | 'done';
+  let discard = $state.raw<Discard | undefined>();
+  let counted = $state(true);
   let phase = $state<Phase>('intro');
   let pace = $state<Pace>('standard');
   let history = $state<StoredResult<PictureRecallResult>[]>([]);
@@ -63,13 +72,16 @@
   let left = $state(0);
   let score = $state<PictureScore | null>(null);
   let isBest = $state(false);
+  let asking = $state(false);
   let level = $state<1 | 2 | 3 | 4>(1);
   let seed = '';
   let frame = 0;
   let heading: HTMLElement | undefined = $state();
 
   const suggested = $derived(
-    suggestedLevel(history.map((h) => ({ level: h.r.c.l, value: h.r.m.h - h.r.m.fa }))),
+    suggestedLevel(
+      history.filter((h) => h.r.ok).map((h) => ({ level: h.r.c.l, value: h.r.m.h - h.r.m.fa })),
+    ),
   );
   const k = $derived(round?.studied.length ?? 0);
 
@@ -145,9 +157,9 @@
     score = null;
     phase = 'study';
     const total = round.studied.length * studyMsPerPicture(pace);
-    const startAt = performance.now();
+    const startAt = activeNow();
     const loop = () => {
-      left = Math.max(0, total - (performance.now() - startAt));
+      left = Math.max(0, total - (activeNow() - startAt));
       if (left === 0) {
         void test();
         return;
@@ -156,18 +168,19 @@
     };
     loop();
     await tick();
-    heading?.focus();
+    heading?.focus({ preventScroll: true });
   }
 
   async function test() {
     cancelAnimationFrame(frame);
     phase = 'test';
     await tick();
-    heading?.focus();
+    heading?.focus({ preventScroll: true });
   }
 
   function toggle(id: string) {
-    picked = picked.includes(id) ? picked.filter((p) => p !== id) : [...picked, id];
+    if (picked.includes(id)) picked = picked.filter((p) => p !== id);
+    else if (round && picked.length < round.studied.length) picked = [...picked, id];
   }
 
   async function finish() {
@@ -176,25 +189,32 @@
     const before = history
       .filter((h) => h.r.ok && h.r.c.l === level && h.r.pace === pace)
       .map((h) => h.r.m.h - h.r.m.fa);
-    isBest = before.length > 0 && s.value > Math.max(...before);
+    const ok = recallCounts(s.hits);
+    counted = ok;
+    isBest = ok && before.length > 0 && s.value > Math.max(...before);
     score = s;
+    discard = undefined;
     const result: PictureRecallResult = {
       g: 'picture-recall',
       c: { t: theme, l: level, s: seed, ...(offline ? { o: 1 as const } : {}) },
       m: { h: s.hits, fa: s.falseAlarms, k: round.studied.length },
       pace,
-      ok: true,
+      ok,
     };
     phase = 'done';
     try {
       const event = await recordResult(result);
-      history = [...history, { id: event.id, ts: event.ts, day: event.day, r: result }];
+      const kept = history;
+      history = [...kept, { id: event.id, ts: event.ts, day: event.day, r: result }];
+      discard = discardable(event, (now) => {
+        history = now ? [...kept, { id: now.id, ts: now.ts, day: now.day, r: result }] : kept;
+      });
       void requestPersistence();
     } catch {
       // The result still shows; it is only not saved.
     }
     await tick();
-    heading?.focus();
+    heading?.focus({ preventScroll: true });
   }
 
   function stop() {
@@ -259,6 +279,7 @@
   </Setup>
 {:else if phase === 'loading'}
   <section class="ex-loading" aria-live="polite">
+    <Quit onleave={stop} corner />
     <p>{t('pics.loading')}</p>
   </section>
 {:else if phase === 'study' && round}
@@ -268,9 +289,7 @@
     tone="memory"
     clock={pace === 'standard' ? formatClock(left + 999) : undefined}
     layout="center"
-    onpause={stop}
-    pauseLabel={t('speed.stop')}
-    pauseIcon="close"
+    onquit={stop}
   >
     {#snippet head()}
       <div class="ex-q">
@@ -279,7 +298,16 @@
         </h2>
       </div>
     {/snippet}
-    <ul class={['grid gap-2', k > 6 ? 'grid-cols-4' : k > 4 ? 'grid-cols-3' : 'grid-cols-2']}>
+    {@const cols = k > 6 ? 4 : k > 4 ? 3 : 2}
+    {@const flat = k > 6 ? 4 : k}
+    <ul
+      class="studied"
+      style:--cols={cols}
+      style:--rows={Math.ceil(k / cols)}
+      style:--flat={flat}
+      style:--flat-rows={Math.ceil(k / flat)}
+      style:--ratio={theme === 'cars' ? 4 / 3 : theme === 'drinks' ? 4 / 5 : 1}
+    >
       {#each round.studied as p (p.id)}
         <li class="overflow-hidden rounded-[1rem] bg-surface" data-studied={p.id}>
           {@render picture(p, 'study')}
@@ -296,6 +324,7 @@
     title={t('game.pictureRecall')}
     tone="memory"
     count={t('pics.picked', { n: picked.length, total: k })}
+    onquit={stop}
     layout="center"
   >
     {#snippet head()}
@@ -323,7 +352,9 @@
       {/each}
     </ul>
     {#snippet action()}
-      <button type="button" class="btn-primary ex-action" onclick={finish}>{t('pics.done')}</button>
+      <button type="button" class="btn-primary ex-action" onclick={() => (asking = true)}
+        >{t('pics.done')}</button
+      >
     {/snippet}
   </Run>
 {:else if phase === 'done' && round && score}
@@ -331,6 +362,8 @@
   {@const hits = score.hits}
   {@const extra = score.falseAlarms}
   <Result
+    uncounted={counted ? undefined : t('pics.invalid')}
+    {discard}
     icon="picture-recall"
     title={t('game.pictureRecall')}
     tone="memory"
@@ -352,7 +385,7 @@
     <p>{suggested > level ? t('pics.grow', { n: suggested }) : t('pics.keep')}</p>
     {#if offline}<p class="ex-small">{t('pics.offline')}</p>{/if}
     <details class="ex-credits card">
-      <summary>{t('pics.credits')}</summary>
+      <summary><Icon name="chevron-right" />{t('pics.credits')}</summary>
       <p class="ex-small">{t('pics.credits.how')}</p>
       <ul>
         {#each r.grid as p (p.id)}
@@ -360,10 +393,70 @@
         {/each}
       </ul>
     </details>
+    {#snippet review()}
+      <Review
+        title={t('review.pictures')}
+        groups={[
+          {
+            items: r.studied.map((p) => ({
+              id: p.id,
+              name: p.title,
+              state: picked.includes(p.id) ? 'right' : 'wrong',
+              note: t(picked.includes(p.id) ? 'review.found' : 'review.missed'),
+            })),
+          },
+          {
+            label: t('review.extra'),
+            items: r.grid
+              .filter((p) => picked.includes(p.id) && !r.studied.some((s) => s.id === p.id))
+              .map((p) => ({
+                id: p.id,
+                name: p.title,
+                state: 'extra',
+                note: t('review.notShown'),
+              })),
+          },
+        ]}
+      >
+        {#snippet media(id)}
+          {@const p = r.grid.find((g) => g.id === id)}
+          {#if p}<img class="thumb" src={srcOf(p)} alt="" />{/if}
+        {/snippet}
+      </Review>
+    {/snippet}
   </Result>
 {/if}
 
+{#if asking}
+  <Ask
+    icon="check"
+    title={t('pics.finish.title', { count: picked.length })}
+    body={t('pics.finish.body')}
+    safe={t('pics.finish.stay')}
+    act={t('words.finish.go')}
+    onsafe={() => (asking = false)}
+    onact={() => {
+      asking = false;
+      void finish();
+    }}
+  />
+{/if}
+
 <style>
+  /* The width follows from the height that is left, so all pictures fit without scrolling. */
+  .studied {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 0.5rem;
+    width: min(100%, max(12rem, calc((100dvh - 20rem) / var(--rows) * var(--cols) * var(--ratio))));
+    margin-inline: auto;
+  }
+  @media (orientation: landscape) and (max-height: 30rem) {
+    .studied {
+      grid-template-columns: repeat(var(--flat), minmax(0, 1fr));
+      width: min(100%, calc((100dvh - 12rem) / var(--flat-rows) * var(--flat) * var(--ratio)));
+    }
+  }
   .pic {
     display: block;
     width: 100%;
@@ -411,8 +504,19 @@
     padding: 1rem 1.25rem;
   }
   .ex-credits summary {
+    display: flex;
+    min-height: 2.5rem;
+    align-items: center;
+    gap: 0.25rem;
     cursor: pointer;
     font-weight: 700;
+    list-style: none;
+  }
+  .ex-credits summary::-webkit-details-marker {
+    display: none;
+  }
+  .ex-credits[open] summary :global(.icon) {
+    rotate: 90deg;
   }
   .ex-credits p {
     margin-top: 0.5rem;

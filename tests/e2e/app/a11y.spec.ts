@@ -28,8 +28,13 @@ for (const scheme of ['light', 'dark'] as const) {
     await expect(page.locator('[data-current]')).toBeVisible({ timeout: 6000 });
     expect(await audit(page)).toEqual([]);
 
-    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Pause' }).click();
     await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
+    expect(await audit(page)).toEqual([]);
+
+    // The question asked over a run.
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Leave this exercise?' })).toBeVisible();
     expect(await audit(page)).toEqual([]);
   });
 

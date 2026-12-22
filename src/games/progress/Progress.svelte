@@ -6,7 +6,7 @@
   import Sparkline from '../../components/Sparkline.svelte';
   import WeekRow from '../../components/WeekRow.svelte';
   import { games } from '../../config/games.ts';
-  import { listPuzzles } from '../../data/puzzles.ts';
+  import { listPuzzles, solves } from '../../data/puzzles.ts';
   import { solvedOnTheDay } from '../../engine/puzzle/streak.ts';
   import { listAllResults, type GameResult, type StoredResult } from '../../data/results.ts';
   import {
@@ -64,9 +64,7 @@
     sessions = a.sessions;
     checks = a.checks;
     vacations = a.vacations;
-    puzzleDays = solvedOnTheDay(
-      (await listPuzzles()).map((x) => ({ day: x.day, d: x.p.d, ok: x.p.ok })),
-    );
+    puzzleDays = solvedOnTheDay(solves(await listPuzzles()));
     ready = true;
   });
 
@@ -184,10 +182,12 @@
       <div class="mb-3 flex items-baseline justify-between gap-4">
         <h2 id="pr-streak" class="section-title">{t('home.week')}</h2>
         <p class="text-sm text-muted">
-          {t('progress.week.summary', { days: streak.thisWeek, results: weekResults })}
+          {t('progress.week.days', { count: streak.thisWeek })},
+          {t('progress.week.results', { count: weekResults })}
         </p>
       </div>
       <WeekRow days={week} practiced={days} {today} {locale} />
+      <p class="mt-2 text-sm text-muted">{t('progress.week.note')}</p>
       <p class="mt-3 font-bold">
         {streak.current > 0
           ? t('streak.weeks', { count: streak.current })
@@ -285,9 +285,15 @@
               {#each [...checks].reverse() as c (c.id)}
                 <tr class="border-t border-line">
                   <th scope="row" class="py-2 text-start font-normal">{asDate(c.day)}</th>
-                  <td class="py-2 text-end">{c.p.c !== undefined ? formatClock(c.p.c) : '·'}</td>
-                  <td class="py-2 text-end">{c.p.sx !== undefined ? formatClock(c.p.sx) : '·'}</td>
-                  <td class="py-2 text-end">{c.p.r !== undefined ? `${c.p.r}/30` : '·'}</td>
+                  <td class="py-2 text-end"
+                    >{c.p.c !== undefined ? formatClock(c.p.c) : t('check.skipped')}</td
+                  >
+                  <td class="py-2 text-end"
+                    >{c.p.sx !== undefined ? formatClock(c.p.sx) : t('check.skipped')}</td
+                  >
+                  <td class="py-2 text-end"
+                    >{c.p.r !== undefined ? `${c.p.r}/30` : t('check.skipped')}</td
+                  >
                 </tr>
               {/each}
             </tbody>

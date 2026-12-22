@@ -113,7 +113,11 @@ test('showing the answer counts as not solved; archive and Home show the state',
   const day = '2027-03-20';
   await openOn(page, day);
   await page.getByRole('button', { name: 'Show the answer' }).click();
+  // Giving up the day is asked about first.
+  await page.getByRole('dialog').getByRole('button', { name: 'Show the answer' }).click();
   await expect(page.getByRole('heading', { name: 'The answer' })).toBeVisible();
+  // The solved puzzle is on the screen, not only promised.
+  await expect(page.locator('.ex-result .ex-board')).toBeVisible();
   await page.getByRole('button', { name: 'Back to the puzzle' }).click();
   await expect(page.locator('[data-earlier]')).toHaveText('Answer shown');
   const archive = page.getByRole('region', { name: 'The last 7 days' });

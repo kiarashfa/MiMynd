@@ -43,6 +43,7 @@
   let vacations = $state<VacationPayload[]>([]);
   let slots = $state<PlanSlot[]>([]);
   let step = $state(0);
+  let skipped = $state<number[]>([]);
   let snoozed = $state(false);
   let ready = $state(false);
   let backedUp = $state<number | undefined>();
@@ -61,15 +62,33 @@
   );
   const detail = (id: string): MessageKey | undefined => games.find((g) => g.id === id)?.detail;
   const slotMinutes = (s: PlanSlot) => MINUTES[s.gameId]?.standard ?? GYM_MINUTES.standard;
+  type RowState = 'done' | 'skipped' | 'next' | 'open';
+  /** Once a plan was finished today, the list is what was played; until then, the plan. */
+  const rows = $derived.by((): { slot: PlanSlot; state: RowState }[] => {
+    const played = sessions.filter((s) => s.day === today).flatMap((s) => s.p.g);
+    if (played.length)
+      return [...new Set(played)].map((id) => ({
+        slot: slots.find((s) => s.gameId === id) ?? { slot: 2, gameId: id },
+        state: 'done',
+      }));
+    return slots.map((slot, i) => ({
+      slot,
+      state: i > step ? 'open' : i === step ? 'next' : skipped.includes(i) ? 'skipped' : 'done',
+    }));
+  });
   /** How many exercises of today's plan are done. */
-  const done = $derived(doneToday ? slots.length : Math.min(step, slots.length));
-  const leftMinutes = $derived(slots.slice(done).reduce((sum, s) => sum + slotMinutes(s), 0));
-  const gymDomain = $derived(slots.find((s) => s.domain)?.domain);
+  const done = $derived(rows.filter((r) => r.state === 'done').length);
+  const leftMinutes = $derived(
+    rows
+      .filter((r) => r.state === 'next' || r.state === 'open')
+      .reduce((sum, r) => sum + slotMinutes(r.slot), 0),
+  );
+  const gymDomain = $derived(doneToday ? undefined : slots.find((s) => s.domain)?.domain);
   /** One arc per exercise around the ring, with a small gap between them. */
   const arcs = $derived(
-    slots.map((_, i) => ({
-      rotate: -90 + (i * 360) / slots.length + 4,
-      length: 100 / slots.length - 3,
+    rows.map((_, i) => ({
+      rotate: -90 + (i * 360) / rows.length + 4,
+      length: 100 / rows.length - 3,
     })),
   );
 
@@ -84,8 +103,9 @@
     checks = activity.checks.map((c) => c.ts);
     vacations = activity.vacations;
     slots = buildPlan('standard', sessions, today);
-    const saved = loadProgress(today);
-    step = saved?.mode === 'standard' ? saved.step : 0;
+    const saved = loadProgress(today, 'standard');
+    step = saved?.step ?? 0;
+    skipped = saved?.skipped ?? [];
     try {
       snoozed = localStorage.getItem(SNOOZE) === today;
     } catch {
@@ -131,14 +151,16 @@
 </script>
 
 {#if ready}
-  <div class="mt-6 grid gap-8 md:mt-8 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-12">
+  <div
+    class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 md:mt-8 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-12"
+  >
     <section class="card plan" aria-labelledby="today-plan">
       <div class="plan-status">
         <div class="plan-ring">
           <svg
             viewBox="0 0 120 120"
             role="img"
-            aria-label={t('home.plan.ring', { done, total: slots.length })}
+            aria-label={t('home.plan.ring', { done, total: rows.length })}
           >
             {#each arcs as arc, i (i)}
               <circle
@@ -148,12 +170,12 @@
                 pathLength="100"
                 transform={`rotate(${arc.rotate} 60 60)`}
                 stroke-dasharray={`${arc.length} ${100 - arc.length}`}
-                class={i < done ? 'arc-done' : 'arc-open'}
+                class={rows[i]?.state === 'done' ? 'arc-done' : 'arc-open'}
               />
             {/each}
           </svg>
           <div class="plan-ring-text" aria-hidden="true">
-            <b>{done}</b><span>{t('home.plan.of', { total: slots.length })}</span>
+            <b>{done}</b><span>{t('home.plan.of', { total: rows.length })}</span>
           </div>
         </div>
         <div>
@@ -172,11 +194,11 @@
 
       <div class="plan-main">
         <ol class="plan-list">
-          {#each slots as slot, i (slot.gameId)}
+          {#each rows as { slot, state } (slot.gameId)}
             {@const name = gameName(slot.gameId)}
             {@const more = detail(slot.gameId)}
-            {@const isNext = !doneToday && i === done}
-            {@const isDone = i < done}
+            {@const isNext = state === 'next'}
+            {@const isDone = state === 'done'}
             <li class={['plan-row', isNext && 'is-next', isDone && 'is-done']}>
               <span
                 class="tile-icon"
@@ -187,7 +209,11 @@
               <div class="min-w-0 flex-1">
                 {#if isNext}<p class="text-sm font-extrabold text-accent">
                     {t('home.plan.next')}
-                  </p>{:else if isDone}<p class="sr-only">{t('home.plan.done')}</p>{/if}
+                  </p>{:else if isDone}<p class="sr-only">
+                    {t('home.plan.done')}
+                  </p>{:else if state === 'skipped'}<p class="text-sm font-extrabold text-muted">
+                    {t('home.plan.skipped')}
+                  </p>{/if}
                 <h3 class="plan-name">{name ? t(name) : slot.gameId}</h3>
                 {#if slot.reason && slot.domain}
                   <p class="text-[0.9375rem] text-muted">
@@ -351,6 +377,14 @@
   }
   .plan-list {
     display: grid;
+  }
+  /* Large text on a small phone: the ring goes above its words. */
+  .plan-status {
+    flex-wrap: wrap;
+  }
+  .plan-status > div:last-child {
+    min-width: min(100%, 10rem);
+    flex: 1;
   }
   .plan-row {
     display: flex;

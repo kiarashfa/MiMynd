@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { later, type Later } from '../../lib/active-clock.ts';
   import { onMount } from 'svelte';
   import type { DailyPuzzle } from '../../engine/puzzle/daily.ts';
   import { GRID, makePath, SHOWS } from '../../engine/puzzle/path.ts';
@@ -9,8 +10,10 @@
     onSolved: () => void;
     onMistake: () => void;
     reveal: boolean;
+    /** The state a half-done puzzle was left in. */
+    resume?: unknown;
   }
-  let { puzzle, onSolved, onMistake, reveal }: Props = $props();
+  let { puzzle, onSolved, onMistake, reveal, resume }: Props = $props();
 
   const t = useT();
   // svelte-ignore state_referenced_locally
@@ -22,23 +25,29 @@
   let traced = $state<number[]>([]);
   let miss = $state(-1);
   let done = $state(false);
-  let timers: ReturnType<typeof setTimeout>[] = [];
+  /** A wrong tap just cleared the trace. */
+  let lost = $state(false);
+  // A resumed route is shown once more, which is one of the shows.
+  // svelte-ignore state_referenced_locally
+  if (resume) shows = Math.min(resume as number, SHOWS - 1);
+  let timers: Later[] = [];
 
   onMount(() => {
-    play();
-    return () => timers.forEach(clearTimeout);
+    if (!reveal) play();
+    return () => timers.forEach((id) => id.cancel());
   });
 
   function play() {
     if (shows >= SHOWS) return;
+    lost = false;
     shows += 1;
     showing = true;
     traced = [];
     route.forEach((cell, i) => {
-      timers.push(setTimeout(() => (lit = cell), 400 + i * STEP_MS));
+      timers.push(later(() => (lit = cell), 400 + i * STEP_MS));
     });
     timers.push(
-      setTimeout(
+      later(
         () => {
           lit = -1;
           showing = false;
@@ -51,6 +60,7 @@
   function tap(cell: number) {
     if (showing || done || reveal) return;
     if (route[traced.length] === cell) {
+      lost = false;
       traced = [...traced, cell];
       if (traced.length === route.length) {
         done = true;
@@ -60,13 +70,24 @@
     }
     if (traced.includes(cell)) return;
     miss = cell;
+    lost = traced.length > 0;
     onMistake();
-    timers.push(setTimeout(() => (miss = -1), 400));
+    timers.push(later(() => (miss = -1), 400));
     traced = [];
   }
 
+  export function snapshot() {
+    return shows;
+  }
+
   /** A hint: shows the route once more, while shows are left. */
+  export function canHint(): boolean {
+    return !showing && shows < SHOWS;
+  }
+
   export function hint(): string {
+    // A second playback would run over the first.
+    if (showing) return t('puzzle.path.again');
     if (shows >= SHOWS) return t('puzzle.path.noMore');
     play();
     return t('puzzle.path.again');
@@ -75,7 +96,13 @@
 
 <div class="ex-board">
   <p class="text-muted" aria-live="polite">
-    {showing ? t('puzzle.path.watch') : done ? '' : t('puzzle.path.trace', { n: route.length })}
+    {showing
+      ? t('puzzle.path.watch')
+      : done
+        ? ''
+        : lost
+          ? t('puzzle.path.wrong')
+          : t('puzzle.path.trace', { n: route.length })}
   </p>
   <div
     class="board"

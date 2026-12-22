@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { holdClock } from '../../lib/active-clock.ts';
+  import Ask from '../frame/Ask.svelte';
+  import { activeNow } from '../../lib/active-clock.ts';
   import { onMount, tick } from 'svelte';
   import { requestPersistence } from '../../data/persist.ts';
   import {
@@ -6,10 +9,11 @@
     listPuzzles,
     recordPuzzle,
     type StoredPuzzle,
+    solves,
   } from '../../data/puzzles.ts';
   import { formatClock } from '../../engine/math/scoring.ts';
   import { puzzleFor, recentDays, type DailyPuzzle } from '../../engine/puzzle/daily.ts';
-  import { puzzleRun, solvedOnTheDay } from '../../engine/puzzle/streak.ts';
+  import { HINTS_THAT_COUNT, puzzleRun, solvedOnTheDay } from '../../engine/puzzle/streak.ts';
   import { localDate } from '../../engine/time.ts';
   import { useT, type MessageKey } from '../../i18n/index.ts';
   import Icon from '../../components/Icon.svelte';
@@ -58,7 +62,56 @@
   let copied = $state(false);
   let practice = $state(false);
   let ready = $state(false);
-  let game: { hint: () => string } | undefined = $state();
+  let game: { hint: () => string; canHint?: () => boolean; snapshot: () => unknown } | undefined =
+    $state();
+  let asking = $state(false);
+  let resume = $state.raw<unknown>();
+
+  // A puzzle left half done is picked up where it was, with its clock.
+  const KEPT = `mimynd:puzzle:${day}`;
+  interface Kept {
+    ms: number;
+    hints: number;
+    mistakes: number;
+    state: unknown;
+  }
+  function readKept(): Kept | undefined {
+    try {
+      return (JSON.parse(localStorage.getItem(KEPT) ?? 'null') as Kept | null) ?? undefined;
+    } catch {
+      return undefined;
+    }
+  }
+  function keep() {
+    if (phase !== 'playing' || !game) return;
+    const ms = Math.round(activeMs + activeNow() - segment);
+    try {
+      const kept: Kept = { ms, hints, mistakes, state: game.snapshot() };
+      localStorage.setItem(KEPT, JSON.stringify(kept));
+    } catch {
+      // Without storage the puzzle only lasts as long as the page.
+    }
+  }
+  function forget() {
+    try {
+      localStorage.removeItem(KEPT);
+    } catch {
+      // Nothing to remove.
+    }
+  }
+  // Left half done: the start button offers to go on.
+  let begun = $state(readKept() !== undefined);
+  function leave() {
+    keep();
+    begun = readKept() !== undefined;
+    cancelAnimationFrame(frame);
+    phase = 'ready';
+  }
+  function answer(show: boolean) {
+    asking = false;
+    holdClock(false);
+    if (show) void end(false);
+  }
   let heading: HTMLElement | undefined = $state();
   let activeMs = 0;
   let segment = 0;
@@ -66,9 +119,7 @@
 
   const finishes = $derived(firstFinishes(list));
   const earlier = $derived(finishes.get(day));
-  const run = $derived(
-    puzzleRun(solvedOnTheDay(list.map((x) => ({ day: x.day, d: x.p.d, ok: x.p.ok }))), today),
-  );
+  const run = $derived(puzzleRun(solvedOnTheDay(solves(list)), today));
   const kindName = (k: DailyPuzzle) =>
     t(`puzzle.kind.${k.kind}` as MessageKey) + (k.hard ? ` · ${t('puzzle.harder')}` : '');
 
@@ -80,10 +131,10 @@
     const onVisibility = () => {
       if (phase !== 'playing') return;
       if (document.hidden) {
-        activeMs += performance.now() - segment;
+        activeMs += activeNow() - segment;
         cancelAnimationFrame(frame);
       } else {
-        segment = performance.now();
+        segment = activeNow();
         loop();
       }
     };
@@ -104,36 +155,45 @@
   });
 
   function loop() {
-    elapsed = activeMs + performance.now() - segment;
+    elapsed = activeMs + activeNow() - segment;
     frame = requestAnimationFrame(loop);
   }
 
   async function start() {
     practice = !!earlier;
-    hints = mistakes = 0;
+    const kept = readKept();
+    hints = kept?.hints ?? 0;
+    mistakes = kept?.mistakes ?? 0;
+    resume = kept?.state;
     hintText = '';
     reveal = false;
     solvedNow = false;
-    activeMs = 0;
-    segment = performance.now();
+    activeMs = kept?.ms ?? 0;
+    segment = activeNow();
     phase = 'playing';
     loop();
     await tick();
-    heading?.focus();
+    heading?.focus({ preventScroll: true });
   }
 
+  let hintedOn = 0;
   function hint() {
-    if (!game) return;
-    hints += 1;
+    // The second tap of a double tap is not a second hint.
+    if (!game || performance.now() - hintedOn < 600) return;
+    hintedOn = performance.now();
+    // Asking when nothing can be shown is not a hint.
+    if (game.canHint?.() ?? true) hints += 1;
     hintText = game.hint();
   }
 
   async function end(solved: boolean) {
     cancelAnimationFrame(frame);
-    activeMs += performance.now() - segment;
+    activeMs += activeNow() - segment;
     elapsed = activeMs;
     solvedNow = solved;
     if (!solved) reveal = true;
+    forget();
+    begun = false;
     phase = 'done';
     if (!practice) {
       const payload = {
@@ -153,7 +213,7 @@
       }
     }
     await tick();
-    heading?.focus();
+    heading?.focus({ preventScroll: true });
   }
 
   const shareText = $derived(
@@ -173,6 +233,9 @@
     }
   }
 </script>
+
+<svelte:window onpagehide={keep} />
+<svelte:document onvisibilitychange={() => document.hidden && keep()} />
 
 {#if ready}
   {#if phase === 'ready'}
@@ -203,7 +266,7 @@
       <div class="pz-side">
         <section class="ex-panel card" aria-label={kindName(puzzle)}>
           <button type="button" class="btn-primary ex-start" onclick={start}
-            >{earlier ? t('puzzle.again') : t('puzzle.start')}</button
+            >{t(begun ? 'puzzle.resume' : earlier ? 'puzzle.again' : 'puzzle.start')}</button
           >
           {#if earlier}<p class="ex-note">{t('puzzle.again.note')}</p>{/if}
           <div class="pz-run">
@@ -240,11 +303,14 @@
     </div>
   {:else if phase === 'playing'}
     <Run
+      onquit={leave}
+      quitBody={t('puzzle.quitBody')}
       icon="puzzle"
       title={t('puzzle.title')}
       tone="memory"
       label={kindName(puzzle)}
       clock={formatClock(elapsed)}
+      fill
     >
       {#snippet head()}
         <div class="ex-q">
@@ -257,16 +323,27 @@
         bind:this={game}
         {puzzle}
         {reveal}
+        {resume}
         onSolved={() => end(true)}
         onMistake={() => (mistakes += 1)}
       />
-      {#if hintText}<p class="pz-hint card" role="status">{hintText}</p>{/if}
       <div class="pz-actions">
         <button type="button" class="btn-secondary" onclick={hint}>{t('puzzle.hint')}</button>
-        <button type="button" class="text-link min-h-12" onclick={() => end(false)}
-          >{t('puzzle.showAnswer')}</button
+        <button
+          type="button"
+          class="text-link min-h-12"
+          onclick={() => {
+            holdClock(true);
+            asking = true;
+          }}>{t('puzzle.showAnswer')}</button
         >
       </div>
+      {#if hintText}<p class="pz-hint card" role="status">{hintText}</p>{/if}
+      {#if !practice && hints >= HINTS_THAT_COUNT}
+        <p class="ex-small" role="status">
+          {t(hints > HINTS_THAT_COUNT ? 'puzzle.hints.over' : 'puzzle.hints.last')}
+        </p>
+      {/if}
     </Run>
   {:else}
     <Result
@@ -284,10 +361,14 @@
         {/if}
         <p class="ex-detail">{t('puzzle.stats', { hints, mistakes })}</p>
       {/snippet}
-      <p>
-        {solvedNow ? t('puzzle.solvedIn', { time: formatClock(elapsed) }) : t('puzzle.answer.note')}
-      </p>
+      {#if !solvedNow}
+        <p>{t(day === today ? 'puzzle.answer.note' : 'puzzle.answer.past')}</p>
+        <Game {puzzle} reveal onSolved={() => {}} onMistake={() => {}} />
+      {/if}
       {#if practice}<p class="ex-small">{t('puzzle.again.note')}</p>{/if}
+      {#if !practice && solvedNow && hints > HINTS_THAT_COUNT}
+        <p class="ex-small">{t('puzzle.hints.over')}</p>
+      {/if}
       {#if solvedNow && !practice}
         <p class="pz-share" data-share>{shareText}</p>
         <button type="button" class="btn-secondary pz-copy" onclick={copy}
@@ -296,6 +377,18 @@
       {/if}
     </Result>
   {/if}
+{/if}
+
+{#if asking}
+  <Ask
+    icon="lightbulb"
+    title={t('puzzle.show.title')}
+    body={t(practice ? 'puzzle.show.bodyAgain' : 'puzzle.show.body')}
+    safe={t('puzzle.show.stay')}
+    act={t('puzzle.showAnswer')}
+    onsafe={() => answer(false)}
+    onact={() => answer(true)}
+  />
 {/if}
 
 <style>

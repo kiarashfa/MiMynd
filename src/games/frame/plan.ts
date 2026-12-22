@@ -7,6 +7,12 @@ export interface PlanInfo {
   readonly names: string[];
   /** The step now running, from 0. */
   readonly step: number;
+  /** The running step has a result: it is done, whether or not Continue is pressed. */
+  reached(): void;
+  /** The result was taken back: the step is open again. */
+  unreached(): void;
+  /** Go on without doing the running step. */
+  skip(): void;
 }
 
 export const PLAN_KEY = Symbol('mimynd-plan');

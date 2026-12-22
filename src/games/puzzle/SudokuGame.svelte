@@ -8,8 +8,10 @@
     onSolved: () => void;
     onMistake: () => void;
     reveal: boolean;
+    /** The state a half-done puzzle was left in. */
+    resume?: unknown;
   }
-  let { puzzle, onSolved, onMistake, reveal }: Props = $props();
+  let { puzzle, onSolved, onMistake, reveal, resume }: Props = $props();
 
   const t = useT();
   // svelte-ignore state_referenced_locally
@@ -19,6 +21,8 @@
   let grid = $state<number[]>([...s.puzzle]);
   let selected = $state<number>(s.puzzle.indexOf(0));
   let done = $state(false);
+  // svelte-ignore state_referenced_locally
+  if (resume) grid = [...(resume as number[])];
   const clash = $derived(conflicts(size, grid));
   const shown = $derived(reveal ? s.solution : grid);
   let cells: HTMLButtonElement[] = $state([]);
@@ -64,6 +68,18 @@
     cells[target]?.focus();
   }
 
+  // Number keys work wherever focus is; the cell handler takes the keys pressed on a cell.
+  function onWindowKey(event: KeyboardEvent) {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    const n = Number(event.key);
+    if (n >= 1 && n <= size) put(n);
+    else if (event.key === 'Backspace' || event.key === 'Delete') put(0);
+  }
+
+  export function snapshot() {
+    return $state.snapshot(grid);
+  }
+
   /** A hint: fills one empty or wrong cell with its answer. */
   export function hint(): string {
     const cell = grid.findIndex((v, i) => v !== s.solution[i]);
@@ -79,6 +95,8 @@
     return [right && 'edge-r', below && 'edge-b'];
   };
 </script>
+
+<svelte:window onkeydown={onWindowKey} />
 
 <div class="ex-board">
   <p class="text-muted">{t('puzzle.sudoku.how', { n: size })}</p>

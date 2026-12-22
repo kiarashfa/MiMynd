@@ -1,4 +1,7 @@
 <script lang="ts">
+  import Icon from '../../components/Icon.svelte';
+  import { activeNow, later, type Later } from '../../lib/active-clock.ts';
+  import { discardable, type Discard } from '../../data/discard.ts';
   import { onMount, tick } from 'svelte';
   import { requestPersistence } from '../../data/persist.ts';
   import {
@@ -41,6 +44,7 @@
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
 
   type Phase = 'intro' | 'countdown' | 'running' | 'paused' | 'done';
+  let discard = $state.raw<Discard | undefined>();
   let phase = $state<Phase>('intro');
   let pace = $state<Pace>('standard');
   let history = $state<StoredResult<GoNoGoResult>[]>([]);
@@ -57,7 +61,7 @@
   let touches = 0;
   let keys = 0;
   let seed = '';
-  let timers: ReturnType<typeof setTimeout>[] = [];
+  let timers: Later[] = [];
   let stage: HTMLElement | undefined = $state();
   let heading: HTMLElement | undefined = $state();
 
@@ -91,7 +95,7 @@
   }
 
   function clearTimers() {
-    for (const id of timers) clearTimeout(id);
+    for (const id of timers) id.cancel();
     timers = [];
   }
 
@@ -106,10 +110,10 @@
     phase = 'countdown';
     const step = () => {
       countdown -= 1;
-      if (countdown > 0) timers.push(setTimeout(step, 1000));
+      if (countdown > 0) timers.push(later(step, 1000));
       else void begin();
     };
-    timers.push(setTimeout(step, 1000));
+    timers.push(later(step, 1000));
   }
 
   async function begin() {
@@ -128,13 +132,13 @@
     }
     const { window } = timing(pace);
     timers.push(
-      setTimeout(() => {
+      later(() => {
         showing = trial.go ? 'go' : 'stop';
         pressedNow = false;
-        shownAt = performance.now();
+        shownAt = activeNow();
         announce = t(trial.go ? 'gng.shape.go' : 'gng.shape.stop');
         timers.push(
-          setTimeout(() => {
+          later(() => {
             showing = null;
             index += 1;
             schedule();
@@ -146,7 +150,7 @@
 
   function press(input: InputMethod) {
     if (phase !== 'running' || !showing || presses.has(index)) return;
-    presses.set(index, Math.round(performance.now() - shownAt));
+    presses.set(index, Math.round(activeNow() - shownAt));
     pressedNow = true;
     if (input === 'touch') touches += 1;
     else keys += 1;
@@ -160,7 +164,7 @@
     showing = null;
     phase = 'paused';
     await tick();
-    heading?.focus();
+    heading?.focus({ preventScroll: true });
   }
 
   async function resume() {
@@ -184,6 +188,7 @@
     score = s;
     isBest = s.valid && before !== undefined && s.medianRt < before;
     phase = 'done';
+    discard = undefined;
     const result: GoNoGoResult = {
       g: 'go-no-go',
       c: { n: trials.length, s: seed },
@@ -200,27 +205,23 @@
     };
     try {
       const event = await recordResult(result);
-      history = [...history, { id: event.id, ts: event.ts, day: event.day, r: result }];
+      const kept = history;
+      history = [...kept, { id: event.id, ts: event.ts, day: event.day, r: result }];
+      discard = discardable(event, (now) => {
+        history = now ? [...kept, { id: now.id, ts: now.ts, day: now.day, r: result }] : kept;
+      });
       void requestPersistence();
     } catch {
       // The result still shows; it is only not saved.
     }
     await tick();
-    heading?.focus();
+    heading?.focus({ preventScroll: true });
   }
 
   function onKey(event: KeyboardEvent) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
-    if (phase === 'paused' && event.key === 'Escape') {
-      event.preventDefault();
-      void resume();
-      return;
-    }
     if (phase !== 'running') return;
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      void pause();
-    } else if (event.key === ' ' || event.key === 'Enter') {
+    if (event.key === ' ' || event.key === 'Enter') {
       if ((event.target as HTMLElement | null)?.closest('button:not(.pad)')) return;
       event.preventDefault();
       if (!event.repeat) press('keyboard');
@@ -272,7 +273,7 @@
     </dl>
   </Setup>
 {:else if phase === 'countdown'}
-  <Countdown label={t('speed.ready')} n={countdown} />
+  <Countdown label={t('speed.ready')} n={countdown} onquit={stop} />
 {:else if phase === 'running' || phase === 'paused'}
   <Run
     icon="go-no-go"
@@ -282,11 +283,12 @@
     onpause={phase === 'running' ? pause : resume}
     pauseLabel={phase === 'running' ? t('speed.pause') : t('speed.resume')}
     pauseIcon={phase === 'running' ? 'pause' : 'play'}
+    onquit={stop}
     hint={phase === 'running' ? t('gng.hint') : undefined}
     bind:root={stage}
   >
     {#if phase === 'paused'}
-      <Paused body={t('gng.paused.body')} onresume={resume} onstop={stop} bind:heading />
+      <Paused body={t('gng.paused.body')} onresume={resume} bind:heading />
     {:else}
       <button
         type="button"
@@ -302,13 +304,19 @@
         }}
       >
         {#if showing && !pressedNow}{@render shape(showing, '62%')}{/if}
-        {#if showing && pressedNow}<span class="noted" aria-hidden="true"></span>{/if}
+        {#if showing && pressedNow}
+          <span class={['noted', showing === 'stop' && 'wrong']} aria-hidden="true">
+            {#if showing === 'stop'}<Icon name="close" />{/if}
+          </span>
+        {/if}
       </button>
     {/if}
   </Run>
 {:else if phase === 'done' && score}
   {@const result = score}
   <Result
+    uncounted={result.valid ? undefined : t('gng.invalid')}
+    {discard}
     icon="go-no-go"
     title={t('game.goNoGo')}
     onplan={mode === 'plan' ? () => onDone?.() : undefined}
@@ -328,7 +336,7 @@
       </p>
       {#if isBest}<BestChip />{/if}
     {/snippet}
-    <p>{result.valid ? t('gng.explain') : t('gng.invalid')}</p>
+    <p>{t('gng.explain')}</p>
   </Result>
 {/if}
 
@@ -379,5 +387,11 @@
     aspect-ratio: 1;
     border-radius: 50%;
     box-shadow: inset 0 0 0 4px var(--line);
+  }
+  .noted.wrong {
+    display: grid;
+    place-items: center;
+    background: var(--tint-danger);
+    color: var(--danger);
   }
 </style>

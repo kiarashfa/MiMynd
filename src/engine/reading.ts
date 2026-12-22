@@ -39,7 +39,7 @@ export function wordsPerMinute(words: number, ms: number): number {
 }
 
 /** Faster than this is not reading aloud. */
-export const MAX_WPM = 400;
+export const MAX_WPM = 280;
 
 /** The passage read longest ago (or never) in this language and length; ties broken by the seed. */
 export function pickPassage(

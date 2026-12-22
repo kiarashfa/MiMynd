@@ -1,4 +1,7 @@
 <script lang="ts">
+  import Icon from '../../components/Icon.svelte';
+  import { later, type Later } from '../../lib/active-clock.ts';
+  import { discardable, type Discard } from '../../data/discard.ts';
   import { onMount, tick } from 'svelte';
   import { requestPersistence } from '../../data/persist.ts';
   import {
@@ -8,6 +11,7 @@
     type StoredResult,
   } from '../../data/results.ts';
   import { readSettings } from '../../data/settings.ts';
+  import { nBackCounts } from '../../engine/counts.ts';
   import type { InputMethod, Pace } from '../../engine/math/scoring.ts';
   import {
     CELLS,
@@ -54,6 +58,8 @@
   ];
 
   type Phase = 'intro' | 'countdown' | 'running' | 'paused' | 'done';
+  let discard = $state.raw<Discard | undefined>();
+  let counted = $state(true);
   let phase = $state<Phase>('intro');
   let pace = $state<Pace>('standard');
   let history = $state<StoredResult<NBackResult>[]>([]);
@@ -74,7 +80,7 @@
   let keys = 0;
   let pauses = 0;
   let seed = '';
-  let timers: ReturnType<typeof setTimeout>[] = [];
+  let timers: Later[] = [];
 
   let stage: HTMLElement | undefined = $state();
   let resultHeading: HTMLElement | undefined = $state();
@@ -113,7 +119,7 @@
   }
 
   function clearTimers() {
-    for (const id of timers) clearTimeout(id);
+    for (const id of timers) id.cancel();
     timers = [];
   }
 
@@ -129,10 +135,10 @@
     phase = 'countdown';
     const step = () => {
       countdown -= 1;
-      if (countdown > 0) timers.push(setTimeout(step, 1000));
+      if (countdown > 0) timers.push(later(step, 1000));
       else void begin();
     };
-    timers.push(setTimeout(step, 1000));
+    timers.push(later(step, 1000));
   }
 
   async function begin() {
@@ -149,9 +155,9 @@
     pressed = false;
     lit = cell;
     announce = t(PLACES[cell] as MessageKey);
-    timers.push(setTimeout(() => (lit = -1), timing.show));
+    timers.push(later(() => (lit = -1), timing.show));
     timers.push(
-      setTimeout(() => {
+      later(() => {
         if (!round) return;
         if (trial + 1 >= round.cells.length) void finish();
         else {
@@ -202,8 +208,11 @@
     const previousBest = best;
     score = s;
     const value = effectiveLevel(round.level, s.accuracy);
-    isBest = previousBest !== undefined && value > previousBest;
+    const ok = nBackCounts(s);
+    counted = ok;
+    isBest = ok && previousBest !== undefined && value > previousBest;
     phase = 'done';
+    discard = undefined;
     const result: NBackResult = {
       g: 'n-back',
       c: { n: round.level, t: round.cells.length - round.level, s: seed },
@@ -216,37 +225,32 @@
       },
       im: touches > keys ? 'touch' : 'keyboard',
       pace,
-      ok: true,
+      ok,
     };
     const earlier = history;
     try {
       const event = await recordResult(result);
-      history = [...earlier, { id: event.id, ts: event.ts, day: event.day, r: result }];
+      const kept = earlier;
+      history = [...kept, { id: event.id, ts: event.ts, day: event.day, r: result }];
+      discard = discardable(event, (now) => {
+        history = now ? [...kept, { id: now.id, ts: now.ts, day: now.day, r: result }] : kept;
+      });
       void requestPersistence();
     } catch {
       history = [...earlier, { id: '', ts: Date.now(), day: '', r: result }];
     }
     next = levelFor(history);
-    announce = t('nback.result.spoken', {
-      n: round.level,
-      percent: percent.format(s.accuracy),
-    });
+    announce = counted
+      ? t('nback.result.spoken', { n: round.level, percent: percent.format(s.accuracy) })
+      : t('run.uncounted');
     await tick();
-    resultHeading?.focus();
+    resultHeading?.focus({ preventScroll: true });
   }
 
   function onKey(event: KeyboardEvent) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
-    if (phase === 'paused' && event.key === 'Escape') {
-      event.preventDefault();
-      void resume();
-      return;
-    }
     if (phase !== 'running') return;
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      void pause();
-    } else if (event.key === ' ' || event.key === 'Enter' || event.key.toLowerCase() === 'm') {
+    if (event.key === ' ' || event.key === 'Enter' || event.key.toLowerCase() === 'm') {
       if ((event.target as HTMLElement | null)?.closest('button')) return;
       event.preventDefault();
       match('keyboard');
@@ -305,7 +309,7 @@
     </dl>
   </Setup>
 {:else if phase === 'countdown'}
-  <Countdown label={t('nback.ready', { n: round?.level ?? level })} n={countdown} />
+  <Countdown label={t('nback.ready', { n: round?.level ?? level })} n={countdown} onquit={stop} />
 {:else if (phase === 'running' || phase === 'paused') && round}
   {@const r = round}
   <Run
@@ -318,6 +322,7 @@
     onpause={phase === 'running' ? pause : resume}
     pauseLabel={phase === 'running' ? t('speed.pause') : t('speed.resume')}
     pauseIcon={phase === 'running' ? 'pause' : 'play'}
+    onquit={stop}
     hint={phase === 'running'
       ? trial < round.level
         ? t('nback.warmup', { count: round.level - trial })
@@ -326,12 +331,7 @@
     bind:root={stage}
   >
     {#if phase === 'paused'}
-      <Paused
-        body={t('nback.paused.body')}
-        onresume={resume}
-        onstop={stop}
-        bind:heading={pauseHeading}
-      />
+      <Paused body={t('nback.paused.body')} onresume={resume} bind:heading={pauseHeading} />
     {:else}
       <div data-lit={lit}>{@render board(CELLS, lit, 'big')}</div>
     {/if}
@@ -344,7 +344,12 @@
           aria-pressed={pressed}
           onclick={(e) => match(e.detail === 0 ? 'keyboard' : 'touch')}
         >
-          {pressed ? t('nback.noted') : t('nback.match')}
+          {#if pressed}
+            {@const hit = r.targets.includes(trial)}
+            <Icon name={hit ? 'check' : 'close'} />{t(hit ? 'nback.hit' : 'nback.miss')}
+          {:else}
+            {t('nback.match')}
+          {/if}
         </button>
       {/if}
     {/snippet}
@@ -353,6 +358,8 @@
   {@const result = score}
   {@const level_ = round.level}
   <Result
+    uncounted={counted ? undefined : t('nback.invalid')}
+    {discard}
     icon="n-back"
     title={t('game.nBack')}
     tone="memory"
@@ -439,6 +446,10 @@
     color: var(--memory);
   }
   .match {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
     min-height: 4rem;
     border-radius: 1.125rem;
     background: var(--accent);

@@ -1,10 +1,12 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { onMount } from 'svelte';
   import Icon from '../../components/Icon.svelte';
   import { useT } from '../../i18n/index.ts';
   import type { IconName } from '../../lib/icons.ts';
   import { useMedia } from '../../lib/media.svelte.ts';
   import { usePlan } from './plan.ts';
+  import Quit from './Quit.svelte';
 
   interface Props {
     icon: IconName;
@@ -25,6 +27,10 @@
     /** `split`: numbers in a side card beside the board. `single`: a strip above the board.
      *  `center`: a strip above a wide board (a passage). */
     layout?: 'split' | 'single' | 'center';
+    /** Leaving the run, after it is asked. */
+    onquit: () => void;
+    /** What leaving costs, when it is not the whole run. */
+    quitBody?: string;
     /** The section element, for moving focus into it when a run starts. */
     root?: HTMLElement | undefined;
     /** Buttons before Pause (text size). */
@@ -53,6 +59,8 @@
     onpause,
     pauseLabel,
     pauseIcon = 'pause',
+    onquit,
+    quitBody,
     layout = 'split',
     root = $bindable(),
     tools,
@@ -65,6 +73,8 @@
   }: Props = $props();
 
   const t = useT();
+  // A run starts at the top, not wherever the setup screen was scrolled to.
+  onMount(() => window.scrollTo({ top: 0 }));
   const plan = usePlan();
   const wide = useMedia('(min-width: 48rem)');
   const hasStats = $derived(clock !== undefined || count !== undefined);
@@ -95,9 +105,12 @@
       {@render tools?.()}
       {#if onpause}
         <button type="button" class="ex-pause" onclick={onpause}>
-          <Icon name={pauseIcon} />{pauseLabel ?? t('speed.pause')}
+          <Icon name={pauseIcon} /><span class="ex-pause-label"
+            >{pauseLabel ?? t('speed.pause')}</span
+          >
         </button>
       {/if}
+      <Quit onleave={onquit} body={quitBody} />
     </div>
   </div>
   <div class="ex-body">

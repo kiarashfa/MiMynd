@@ -32,14 +32,20 @@ async function playPictures(page: Page, wrongPicks: number) {
     .evaluateAll((els) => els.map((e) => e.getAttribute('src') as string));
   await page.getByRole('button', { name: 'I am ready' }).click();
   await expect(page.locator('[data-pick]')).toHaveCount(8);
-  for (const id of studied) await page.locator(`[data-pick="${id}"]`).click();
+  for (const id of studied.slice(wrongPicks)) await page.locator(`[data-pick="${id}"]`).click();
   const fresh = await page
     .locator('[data-pick][aria-pressed="false"]')
     .evaluateAll((els) => els.map((e) => e.getAttribute('data-pick') as string));
-  for (const id of fresh.slice(0, wrongPicks)) await page.locator(`[data-pick="${id}"]`).click();
-  await expect(page.getByText(`${4 + wrongPicks} of 4 picked`)).toBeVisible();
+  const wrong = fresh.filter((id) => !studied.includes(id));
+  for (const id of wrong.slice(0, wrongPicks)) await page.locator(`[data-pick="${id}"]`).click();
+  // Four is the limit: one more tap changes nothing.
+  await page.locator(`[data-pick="${wrong[wrongPicks]}"]`).click();
+  await expect(page.getByText('4 of 4 picked')).toBeVisible();
   await page.getByRole('button', { name: 'Done' }).click();
-  await expect(page.getByRole('heading', { name: 'Pictures found: 4 of 4' })).toBeVisible();
+  await page.getByRole('button', { name: 'Finish', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: `Pictures found: ${4 - wrongPicks} of 4` }),
+  ).toBeVisible();
   return sources;
 }
 
@@ -62,7 +68,7 @@ test('Picture Recall falls back to the pictures kept on the device', async ({ pa
     'picture-recall',
   );
   expect(stored.map((s) => [s.r.c.t, s.r.c.l, s.r.c.o, s.r.m])).toEqual([
-    ['cars', 1, 1, { h: 4, fa: 1, k: 4 }],
+    ['cars', 1, 1, { h: 3, fa: 1, k: 4 }],
   ]);
 });
 
@@ -118,7 +124,7 @@ test('famous faces: pick, type, do not know, with the TMDB notice', async ({ pag
     await expect(page.locator('[data-feedback]')).toContainText(name);
     await page.getByRole('button', { name: i < 5 ? 'Next face' : 'See how you did' }).click();
   }
-  await expect(page.getByRole('heading', { name: 'Names right: 2 of 6' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Names right: 2 of 2' })).toBeVisible();
   await expect(page.getByText('4 people you did not know, not counted')).toBeVisible();
 });
 
@@ -134,4 +140,26 @@ test('famous faces are not offered without a connection to their photos', async 
   await expect(page.getByText(/Famous faces need a connection/)).toBeVisible();
   await page.getByText('New people', { exact: true }).click();
   await expect(page.getByRole('button', { name: /Meet \d people/ })).toBeVisible();
+});
+
+test('a double tap on "I am ready" does not hand in an empty answer', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('games/picture-recall/');
+  await page.getByRole('button', { name: 'Show the pictures' }).click();
+  const ready = page.getByRole('button', { name: 'I am ready' });
+  await expect(ready).toBeVisible();
+  // Past the moment in which a new button ignores taps.
+  await page.waitForTimeout(700);
+  const box = (await ready.boundingBox()) as {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  };
+  const at = [box.x + box.width / 2, box.y + box.height / 2] as const;
+  await page.mouse.click(...at);
+  await expect(page.locator('[data-pick]')).toHaveCount(8);
+  await page.mouse.click(...at);
+  await expect(page.locator('[data-pick]')).toHaveCount(8);
+  await expect(page.getByRole('heading', { name: /Pictures found/ })).toHaveCount(0);
 });

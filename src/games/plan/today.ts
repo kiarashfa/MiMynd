@@ -20,7 +20,10 @@ export function buildPlan(
   day: string,
 ): PlanSlot[] {
   const gymIds = new Set(gymGames.map((g) => g.id));
-  const recent = sessions.flatMap((s) => s.p.g.filter((id) => gymIds.has(id)));
+  // Only earlier days: the day's plan must not change once it has been played.
+  const recent = sessions
+    .filter((s) => s.day < day)
+    .flatMap((s) => s.p.g.filter((id) => gymIds.has(id)));
   const load: Partial<Record<Domain, number>> = {};
   for (const id of recent.slice(-LOAD_WINDOW)) {
     const domain = gymGames.find((g) => g.id === id)?.domain;
@@ -34,11 +37,16 @@ export interface Progress {
   day: string;
   mode: SessionMode;
   step: number;
+  /** Steps passed over, which do not count as done. */
+  skipped?: number[];
 }
 
-export function loadProgress(day: string): Progress | undefined {
+// One entry per mode: a quick round never overwrites how far the standard plan got.
+const keyOf = (mode: SessionMode) => `${KEY}:${mode}`;
+
+export function loadProgress(day: string, mode: SessionMode): Progress | undefined {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Progress | null;
+    const saved = JSON.parse(localStorage.getItem(keyOf(mode)) ?? 'null') as Progress | null;
     return saved && saved.day === day ? saved : undefined;
   } catch {
     return undefined;
@@ -47,15 +55,15 @@ export function loadProgress(day: string): Progress | undefined {
 
 export function saveProgress(progress: Progress) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(progress));
+    localStorage.setItem(keyOf(progress.mode), JSON.stringify(progress));
   } catch {
     // Without storage the plan still runs; it just cannot resume.
   }
 }
 
-export function clearProgress() {
+export function clearProgress(mode: SessionMode) {
   try {
-    localStorage.removeItem(KEY);
+    localStorage.removeItem(keyOf(mode));
   } catch {
     // Nothing to clear.
   }

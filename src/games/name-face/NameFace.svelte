@@ -1,4 +1,7 @@
 <script lang="ts">
+  import Review from '../frame/Review.svelte';
+  import { later, type Later } from '../../lib/active-clock.ts';
+  import { discardable, type Discard } from '../../data/discard.ts';
   import { onMount, tick } from 'svelte';
   import { names as namePool } from '../../content/names/en.ts';
   import { requestPersistence } from '../../data/persist.ts';
@@ -9,6 +12,7 @@
     type StoredResult,
   } from '../../data/results.ts';
   import { readSettings } from '../../data/settings.ts';
+  import { recallCounts } from '../../engine/counts.ts';
   import { drawFace, FACE_VIEWBOX } from '../../engine/face-art.ts';
   import type { Face } from '../../engine/faces.ts';
   import type { Pace } from '../../engine/math/scoring.ts';
@@ -44,6 +48,8 @@
   let { mode = 'free', quick = false, onDone, famous = false }: Props = $props();
   // Famous faces need TMDB data under six months old, and are offered outside the daily plan.
   const famousOpen = $derived(famous && mode === 'free' && isFresh(people.fetched, new Date()));
+  let discard = $state.raw<Discard | undefined>();
+  let counted = $state(true);
   let kind = $state<'learn' | 'famous'>('learn');
 
   const t = useT();
@@ -64,13 +70,13 @@
   let isBest = $state(false);
   let announce = $state('');
   let seed = '';
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  let timer: Later | undefined;
   let heading: HTMLElement | undefined = $state();
   let nextButton: HTMLButtonElement | undefined = $state();
   let input: HTMLInputElement | undefined = $state();
 
   const suggested = $derived(
-    suggestedSize(history.map((h) => ({ size: h.r.c.n, found: h.r.m.f }))),
+    suggestedSize(history.filter((h) => h.r.ok).map((h) => ({ size: h.r.c.n, found: h.r.m.f }))),
   );
   const best = $derived(bestAt(size));
   const studied = $derived(round?.pairs[index]);
@@ -82,13 +88,13 @@
     const onVisibility = () => {
       // Study time only runs while the page is in view.
       if (phase !== 'study') return;
-      clearTimeout(timer);
+      timer?.cancel();
       if (!document.hidden) armStudy();
     };
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       document.removeEventListener('visibilitychange', onVisibility);
-      clearTimeout(timer);
+      timer?.cancel();
     };
   });
 
@@ -121,12 +127,12 @@
           ? t('face.hair.bald')
           : t(`face.hair.${face.dye ? 'dyed' : face.hair}` as MessageKey),
       );
-    return t('face.label', { details: parts.join(', ') });
+    return t('face.label', { details: [...new Set(parts)].join(', ') });
   }
 
   function armStudy() {
-    clearTimeout(timer);
-    timer = setTimeout(nextStudy, studyMs(pace));
+    timer?.cancel();
+    timer = later(nextStudy, studyMs(pace));
   }
 
   async function start() {
@@ -140,10 +146,11 @@
     round = buildRound(seed, size, namePool);
     index = 0;
     found = foundTyped = 0;
+    said = {};
     phase = 'study';
     armStudy();
     await tick();
-    heading?.focus();
+    heading?.focus({ preventScroll: true });
   }
 
   async function nextStudy() {
@@ -153,10 +160,10 @@
       armStudy();
       return;
     }
-    clearTimeout(timer);
+    timer?.cancel();
     phase = 'switch';
     await tick();
-    heading?.focus();
+    heading?.focus({ preventScroll: true });
   }
 
   async function quiz() {
@@ -165,13 +172,17 @@
     typed = '';
     phase = 'quiz';
     await tick();
-    heading?.focus();
+    heading?.focus({ preventScroll: true });
   }
+
+  /** What was answered for each face, for the summary (not saved). */
+  let said = $state<Record<number, { name: string; right: boolean }>>({});
 
   async function answer(name: string, byTyping: boolean) {
     if (!asked || phase !== 'quiz') return;
     const right = byTyping ? typedMatches(asked.name, name) : name === asked.name;
     lastRight = right;
+    said[round!.order[index] as number] = { name: name.trim(), right };
     if (right) {
       found += 1;
       if (byTyping) foundTyped += 1;
@@ -190,7 +201,7 @@
       typed = '';
       phase = 'quiz';
       await tick();
-      heading?.focus();
+      heading?.focus({ preventScroll: true });
       return;
     }
     await finish();
@@ -199,24 +210,31 @@
   async function finish() {
     if (!round) return;
     const before = bestAt(round.pairs.length);
-    isBest = before !== undefined && found > before;
+    const ok = recallCounts(found);
+    counted = ok;
+    isBest = ok && before !== undefined && found > before;
+    discard = undefined;
     const result: NameFaceResult = {
       g: 'name-face',
       c: { n: round.pairs.length, s: seed, m: 'learn' },
       m: { f: found, ty: foundTyped },
       pace,
-      ok: true,
+      ok,
     };
     phase = 'done';
     try {
       const event = await recordResult(result);
-      history = [...history, { id: event.id, ts: event.ts, day: event.day, r: result }];
+      const kept = history;
+      history = [...kept, { id: event.id, ts: event.ts, day: event.day, r: result }];
+      discard = discardable(event, (now) => {
+        history = now ? [...kept, { id: now.id, ts: now.ts, day: now.day, r: result }] : kept;
+      });
       void requestPersistence();
     } catch {
       // The result still shows; it is only not saved.
     }
     await tick();
-    heading?.focus();
+    heading?.focus({ preventScroll: true });
   }
 
   async function typeInstead() {
@@ -231,7 +249,7 @@
   }
 
   function stop() {
-    clearTimeout(timer);
+    timer?.cancel();
     phase = 'intro';
   }
 
@@ -337,9 +355,7 @@
       tone="memory"
       count={t('nf.studyStep', { n: index + 1, total: r.pairs.length })}
       progress={(index + 1) / r.pairs.length}
-      onpause={stop}
-      pauseLabel={t('speed.stop')}
-      pauseIcon="close"
+      onquit={stop}
     >
       {#snippet head()}
         <div class="ex-q">
@@ -356,13 +372,16 @@
         </div>
       {/key}
       {#snippet action()}
-        <button type="button" class="btn-primary ex-action" onclick={nextStudy}
-          >{index + 1 < r.pairs.length ? t('nf.next') : t('nf.done')}</button
-        >
+        {#key index}
+          <button type="button" class="btn-primary ex-action" onclick={nextStudy}
+            >{index + 1 < r.pairs.length ? t('nf.next') : t('nf.done')}</button
+          >
+        {/key}
       {/snippet}
     </Run>
   {:else if phase === 'switch' && round}
     <Interlude
+      onquit={stop}
       icon="name-face"
       tone="memory"
       title={t('nf.switch.title')}
@@ -379,9 +398,7 @@
       tone="memory"
       count={t('nf.quizStep', { n: index + 1, total: r.order.length })}
       progress={index / r.order.length}
-      onpause={stop}
-      pauseLabel={t('speed.stop')}
-      pauseIcon="close"
+      onquit={stop}
     >
       {#snippet head()}
         <div class="ex-q">
@@ -397,13 +414,15 @@
         <p class={['ex-feedback', lastRight ? 'text-accent' : 'text-memory']} data-feedback>
           {lastRight ? t('nf.right', { name: asked.name }) : t('nf.wrong', { name: asked.name })}
         </p>
-        <button
-          type="button"
-          bind:this={nextButton}
-          class="btn-primary ex-action"
-          onclick={nextQuestion}
-          >{index + 1 < r.order.length ? t('nf.nextFace') : t('nf.finish')}</button
-        >
+        {#key index}
+          <button
+            type="button"
+            bind:this={nextButton}
+            class="btn-primary ex-action"
+            onclick={nextQuestion}
+            >{index + 1 < r.order.length ? t('nf.nextFace') : t('nf.finish')}</button
+          >
+        {/key}
       {:else if typing}
         <form class="ex-inline" onsubmit={submitTyped}>
           <label for="nf-name" class="sr-only">{t('nf.typeLabel')}</label>
@@ -413,11 +432,15 @@
             bind:value={typed}
             autocomplete="off"
             autocapitalize="words"
+            autocorrect="off"
             spellcheck="false"
             class="ex-input"
           />
           <button type="submit" class="btn-secondary">{t('nf.check')}</button>
         </form>
+        <button type="button" class="ex-quiet" onclick={() => (typing = false)}>
+          {t('nf.choicesAgain')}
+        </button>
       {:else}
         <div class="ex-picks" role="group" aria-label={t('nf.choices')}>
           {#each r.choices[index] ?? [] as name, i (name)}
@@ -432,6 +455,8 @@
   {:else if phase === 'done' && round}
     {@const r = round}
     <Result
+      uncounted={counted ? undefined : t('nf.invalid')}
+      {discard}
       icon="name-face"
       title={t('game.nameFace')}
       tone="memory"
@@ -453,6 +478,32 @@
         {#if isBest}<BestChip />{/if}
       {/snippet}
       <p>{suggested > r.pairs.length ? t('nf.grow', { count: suggested }) : t('nf.keep')}</p>
+      {#snippet review()}
+        <Review
+          title={t('review.faces')}
+          groups={[
+            {
+              items: r.pairs.map((pair, i) => ({
+                id: String(i),
+                name: pair.name,
+                state: said[i]?.right ? 'right' : 'wrong',
+                note: said[i]?.right
+                  ? t('review.right')
+                  : t('review.said', { name: said[i]?.name ?? '' }),
+              })),
+            },
+          ]}
+        >
+          {#snippet media(id)}
+            <span class="thumb"
+              >{@render portrait(
+                (r.pairs[Number(id)] as (typeof r.pairs)[number]).face,
+                `r${id}`,
+              )}</span
+            >
+          {/snippet}
+        </Review>
+      {/snippet}
     </Result>
   {/if}
 {/if}
@@ -460,8 +511,27 @@
 <style>
   .face {
     display: block;
-    width: min(100%, 15.5rem);
+    width: min(100%, 15.5rem, max(8rem, calc(100dvh - 24rem)));
     aspect-ratio: 1;
     margin-inline: auto;
+  }
+  @media (orientation: landscape) and (max-height: 30rem) {
+    .face {
+      width: calc(100dvh - 13rem);
+    }
+    .ex-facecard {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      padding: 0.5rem;
+    }
+    .ex-facecard .face {
+      margin: 0;
+    }
+  }
+  .thumb :global(.face) {
+    width: 100%;
+    margin: 0;
   }
 </style>

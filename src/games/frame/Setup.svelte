@@ -1,10 +1,11 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { onMount, type Snippet } from 'svelte';
   import Icon from '../../components/Icon.svelte';
   import { localePath } from '../../i18n/config.ts';
   import { useT } from '../../i18n/index.ts';
   import type { IconName } from '../../lib/icons.ts';
   import { useMedia } from '../../lib/media.svelte.ts';
+  import { takeLeft } from './guard.ts';
   import PlanSteps from './PlanSteps.svelte';
   import { usePlan } from './plan.ts';
 
@@ -43,6 +44,11 @@
   // The tips sit in the left column on a wide screen and in a closed disclosure below the card on
   // a narrower one; only one of them is in the page.
   const wide = useMedia('(min-width: 64rem)');
+
+  let heading: HTMLElement | undefined = $state();
+  onMount(() => {
+    if (takeLeft()) heading?.focus();
+  });
 </script>
 
 <div class="ex-setup">
@@ -57,7 +63,7 @@
     {/if}
     <header class="ex-head">
       <span class="tile-icon" data-tone={tone}><Icon name={icon} /></span>
-      <h1 class="page-title">{title}</h1>
+      <h1 bind:this={heading} tabindex="-1" class="page-title outline-none">{title}</h1>
     </header>
     <p class="ex-lede">{lede}</p>
     {#if tips.length && wide.matches}
@@ -75,6 +81,9 @@
     <button type="button" class="btn-primary ex-start" onclick={onstart} disabled={startDisabled}>
       {startLabel}
     </button>
+    {#if plan}
+      <button type="button" class="ex-quiet" onclick={() => plan.skip()}>{t('plan.skip')}</button>
+    {/if}
   </section>
 
   {#if tips.length && !wide.matches}

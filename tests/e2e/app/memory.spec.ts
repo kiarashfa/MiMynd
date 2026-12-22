@@ -57,7 +57,9 @@ async function playNBack(
     if (press) {
       if (opts.by === 'click') await page.getByRole('button', { name: 'Match' }).click();
       else await page.keyboard.press('Space');
-      await expect(page.getByRole('button', { name: 'Match noted' })).toBeVisible();
+      // The press is marked right or wrong.
+      const marked = page.getByRole('button', { name: target ? 'Match' : 'Not a match' });
+      await expect(marked.and(page.locator('[aria-pressed="true"]'))).toBeVisible();
     }
     await page.clock.runFor(3000);
   }
@@ -80,10 +82,9 @@ test('N-Back: a clean round moves up a level, a weak one comes back down', async
     page.getByText('Just watch: 2 more squares before matches can start.'),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Match' })).toBeDisabled();
-  // Escape pauses; stopping goes back to the start, where the helper plays a full round.
+  // Escape asks about leaving; leaving goes back to the start, where the helper plays a full round.
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
-  await page.getByRole('button', { name: 'Stop this run' }).click();
+  await page.getByRole('button', { name: 'Leave', exact: true }).click();
 
   const second = await playNBack(page, { miss: 4, extra: 3, by: 'click' });
   expect(second.level).toBe(2);
@@ -199,6 +200,8 @@ test('Word List: study, write with a typo, and a suggestion that grows', async (
     const list = await page.locator('[data-words] li').allTextContents();
     expect(list).toHaveLength(10);
     await page.getByRole('button', { name: 'I am ready to write' }).click();
+    // Most of the study time is left, so it asks first.
+    await page.getByRole('button', { name: 'Start writing' }).click();
     const input = page.getByLabel('A word you remember');
     for (const [i, word] of list.slice(0, keep).entries()) {
       // One small typo per list: a dropped last letter on a long word still counts.
@@ -207,7 +210,8 @@ test('Word List: study, write with a typo, and a suggestion that grows', async (
     }
     await input.fill('zzzz');
     await input.press('Enter');
-    await page.getByRole('button', { name: 'That is all I remember' }).click();
+    await page.getByRole('button', { name: 'Finish list' }).click();
+    await page.getByRole('button', { name: 'Finish', exact: true }).click();
     await expect(
       page.getByRole('heading', { name: `Words remembered: ${keep} of 10` }),
     ).toBeVisible();

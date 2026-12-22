@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { activeNow, later, type Later } from '../../lib/active-clock.ts';
+  import { discardable, type Discard } from '../../data/discard.ts';
   import { onMount, tick } from 'svelte';
   import { requestPersistence } from '../../data/persist.ts';
   import {
@@ -66,6 +68,7 @@
     '/': 'math.divided',
   };
   const LENGTHS = [10, 20, 50] as const;
+  let discard = $state.raw<Discard | undefined>();
   let likelyInput = $state<InputMethod>(
     matchMedia('(pointer: coarse)').matches ? 'touch' : 'keyboard',
   );
@@ -103,7 +106,7 @@
   let segmentStart = 0;
   let pauses = 0;
   let frame = 0;
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  let timer: Later | undefined;
 
   // The result.
   let summary = $state<RunSummary | null>(null);
@@ -123,11 +126,13 @@
   const mixLabel = (l: number) => t(`speed.mix.${l}` as MessageKey);
 
   onMount(() => {
-    void listResults('speed-math').then((r) => (history = r));
-    void readSettings().then((s) => {
+    void Promise.all([listResults('speed-math'), readSettings()]).then(([r, s]) => {
+      history = r;
       pace = s.pace;
-      if (s.input !== 'auto') likelyInput = s.input;
-      showKeypad = s.input !== 'keyboard';
+      // The setup shows the best for the way answers were last entered.
+      likelyInput = s.input !== 'auto' ? s.input : (r.at(-1)?.r.im ?? likelyInput);
+      // A touch screen keeps the keypad: without it a phone has no way to answer.
+      showKeypad = s.input !== 'keyboard' || matchMedia('(pointer: coarse)').matches;
     });
     const onVisibility = () => {
       if (document.hidden && phase === 'running') pause();
@@ -136,7 +141,7 @@
     return () => {
       document.removeEventListener('visibilitychange', onVisibility);
       cancelAnimationFrame(frame);
-      clearTimeout(timer);
+      timer?.cancel();
     };
   });
 
@@ -171,15 +176,15 @@
     phase = 'countdown';
     const step = () => {
       countdown -= 1;
-      if (countdown > 0) timer = setTimeout(step, 1000);
+      if (countdown > 0) timer = later(step, 1000);
       else void begin();
     };
-    timer = setTimeout(step, 1000);
+    timer = later(step, 1000);
   }
 
   async function begin() {
     phase = 'running';
-    segmentStart = performance.now();
+    segmentStart = activeNow();
     tick_();
     await tick();
     stage?.focus();
@@ -189,14 +194,14 @@
   }
 
   function tick_() {
-    elapsed = activeMs + (performance.now() - segmentStart);
+    elapsed = activeMs + (activeNow() - segmentStart);
     frame = requestAnimationFrame(tick_);
   }
 
   async function pause() {
     if (phase !== 'running') return;
     cancelAnimationFrame(frame);
-    activeMs += performance.now() - segmentStart;
+    activeMs += activeNow() - segmentStart;
     elapsed = activeMs;
     pauses += 1;
     phase = 'paused';
@@ -207,7 +212,7 @@
   async function resume() {
     if (phase !== 'paused') return;
     phase = 'running';
-    segmentStart = performance.now();
+    segmentStart = activeNow();
     tick_();
     await tick();
     stage?.focus();
@@ -215,12 +220,20 @@
 
   function stop() {
     cancelAnimationFrame(frame);
-    clearTimeout(timer);
+    timer?.cancel();
     phase = 'intro';
   }
 
+  const holdFocus = (event: PointerEvent) => event.preventDefault();
+
   function press(key: string, input: InputMethod) {
-    if (phase !== 'running' || wrongFlash || !current) return;
+    if (phase !== 'running' || !current) return;
+    if (wrongFlash) {
+      // The next try may start before the flash is over.
+      timer?.cancel();
+      wrongFlash = false;
+      typed = '';
+    }
     if (key === 'back') {
       typed = typed.slice(0, -1);
       return;
@@ -242,7 +255,7 @@
       wrongHere += 1;
       wrongFlash = true;
       announce = t('speed.wrong');
-      timer = setTimeout(() => {
+      timer = later(() => {
         wrongFlash = false;
         typed = '';
       }, 350);
@@ -263,7 +276,7 @@
 
   async function finish() {
     cancelAnimationFrame(frame);
-    activeMs += performance.now() - segmentStart;
+    activeMs += activeNow() - segmentStart;
     elapsed = activeMs;
     const run = summarizeRun(answers, activeMs, pauses);
     const key: SheetKey = { format, count: sheet.length, input: run.input, pace };
@@ -281,6 +294,7 @@
     };
     phase = 'done';
 
+    discard = undefined;
     const result: SpeedMathResult = {
       g: 'speed-math',
       c: { f: format, n: sheet.length, l: runLevel, s: seed },
@@ -297,7 +311,11 @@
     };
     try {
       const event = await recordResult(result);
-      history = [...earlier, { id: event.id, ts: event.ts, day: event.day, r: result }];
+      const kept = earlier;
+      history = [...kept, { id: event.id, ts: event.ts, day: event.day, r: result }];
+      discard = discardable(event, (now) => {
+        history = now ? [...kept, { id: now.id, ts: now.ts, day: now.day, r: result }] : kept;
+      });
       void requestPersistence();
     } catch {
       history = earlier;
@@ -306,7 +324,7 @@
     levelChange = next > runLevel ? 'up' : next < runLevel ? 'down' : null;
     announce = `${medalText(medal)}. ${formatClock(run.activeMs)}.`;
     await tick();
-    resultHeading?.focus();
+    resultHeading?.focus({ preventScroll: true });
   }
 
   function medalText(m: Medal | null) {
@@ -322,17 +340,9 @@
 
   function onKey(event: KeyboardEvent) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
-    if (phase === 'paused' && event.key === 'Escape') {
-      event.preventDefault();
-      void resume();
-      return;
-    }
     if (phase !== 'running') return;
     const onButton = (event.target as HTMLElement | null)?.closest('button');
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      void pause();
-    } else if (/^\d$/.test(event.key)) {
+    if (/^\d$/.test(event.key)) {
       event.preventDefault();
       press(event.key, 'keyboard');
     } else if (event.key === 'Backspace') {
@@ -403,7 +413,7 @@
     </dl>
   </Setup>
 {:else if phase === 'countdown'}
-  <Countdown label={t('speed.ready')} n={countdown} />
+  <Countdown label={t('speed.ready')} n={countdown} onquit={stop} />
 {:else if phase === 'running' || phase === 'paused'}
   <Run
     icon="speed-math"
@@ -414,6 +424,7 @@
     onpause={phase === 'running' ? pause : resume}
     pauseLabel={phase === 'running' ? t('speed.pause') : t('speed.resume')}
     pauseIcon={phase === 'running' ? 'pause' : 'play'}
+    onquit={stop}
     bind:root={stage}
   >
     {#snippet side()}
@@ -434,12 +445,7 @@
       {/if}
     {/snippet}
     {#if phase === 'paused'}
-      <Paused
-        body={t('speed.paused.body')}
-        onresume={resume}
-        onstop={stop}
-        bind:heading={pauseHeading}
-      />
+      <Paused body={t('speed.paused.body')} onresume={resume} bind:heading={pauseHeading} />
     {:else}
       {#if current}
         <div
@@ -459,14 +465,30 @@
       {#if showKeypad}
         <div class="keypad" role="group" aria-label={t('speed.keypad')}>
           {#each ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as k (k)}
-            <button type="button" class="ex-key" onclick={() => press(k, 'touch')}>{k}</button>
+            <button
+              type="button"
+              class="ex-key"
+              onpointerdown={holdFocus}
+              onclick={() => press(k, 'touch')}>{k}</button
+            >
           {/each}
-          <button type="button" class="ex-key fn" onclick={() => press('back', 'touch')}
-            >{t('speed.delete')}</button
+          <button
+            type="button"
+            class="ex-key fn"
+            onpointerdown={holdFocus}
+            onclick={() => press('back', 'touch')}>{t('speed.delete')}</button
           >
-          <button type="button" class="ex-key" onclick={() => press('0', 'touch')}>0</button>
-          <button type="button" class="ex-key go" onclick={() => press('enter', 'touch')}
-            >{t('speed.enter')}</button
+          <button
+            type="button"
+            class="ex-key"
+            onpointerdown={holdFocus}
+            onclick={() => press('0', 'touch')}>0</button
+          >
+          <button
+            type="button"
+            class="ex-key go"
+            onpointerdown={holdFocus}
+            onclick={() => press('enter', 'touch')}>{t('speed.enter')}</button
           >
         </div>
       {/if}
@@ -475,6 +497,8 @@
 {:else if phase === 'done' && summary}
   {@const run = summary}
   <Result
+    uncounted={run.valid ? undefined : t('speed.invalid')}
+    {discard}
     icon="speed-math"
     title={t('game.speedMath')}
     onplan={mode === 'plan' ? () => onDone?.() : undefined}
@@ -495,11 +519,7 @@
       </p>
       {#if isBest}<BestChip />{/if}
     {/snippet}
-    {#if run.valid}
-      <p>{insightText(insight)}</p>
-    {:else}
-      <p>{t('speed.invalid')}</p>
-    {/if}
+    <p>{insightText(insight)}</p>
     {#if levelChange}
       <p>
         {t(levelChange === 'up' ? 'speed.levelUp' : 'speed.levelDown', {

@@ -1,4 +1,7 @@
 <script lang="ts">
+  import LockedButton from '../frame/LockedButton.svelte';
+  import { activeNow } from '../../lib/active-clock.ts';
+  import { discardable, type Discard } from '../../data/discard.ts';
   import { onMount, tick } from 'svelte';
   import { books, passages } from '../../content/passages/en.ts';
   import { requestPersistence } from '../../data/persist.ts';
@@ -42,6 +45,7 @@
   });
 
   type Phase = 'intro' | 'reading' | 'done';
+  let discard = $state.raw<Discard | undefined>();
   let phase = $state<Phase>('intro');
   // svelte-ignore state_referenced_locally
   let choice = $state<ReadKind>(length);
@@ -71,19 +75,37 @@
   let segmentStart = 0;
   let frame = 0;
 
+  // Pasted text stays on this device, so a reload does not lose it.
+  const OWN_KEY = 'mimynd:own-text';
+  function keepOwnText() {
+    try {
+      if (ownText) localStorage.setItem(OWN_KEY, ownText);
+      else localStorage.removeItem(OWN_KEY);
+    } catch {
+      // Without storage the text lasts as long as the page.
+    }
+  }
+
   const ownWords = $derived(countWords(ownText));
+  // Nobody reads this passage aloud faster than this.
+  const shortestMs = $derived(text ? (countWords(text.body) * 60_000) / MAX_WPM : 0);
   const best = $derived(bestWpm(history, choice));
 
   onMount(() => {
+    try {
+      ownText = localStorage.getItem(OWN_KEY) ?? '';
+    } catch {
+      // No storage: start empty.
+    }
     void listResults('read-aloud').then((r) => (history = r));
     void readSettings().then((s) => (size = s.readSize));
     const onVisibility = () => {
       if (phase !== 'reading') return;
       if (document.hidden) {
         cancelAnimationFrame(frame);
-        activeMs += performance.now() - segmentStart;
+        activeMs += activeNow() - segmentStart;
       } else {
-        segmentStart = performance.now();
+        segmentStart = activeNow();
         loop();
       }
     };
@@ -104,7 +126,7 @@
   });
 
   function loop() {
-    elapsed = activeMs + performance.now() - segmentStart;
+    elapsed = activeMs + activeNow() - segmentStart;
     frame = requestAnimationFrame(loop);
   }
 
@@ -143,16 +165,21 @@
     }
     phase = 'reading';
     activeMs = 0;
-    segmentStart = performance.now();
+    segmentStart = activeNow();
     loop();
     await tick();
-    heading?.focus();
+    heading?.focus({ preventScroll: true });
+  }
+
+  function leave() {
+    cancelAnimationFrame(frame);
+    phase = 'intro';
   }
 
   async function done() {
     if (!text) return;
     cancelAnimationFrame(frame);
-    const ms = Math.round(activeMs + performance.now() - segmentStart);
+    const ms = Math.round(activeMs + activeNow() - segmentStart);
     const words = countWords(text.body);
     const wpm = Math.round(wordsPerMinute(words, ms) * 10) / 10;
     const ok = words >= MIN_WORDS && wpm > 0 && wpm <= MAX_WPM;
@@ -167,6 +194,7 @@
       insight: readInsight(earlier, text.len, wpm),
     };
     phase = 'done';
+    discard = undefined;
     const payload: ReadAloudResult = {
       g: 'read-aloud',
       c: { p: text.id, w: words, len: text.len },
@@ -175,13 +203,17 @@
     };
     try {
       const event = await recordResult(payload);
-      history = [...earlier, { id: event.id, ts: event.ts, day: event.day, r: payload }];
+      const kept = earlier;
+      history = [...kept, { id: event.id, ts: event.ts, day: event.day, r: payload }];
+      discard = discardable(event, (now) => {
+        history = now ? [...kept, { id: now.id, ts: now.ts, day: now.day, r: payload }] : kept;
+      });
       void requestPersistence();
     } catch {
       history = earlier;
     }
     await tick();
-    resultHeading?.focus();
+    resultHeading?.focus({ preventScroll: true });
   }
 
   function resize(step: number) {
@@ -227,7 +259,12 @@
       {#if choice === 'own'}
         <div>
           <label for="ra-own" class="label mb-2 block">{t('read.own.label')}</label>
-          <textarea id="ra-own" bind:value={ownText} rows="6" class="ex-textarea"></textarea>
+          <textarea
+            id="ra-own"
+            bind:value={ownText}
+            oninput={keepOwnText}
+            rows="6"
+            class="ex-textarea"></textarea>
           <p class="ex-note">{t('read.own.count', { count: ownWords, min: MIN_WORDS })}</p>
         </div>
       {/if}
@@ -251,6 +288,7 @@
     clock={formatClock(elapsed)}
     layout="center"
     fill
+    onquit={leave}
   >
     {#snippet tools()}
       <div class="ex-sizes" role="group" aria-label={t('read.size')}>
@@ -276,12 +314,19 @@
       <p class="body" style:font-size={SIZES[size]}>{text.body}</p>
     </article>
     {#snippet action()}
-      <button type="button" class="btn-primary ex-action" onclick={done}>{t('read.done')}</button>
+      <LockedButton
+        open={elapsed >= shortestMs}
+        label={t('read.done')}
+        why={t('read.locked')}
+        onclick={done}
+      />
     {/snippet}
   </Run>
 {:else if phase === 'done' && result}
   {@const r = result}
   <Result
+    uncounted={r.ok ? undefined : t('read.invalid')}
+    {discard}
     icon="read-aloud"
     title={t('game.readAloud')}
     onplan={mode === 'plan' ? () => onDone?.() : undefined}
@@ -298,7 +343,7 @@
       </p>
       {#if r.best}<BestChip />{/if}
     {/snippet}
-    <p>{r.ok ? insightText(r.insight) : t('read.invalid')}</p>
+    <p>{insightText(r.insight)}</p>
   </Result>
 {/if}
 
@@ -322,8 +367,5 @@
     margin-top: 0.75rem;
     line-height: 1.6;
     white-space: pre-line;
-  }
-  button.btn-primary:disabled {
-    opacity: 0.5;
   }
 </style>

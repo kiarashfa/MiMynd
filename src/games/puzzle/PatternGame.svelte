@@ -8,8 +8,10 @@
     onSolved: () => void;
     onMistake: () => void;
     reveal: boolean;
+    /** The state a half-done puzzle was left in. */
+    resume?: unknown;
   }
-  let { puzzle, onSolved, onMistake, reveal }: Props = $props();
+  let { puzzle, onSolved, onMistake, reveal, resume }: Props = $props();
 
   const t = useT();
   // svelte-ignore state_referenced_locally
@@ -19,10 +21,21 @@
   let wrong = $state<boolean[]>(seqs.map(() => false));
   let rules = $state<boolean[]>(seqs.map(() => false));
   let done = $state(false);
+  let empty = $state(false);
+  // svelte-ignore state_referenced_locally
+  const left = resume as { answers: string[]; right: boolean[]; rules: boolean[] } | undefined;
+  // svelte-ignore state_referenced_locally
+  if (left) {
+    answers = [...left.answers];
+    right = [...left.right];
+    rules = [...left.rules];
+  }
 
   function check(event: SubmitEvent) {
     event.preventDefault();
     if (done || reveal) return;
+    empty = seqs.every((_, i) => right[i] || !answers[i]?.trim());
+    if (empty) return;
     let missed = false;
     right = seqs.map((s, i) => right[i] || Number(answers[i]?.trim()) === s.next);
     wrong = seqs.map((s, i) => {
@@ -38,12 +51,22 @@
     }
   }
 
-  /** A hint: names the rule of the first sequence not solved yet. */
+  export function snapshot() {
+    return $state.snapshot({ answers, right, rules });
+  }
+
+  /** Another rule to name: a row that is not solved and not yet explained. */
+  const unexplained = () => right.findIndex((r, i) => !r && !rules[i]);
+  export function canHint(): boolean {
+    return unexplained() >= 0;
+  }
+
+  /** A hint: shows the rule under the next row that needs one. */
   export function hint(): string {
-    const i = right.findIndex((r) => !r);
-    if (i < 0) return '';
+    const i = unexplained();
+    if (i < 0) return t('puzzle.pattern.noMore');
     rules = rules.map((r, k) => r || k === i);
-    return t(`puzzle.pattern.rule.${seqs[i]?.rule}` as MessageKey);
+    return t('puzzle.pattern.hinted', { n: i + 1 });
   }
 </script>
 
@@ -64,6 +87,7 @@
         <input
           id="pt-{i}"
           bind:value={answers[i]}
+          oninput={(e) => (answers[i] = e.currentTarget.value.replace(/[^\d-]/g, ''))}
           inputmode="numeric"
           autocomplete="off"
           aria-invalid={wrong[i]}
@@ -79,6 +103,9 @@
       {/if}
     </div>
   {/each}
+  {#if empty}<p class="text-sm font-bold text-memory" role="status">
+      {t('puzzle.pattern.empty')}
+    </p>{/if}
   {#if !reveal && !done}
     <button type="submit" class="btn-primary w-full">{t('puzzle.check')}</button>
   {/if}

@@ -18,7 +18,8 @@
     {@const done = practiced.has(day)}
     <li
       class={[
-        'grid size-10 place-items-center rounded-full text-sm',
+        // Seven across at any text size: a day shrinks before the row outgrows the page.
+        'grid aspect-square min-w-0 max-w-10 flex-1 place-items-center rounded-full text-sm',
         done ? 'bg-accent font-bold text-on-accent' : 'border border-line text-muted',
         day === today &&
           (onGround

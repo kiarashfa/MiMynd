@@ -1,4 +1,11 @@
 <script lang="ts">
+  import Review from '../frame/Review.svelte';
+  import Icon from '../../components/Icon.svelte';
+  import { holdClock } from '../../lib/active-clock.ts';
+  import Ask from '../frame/Ask.svelte';
+  import WordEntry from '../frame/WordEntry.svelte';
+  import { activeNow } from '../../lib/active-clock.ts';
+  import { discardable, type Discard } from '../../data/discard.ts';
   import { onMount, tick } from 'svelte';
   import { words as wordPool } from '../../content/words/en.ts';
   import { requestPersistence } from '../../data/persist.ts';
@@ -9,8 +16,9 @@
     type WordListResult,
   } from '../../data/results.ts';
   import { readSettings } from '../../data/settings.ts';
+  import { recallCounts } from '../../engine/counts.ts';
   import { formatClock, type Pace } from '../../engine/math/scoring.ts';
-  import { pickWords, scoreRecall } from '../../engine/recall.ts';
+  import { addWords, pickWords, scoreRecall } from '../../engine/recall.ts';
   import { newSeed } from '../../engine/rng.ts';
   import { SIZES, studyMs, suggestedSize, type ListSize } from '../../engine/wordlist.ts';
   import BestChip from '../frame/BestChip.svelte';
@@ -30,6 +38,8 @@
   const t = useT();
 
   type Phase = 'intro' | 'study' | 'write' | 'done';
+  let discard = $state.raw<Discard | undefined>();
+  let counted = $state(true);
   let phase = $state<Phase>('intro');
   let pace = $state<Pace>('standard');
   let history = $state<StoredResult<WordListResult>[]>([]);
@@ -38,8 +48,11 @@
   let list = $state<string[]>([]);
   let left = $state(0);
   let entry = $state('');
+  let asking = $state<'start' | 'finish' | null>(null);
   let entries = $state<string[]>([]);
+  const written = $derived(addWords(entries, entry).length);
   let found = $state<string[]>([]);
+  let extra = $state<string[]>([]);
   let isBest = $state(false);
   let seed = '';
   let frame = 0;
@@ -47,7 +60,7 @@
   let input: HTMLInputElement | undefined = $state();
 
   const suggested = $derived(
-    suggestedSize(history.map((h) => ({ size: h.r.c.n, found: h.r.m.f }))),
+    suggestedSize(history.filter((h) => h.r.ok).map((h) => ({ size: h.r.c.n, found: h.r.m.f }))),
   );
   const best = $derived(bestAt(size));
   const missed = $derived(list.filter((w) => !found.includes(w)));
@@ -99,9 +112,9 @@
     entry = '';
     phase = 'study';
     const total = studyMs(size, pace);
-    const startAt = performance.now();
+    const startAt = activeNow();
     const loop = () => {
-      left = Math.max(0, total - (performance.now() - startAt));
+      left = Math.max(0, total - (activeNow() - startAt));
       if (left === 0) {
         void write();
         return;
@@ -110,7 +123,7 @@
     };
     loop();
     await tick();
-    heading?.focus();
+    heading?.focus({ preventScroll: true });
   }
 
   async function write() {
@@ -120,38 +133,57 @@
     input?.focus();
   }
 
-  function add(event: SubmitEvent) {
-    event.preventDefault();
-    const word = entry.trim();
-    if (word) entries = [...entries, word];
-    entry = '';
+  /** Ending study early asks first while much of the time is left. */
+  function ready() {
+    if (left <= studyMs(size, pace) / 2) {
+      void write();
+      return;
+    }
+    holdClock(true);
+    asking = 'start';
+  }
+
+  function answer(go: boolean) {
+    const what = asking;
+    asking = null;
+    holdClock(false);
+    if (what === 'start' && go) void write();
+    else if (what === 'finish' && go) void finish();
+    else input?.focus();
   }
 
   async function finish() {
-    const word = entry.trim();
-    if (word) entries = [...entries, word];
+    entries = addWords(entries, entry);
     entry = '';
     const score = scoreRecall(list, entries);
     found = score.found;
+    extra = score.extra;
     const before = bestAt(size);
-    isBest = before !== undefined && found.length > before;
+    const ok = recallCounts(found.length);
+    counted = ok;
+    isBest = ok && before !== undefined && found.length > before;
+    discard = undefined;
     const result: WordListResult = {
       g: 'word-list',
       c: { n: list.length, s: seed },
       m: { f: found.length, x: score.extra.length },
       pace,
-      ok: true,
+      ok,
     };
     phase = 'done';
     try {
       const event = await recordResult(result);
-      history = [...history, { id: event.id, ts: event.ts, day: event.day, r: result }];
+      const kept = history;
+      history = [...kept, { id: event.id, ts: event.ts, day: event.day, r: result }];
+      discard = discardable(event, (now) => {
+        history = now ? [...kept, { id: now.id, ts: now.ts, day: now.day, r: result }] : kept;
+      });
       void requestPersistence();
     } catch {
       // The result still shows; it is only not saved.
     }
     await tick();
-    heading?.focus();
+    heading?.focus({ preventScroll: true });
   }
 
   function stop() {
@@ -213,9 +245,7 @@
     tone="memory"
     clock={pace === 'standard' ? formatClock(left + 999) : undefined}
     layout="center"
-    onpause={stop}
-    pauseLabel={t('speed.stop')}
-    pauseIcon="close"
+    onquit={stop}
   >
     {#snippet head()}
       <div class="ex-q">
@@ -226,7 +256,7 @@
       {#each list as word (word)}<li>{word}</li>{/each}
     </ul>
     {#snippet action()}
-      <button type="button" class="btn-primary ex-action" onclick={write}>{t('words.ready')}</button
+      <button type="button" class="btn-primary ex-action" onclick={ready}>{t('words.ready')}</button
       >
     {/snippet}
   </Run>
@@ -236,37 +266,23 @@
     title={t('game.wordList')}
     tone="memory"
     count={t('check.recall.count', { count: entries.length })}
+    onquit={stop}
     layout="center"
   >
+    {#snippet tools()}
+      <button type="button" class="ex-pause ex-finish" onclick={() => (asking = 'finish')}>
+        <Icon name="check" />{t('words.finish')}
+      </button>
+    {/snippet}
     {#snippet head()}
       <div class="ex-q"><h2>{t('words.write')}</h2></div>
     {/snippet}
-    <form class="ex-inline" onsubmit={add}>
-      <label for="wl-word" class="sr-only">{t('check.recall.word')}</label>
-      <input
-        id="wl-word"
-        bind:this={input}
-        bind:value={entry}
-        autocomplete="off"
-        autocapitalize="off"
-        spellcheck="false"
-        class="ex-input"
-      />
-      <button type="submit" class="btn-secondary">{t('check.recall.add')}</button>
-    </form>
-    {#if entries.length}
-      <ul class="ex-wordlist">
-        {#each entries as e, i (i)}<li>{e}</li>{/each}
-      </ul>
-    {/if}
-    {#snippet action()}
-      <button type="button" class="btn-primary ex-action" onclick={finish}
-        >{t('check.recall.finish')}</button
-      >
-    {/snippet}
+    <WordEntry id="wl-word" bind:entry bind:entries bind:input />
   </Run>
 {:else}
   <Result
+    uncounted={counted ? undefined : t('words.invalid')}
+    {discard}
     icon="word-list"
     title={t('game.wordList')}
     tone="memory"
@@ -284,16 +300,49 @@
       </h2>
       {#if isBest}<BestChip />{/if}
     {/snippet}
-    {#if missed.length}
-      <div class="missed">
-        <h3 class="label">{t('words.missed')}</h3>
-        <ul class="ex-wordlist">
-          {#each missed as w (w)}<li>{w}</li>{/each}
-        </ul>
-      </div>
-    {/if}
     <p>{suggested > list.length ? t('words.grow', { count: suggested }) : t('words.keep')}</p>
+    {#snippet review()}
+      <Review
+        title={t('review.words')}
+        groups={[
+          {
+            label: t('words.missed'),
+            items: missed.map((w) => ({ id: w, name: w, state: 'wrong' })),
+          },
+          {
+            label: t('review.remembered'),
+            items: found.map((w) => ({ id: w, name: w, state: 'right' })),
+          },
+          {
+            label: t('words.extra'),
+            items: extra.map((w, i) => ({ id: `x${i}`, name: w, state: 'extra' })),
+          },
+        ]}
+      />
+    {/snippet}
   </Result>
+{/if}
+
+{#if asking === 'start'}
+  <Ask
+    icon="word-list"
+    title={t('words.start.title')}
+    body={t('words.start.body')}
+    safe={t('words.start.stay')}
+    act={t('words.start.go')}
+    onsafe={() => answer(false)}
+    onact={() => answer(true)}
+  />
+{:else if asking === 'finish'}
+  <Ask
+    icon="check"
+    title={t('words.finish.title', { count: written })}
+    body={t('words.finish.body')}
+    safe={t('words.finish.stay')}
+    act={t('words.finish.go')}
+    onsafe={() => answer(false)}
+    onact={() => answer(true)}
+  />
 {/if}
 
 <style>
@@ -308,9 +357,5 @@
     .words {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-  }
-  .missed {
-    display: grid;
-    gap: 0.5rem;
   }
 </style>

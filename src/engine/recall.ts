@@ -88,3 +88,16 @@ export function pickWords(
   }
   return bag.slice(0, count);
 }
+
+/** `entries` with what was just typed: several words at once are split, repeats are dropped. */
+export function addWords(entries: readonly string[], typed: string): string[] {
+  const out = [...entries];
+  const seen = new Set(out.map(normalize));
+  for (const word of typed.split(/[\s,;]+/)) {
+    const key = normalize(word);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(word);
+  }
+  return out;
+}

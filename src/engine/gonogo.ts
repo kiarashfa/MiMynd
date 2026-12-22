@@ -96,6 +96,6 @@ export function scoreGoNoGo(
     falseAlarms,
     medianRt,
     accuracy: trials.length ? (hits + correctStops) / trials.length : 0,
-    valid: hits >= goCount / 2,
+    valid: hits >= goCount / 2 && falseAlarms <= (trials.length - goCount) / 2,
   };
 }

@@ -28,7 +28,8 @@ test('the service worker precaches the app, which then loads offline', async ({
     ['practice/', 'Practice'],
     ['puzzle/', 'Daily puzzle'],
     ['progress/', 'Progress'],
-    ['user/', 'You'],
+    // A first visit: the welcome stands in for the page title once the page has started.
+    ['user/', 'Welcome to MiMynd'],
     ['learn/', 'Learn'],
     ['about/', 'About MiMynd'],
   ]) {

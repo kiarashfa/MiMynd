@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { activeNow, later, type Later } from '../../lib/active-clock.ts';
+  import { discardable, type Discard } from '../../data/discard.ts';
   import { onMount, tick } from 'svelte';
   import { requestPersistence } from '../../data/persist.ts';
   import {
@@ -9,9 +11,18 @@
   } from '../../data/results.ts';
   import { readSettings } from '../../data/settings.ts';
   import { moveOnBoard } from '../../lib/board-keys.ts';
+  import { trailCounts } from '../../engine/counts.ts';
   import { formatClock, type Pace } from '../../engine/math/scoring.ts';
   import { newSeed } from '../../engine/rng.ts';
-  import { makeTrail, tapTrail, type Node, type Part, type Trail } from '../../engine/trails.ts';
+  import {
+    A_COUNT,
+    B_NUMBERS,
+    makeTrail,
+    tapTrail,
+    type Node,
+    type Part,
+    type Trail,
+  } from '../../engine/trails.ts';
   import BestChip from '../frame/BestChip.svelte';
   import Countdown from '../frame/Countdown.svelte';
   import Interlude from '../frame/Interlude.svelte';
@@ -31,6 +42,8 @@
   const t = useT();
 
   type Phase = 'intro' | 'countdown' | 'running' | 'switch' | 'done';
+  let discard = $state.raw<Discard | undefined>();
+  let counted = $state(true);
   let phase = $state<Phase>('intro');
   let pace = $state<Pace>('standard');
   let history = $state<StoredResult<TrailResult>[]>([]);
@@ -48,7 +61,7 @@
   let frame = 0;
   let touches = 0;
   let keys = 0;
-  let timers: ReturnType<typeof setTimeout>[] = [];
+  let timers: Later[] = [];
   let heading: HTMLElement | undefined = $state();
   let board: HTMLElement | undefined = $state();
 
@@ -67,7 +80,7 @@
     void readSettings().then((s) => (pace = s.pace));
     return () => {
       cancelAnimationFrame(frame);
-      for (const id of timers) clearTimeout(id);
+      for (const id of timers) id.cancel();
     };
   });
 
@@ -105,17 +118,17 @@
     phase = 'countdown';
     const tickDown = () => {
       countdown -= 1;
-      if (countdown > 0) timers.push(setTimeout(tickDown, 1000));
+      if (countdown > 0) timers.push(later(tickDown, 1000));
       else void go();
     };
-    timers.push(setTimeout(tickDown, 1000));
+    timers.push(later(tickDown, 1000));
   }
 
   async function go() {
     phase = 'running';
-    startAt = performance.now();
+    startAt = activeNow();
     const loop = () => {
-      elapsed = performance.now() - startAt;
+      elapsed = activeNow() - startAt;
       frame = requestAnimationFrame(loop);
     };
     loop();
@@ -133,7 +146,7 @@
       errors = { ...errors, [key]: errors[key] + 1 };
       wrong = node.id;
       announce = t('trail.wrong');
-      timers.push(setTimeout(() => (wrong = null), 400));
+      timers.push(later(() => (wrong = null), 400));
       return;
     }
     step = next.step;
@@ -144,48 +157,61 @@
   async function partDone() {
     if (!trail) return;
     cancelAnimationFrame(frame);
-    const ms = Math.round(performance.now() - startAt);
+    const ms = Math.round(activeNow() - startAt);
     const part = trail.part;
     times = { ...times, [part === 'A' ? 'a' : 'b']: ms };
     if (part === 'A' && parts.includes('B')) {
       phase = 'switch';
       await tick();
-      heading?.focus();
+      heading?.focus({ preventScroll: true });
       return;
     }
     await finish();
   }
 
   async function finish() {
+    const ok = trailCounts(
+      parts.map((p) => ({
+        ms: times[p === 'A' ? 'a' : 'b'] ?? 0,
+        errors: errors[p === 'A' ? 'a' : 'b'],
+        nodes: p === 'A' ? A_COUNT : B_NUMBERS * 2,
+      })),
+    );
+    counted = ok;
     newBest = parts.filter((p) => {
       const key = p === 'A' ? 'a' : 'b';
       const before = bestOf(key);
       const now = times[key];
-      return before !== undefined && now !== undefined && now < before;
+      return ok && before !== undefined && now !== undefined && now < before;
     });
+    discard = undefined;
     const result: TrailResult = {
       g: 'trail-making',
       c: { s: seed, p: quick ? 'A' : 'AB' },
       m: { ...times, ea: errors.a, eb: errors.b },
       im: touches > keys ? 'touch' : 'keyboard',
       pace,
-      ok: true,
+      ok,
     };
     phase = 'done';
     try {
       const event = await recordResult(result);
-      history = [...history, { id: event.id, ts: event.ts, day: event.day, r: result }];
+      const kept = history;
+      history = [...kept, { id: event.id, ts: event.ts, day: event.day, r: result }];
+      discard = discardable(event, (now) => {
+        history = now ? [...kept, { id: now.id, ts: now.ts, day: now.day, r: result }] : kept;
+      });
       void requestPersistence();
     } catch {
       // The result still shows; it is only not saved.
     }
     await tick();
-    heading?.focus();
+    heading?.focus({ preventScroll: true });
   }
 
   function stop() {
     cancelAnimationFrame(frame);
-    for (const id of timers) clearTimeout(id);
+    for (const id of timers) id.cancel();
     phase = 'intro';
   }
 
@@ -242,9 +268,14 @@
     </dl>
   </Setup>
 {:else if phase === 'countdown' && trail}
-  <Countdown label={t(trail.part === 'A' ? 'trail.partA' : 'trail.partB')} n={countdown} />
+  <Countdown
+    label={t(trail.part === 'A' ? 'trail.partA' : 'trail.partB')}
+    n={countdown}
+    onquit={stop}
+  />
 {:else if phase === 'switch'}
   <Interlude
+    onquit={stop}
     icon="trail-making"
     title={t('trail.switch.title')}
     body={t('trail.partB.how')}
@@ -262,9 +293,7 @@
     clock={pace === 'standard' ? formatClock(elapsed) : undefined}
     count={t('speed.progress', { n: step, total: trail.order.length })}
     progress={step / trail.order.length}
-    onpause={stop}
-    pauseLabel={t('speed.stop')}
-    pauseIcon="close"
+    onquit={stop}
   >
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <div
@@ -297,6 +326,8 @@
   </Run>
 {:else if phase === 'done'}
   <Result
+    uncounted={counted ? undefined : t('trail.invalid')}
+    {discard}
     icon="trail-making"
     title={t('game.trailMaking')}
     onplan={mode === 'plan' ? () => onDone?.() : undefined}
@@ -364,7 +395,7 @@
     position: absolute;
     display: grid;
     width: 13%;
-    min-width: 3rem;
+    min-width: 44px;
     aspect-ratio: 1;
     place-items: center;
     translate: -50% -50%;

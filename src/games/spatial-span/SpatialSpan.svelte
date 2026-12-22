@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { later, type Later } from '../../lib/active-clock.ts';
+  import { discardable, type Discard } from '../../data/discard.ts';
   import { onMount, tick } from 'svelte';
   import { requestPersistence } from '../../data/persist.ts';
   import {
@@ -8,6 +10,7 @@
     type StoredResult,
   } from '../../data/results.ts';
   import { readSettings } from '../../data/settings.ts';
+  import { spanCounts } from '../../engine/counts.ts';
   import type { Pace } from '../../engine/math/scoring.ts';
   import { newSeed } from '../../engine/rng.ts';
   import {
@@ -40,6 +43,8 @@
   const t = useT();
 
   type Phase = 'intro' | 'show' | 'answer' | 'feedback' | 'switch' | 'done';
+  let discard = $state.raw<Discard | undefined>();
+  let counted = $state(true);
   let phase = $state<Phase>('intro');
   let pace = $state<Pace>('standard');
   let history = $state<StoredResult<SpatialSpanResult>[]>([]);
@@ -55,7 +60,7 @@
   let seed = '';
   let touches = 0;
   let keys = 0;
-  let timers: ReturnType<typeof setTimeout>[] = [];
+  let timers: Later[] = [];
   let heading: HTMLElement | undefined = $state();
   let boardEl: HTMLElement | undefined = $state();
 
@@ -76,7 +81,7 @@
   });
 
   $effect(() => {
-    const on = phase === 'show' || phase === 'answer' || phase === 'feedback';
+    const on = phase === 'show' || phase === 'answer' || phase === 'feedback' || phase === 'switch';
     if (on) document.body.dataset['focus'] = '';
     else delete document.body.dataset['focus'];
     return () => {
@@ -85,7 +90,7 @@
   });
 
   function clearTimers() {
-    for (const id of timers) clearTimeout(id);
+    for (const id of timers) id.cancel();
     timers = [];
   }
 
@@ -103,6 +108,7 @@
   }
 
   async function nextSequence() {
+    early = false;
     sequence = sequenceFor(run.length, `${seed}:${run.direction}`, run.step);
     taps = [];
     phase = 'show';
@@ -119,15 +125,15 @@
     sequence.forEach((block, i) => {
       const at = 700 + i * (on + off);
       timers.push(
-        setTimeout(() => {
+        later(() => {
           lit = block;
           announce = t('span.block', { n: block + 1 });
         }, at),
       );
-      timers.push(setTimeout(() => (lit = -1), at + on));
+      timers.push(later(() => (lit = -1), at + on));
     });
     timers.push(
-      setTimeout(
+      later(
         () => {
           phase = 'answer';
           announce = t(run.direction === 'f' ? 'span.turn.f' : 'span.turn.b');
@@ -137,13 +143,17 @@
     );
   }
 
+  // A tap while the blocks still light up.
+  let early = $state(false);
+
   function tap(block: number, event: MouseEvent) {
-    if (phase !== 'answer') return;
+    if (phase === 'show') early = true;
+    if (phase !== 'answer' || taps.includes(block)) return;
     if (event.detail === 0) keys += 1;
     else touches += 1;
     taps = [...taps, block];
     flash = block;
-    timers.push(setTimeout(() => (flash = -1), 200));
+    timers.push(later(() => (flash = -1), 200));
     const target = expected(sequence, run.direction);
     const right = onTrack(target, taps);
     if (right && taps.length < target.length) return;
@@ -155,7 +165,7 @@
     run = advance(run, right);
     phase = 'feedback';
     announce = right ? t('span.right') : t('span.miss');
-    await new Promise((done) => timers.push(setTimeout(done, 900)));
+    await new Promise<void>((done) => timers.push(later(done, 900)));
     if (!run.done) {
       await nextSequence();
       return;
@@ -165,7 +175,7 @@
     if (i + 1 < directions.length) {
       phase = 'switch';
       await tick();
-      heading?.focus();
+      heading?.focus({ preventScroll: true });
       return;
     }
     await finish();
@@ -178,24 +188,30 @@
       const now = spans[d];
       return before !== undefined && now !== undefined && now > before;
     });
+    counted = spanCounts(spans.f, spans.b);
+    discard = undefined;
     const result: SpatialSpanResult = {
       g: 'spatial-span',
       c: { s: seed, d: quick ? 'f' : 'fb' },
       m: { ...spans },
       im: touches > keys ? 'touch' : 'keyboard',
       pace,
-      ok: true,
+      ok: counted,
     };
     phase = 'done';
     try {
       const event = await recordResult(result);
-      history = [...history, { id: event.id, ts: event.ts, day: event.day, r: result }];
+      const kept = history;
+      history = [...kept, { id: event.id, ts: event.ts, day: event.day, r: result }];
+      discard = discardable(event, (now) => {
+        history = now ? [...kept, { id: now.id, ts: now.ts, day: now.day, r: result }] : kept;
+      });
       void requestPersistence();
     } catch {
       // The result still shows; it is only not saved.
     }
     await tick();
-    heading?.focus();
+    heading?.focus({ preventScroll: true });
   }
 
   function stop() {
@@ -259,6 +275,7 @@
   </Setup>
 {:else if phase === 'switch'}
   <Interlude
+    onquit={stop}
     icon="spatial-span"
     tone="memory"
     title={t('span.switch.title')}
@@ -269,6 +286,8 @@
   />
 {:else if phase === 'done'}
   <Result
+    uncounted={counted ? undefined : t('span.invalid')}
+    {discard}
     icon="spatial-span"
     title={t('game.spatialSpan')}
     tone="memory"
@@ -301,12 +320,12 @@
     label={t(run.direction === 'f' ? 'span.forward' : 'span.backward')}
     tone="memory"
     count={t('span.length', { count: run.length })}
-    onpause={stop}
-    pauseLabel={t('speed.stop')}
-    pauseIcon="close"
+    onquit={stop}
   >
     <p class="status" aria-hidden="true">
-      {#if phase === 'show'}{t('span.watching')}{:else if phase === 'answer'}{t(
+      {#if phase === 'show'}{t(
+          early ? 'span.wait' : 'span.watching',
+        )}{:else if phase === 'answer'}{t(
           run.direction === 'f' ? 'span.turn.f' : 'span.turn.b',
         )}{:else}<span class={lastRight ? 'text-accent' : 'text-memory'}
           >{lastRight ? t('span.right') : t('span.miss')}</span

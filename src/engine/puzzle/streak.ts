@@ -2,9 +2,30 @@
 
 import { recentDays } from './daily.ts';
 
-/** Days, newest last, that count: the puzzle of that date solved on that date. */
-export function solvedOnTheDay(list: readonly { day: string; d: string; ok: boolean }[]): string[] {
-  return [...new Set(list.filter((x) => x.ok && x.d === x.day).map((x) => x.d))].sort();
+/** A solve with more hints than this still shows as solved but does not extend the run. */
+export const HINTS_THAT_COUNT = 3;
+
+export interface Solve {
+  /** The day it was finished. */
+  day: string;
+  /** The puzzle's date. */
+  d: string;
+  ok: boolean;
+  /** Hints used. */
+  h?: number;
+  /** The day it was begun, when that differs: a puzzle finished after midnight still counts. */
+  began?: string;
+}
+
+/** Days, newest last, that count: the puzzle of that date solved on that date without leaning on hints. */
+export function solvedOnTheDay(list: readonly Solve[]): string[] {
+  return [
+    ...new Set(
+      list
+        .filter((x) => x.ok && (x.h ?? 0) <= HINTS_THAT_COUNT && (x.d === x.day || x.d === x.began))
+        .map((x) => x.d),
+    ),
+  ].sort();
 }
 
 /** The current run up to today (a run still counts until today's puzzle is missed). */

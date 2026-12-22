@@ -1,9 +1,12 @@
 <script lang="ts">
-  let { label, n }: { label: string; n: number } = $props();
+  import Quit from './Quit.svelte';
+
+  let { label, n, onquit }: { label: string; n: number; onquit: () => void } = $props();
 </script>
 
-<section class="ex-countdown" aria-live="assertive">
-  <div>
+<section class="ex-countdown">
+  <Quit onleave={onquit} corner />
+  <div aria-live="assertive">
     <p>{label}</p>
     <p class="ex-countdown-n">{n}</p>
   </div>

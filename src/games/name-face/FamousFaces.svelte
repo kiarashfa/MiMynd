@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Review from '../frame/Review.svelte';
+  import { discardable, type Discard } from '../../data/discard.ts';
   import { onMount, tick } from 'svelte';
   import people from '../../content/people/tmdb.json';
   import { requestPersistence } from '../../data/persist.ts';
@@ -18,10 +20,12 @@
     type Person,
     type Tier,
   } from '../../engine/famous.ts';
+  import { recallCounts } from '../../engine/counts.ts';
   import type { Pace } from '../../engine/math/scoring.ts';
   import { newSeed } from '../../engine/rng.ts';
   import BestChip from '../frame/BestChip.svelte';
   import Result from '../frame/Result.svelte';
+  import Quit from '../frame/Quit.svelte';
   import Run from '../frame/Run.svelte';
   import Setup from '../frame/Setup.svelte';
   import { useT } from '../../i18n/index.ts';
@@ -41,6 +45,8 @@
   const base = import.meta.env.BASE_URL;
 
   type Phase = 'intro' | 'loading' | 'quiz' | 'feedback' | 'done';
+  let discard = $state.raw<Discard | undefined>();
+  let counted = $state(true);
   let phase = $state<Phase>('intro');
   let pace = $state<Pace>('standard');
   let history = $state<StoredResult<NameFaceResult>[]>([]);
@@ -63,7 +69,12 @@
 
   const famous = $derived(history.filter((h) => h.r.c.m === 'recall'));
   const suggested = $derived(
-    suggestedTier(famous.map((h) => ({ tier: h.r.c.tr ?? 1, found: h.r.m.f, size: h.r.c.n }))),
+    suggestedTier(
+      famous
+        .filter((h) => h.r.ok)
+        // People the player did not know are left out of the score.
+        .map((h) => ({ tier: h.r.c.tr ?? 1, found: h.r.m.f, size: h.r.c.n - (h.r.m.u ?? 0) })),
+    ),
   );
   const asked = $derived(round?.people[index]);
 
@@ -117,6 +128,7 @@
     round = buildFamousRound(PEOPLE, tier, ROUND_SIZE, seed, avoid);
     index = 0;
     found = foundTyped = unknown = 0;
+    said = {};
     noConnection = false;
     phase = 'loading';
     if (!(await preload(round.people.map((p) => `${PHOTO}${p.path}`)))) {
@@ -132,12 +144,16 @@
     typed = '';
     phase = 'quiz';
     await tick();
-    heading?.focus();
+    heading?.focus({ preventScroll: true });
   }
 
-  async function answer(result: 'right' | 'wrong' | 'unknown', byTyping = false) {
+  /** What was answered for each person, for the summary (not saved). */
+  let said = $state<Record<number, { name: string; result: 'right' | 'wrong' | 'unknown' }>>({});
+
+  async function answer(result: 'right' | 'wrong' | 'unknown', byTyping = false, name = '') {
     if (!asked || phase !== 'quiz') return;
     outcome = result;
+    said[index] = { name, result };
     if (result === 'right') {
       found += 1;
       if (byTyping) foundTyped += 1;
@@ -153,12 +169,13 @@
   }
 
   function pick(name: string) {
-    if (asked) void answer(name === asked.name ? 'right' : 'wrong');
+    if (asked) void answer(name === asked.name ? 'right' : 'wrong', false, name);
   }
 
   function submitTyped(event: SubmitEvent) {
     event.preventDefault();
-    if (asked && typed.trim()) void answer(typedName(asked.name, typed) ? 'right' : 'wrong', true);
+    if (asked && typed.trim())
+      void answer(typedName(asked.name, typed) ? 'right' : 'wrong', true, typed.trim());
   }
 
   async function next() {
@@ -169,7 +186,10 @@
       return;
     }
     const before = famous.filter((h) => h.r.ok && (h.r.c.tr ?? 1) === tier && h.r.pace === pace);
-    isBest = before.length > 0 && found > Math.max(...before.map((h) => h.r.m.f));
+    const ok = recallCounts(found);
+    counted = ok;
+    isBest = ok && before.length > 0 && found > Math.max(...before.map((h) => h.r.m.f));
+    discard = undefined;
     const result: NameFaceResult = {
       g: 'name-face',
       c: {
@@ -181,18 +201,22 @@
       },
       m: { f: found, ty: foundTyped, u: unknown },
       pace,
-      ok: true,
+      ok,
     };
     phase = 'done';
     try {
       const event = await recordResult(result);
-      history = [...history, { id: event.id, ts: event.ts, day: event.day, r: result }];
+      const kept = history;
+      history = [...kept, { id: event.id, ts: event.ts, day: event.day, r: result }];
+      discard = discardable(event, (now) => {
+        history = now ? [...kept, { id: now.id, ts: now.ts, day: now.day, r: result }] : kept;
+      });
       void requestPersistence();
     } catch {
       // The result still shows; it is only not saved.
     }
     await tick();
-    heading?.focus();
+    heading?.focus({ preventScroll: true });
   }
 
   async function typeInstead() {
@@ -259,6 +283,7 @@
   </Setup>
 {:else if phase === 'loading'}
   <section class="ex-loading" aria-live="polite">
+    <Quit onleave={() => (phase = 'intro')} corner />
     <p>{t('pics.loading')}</p>
   </section>
 {:else if (phase === 'quiz' || phase === 'feedback') && round && asked}
@@ -269,9 +294,7 @@
     tone="memory"
     count={t('nf.quizStep', { n: index + 1, total: r.people.length })}
     progress={index / r.people.length}
-    onpause={() => (phase = 'intro')}
-    pauseLabel={t('speed.stop')}
-    pauseIcon="close"
+    onquit={() => (phase = 'intro')}
   >
     {#snippet head()}
       <div class="ex-q">
@@ -296,9 +319,11 @@
           ? t('nf.right', { name: asked.name })
           : t('nf.wrong', { name: asked.name })}
       </p>
-      <button type="button" bind:this={nextButton} class="btn-primary ex-action" onclick={next}
-        >{index + 1 < r.people.length ? t('nf.nextFace') : t('nf.finish')}</button
-      >
+      {#key index}
+        <button type="button" bind:this={nextButton} class="btn-primary ex-action" onclick={next}
+          >{index + 1 < r.people.length ? t('nf.nextFace') : t('nf.finish')}</button
+        >
+      {/key}
     {:else if typing}
       <form class="ex-inline" onsubmit={submitTyped}>
         <label for="ff-name" class="sr-only">{t('nf.typeLabel')}</label>
@@ -308,11 +333,15 @@
           bind:value={typed}
           autocomplete="off"
           autocapitalize="words"
+          autocorrect="off"
           spellcheck="false"
           class="ex-input"
         />
         <button type="submit" class="btn-secondary">{t('nf.check')}</button>
       </form>
+      <button type="button" class="ex-quiet" onclick={() => (typing = false)}>
+        {t('nf.choicesAgain')}
+      </button>
     {:else}
       <div class="ex-picks" role="group" aria-label={t('nf.choices')}>
         {#each r.choices[index] ?? [] as name, i (name)}
@@ -330,6 +359,8 @@
 {:else if phase === 'done' && round}
   {@const r = round}
   <Result
+    uncounted={counted ? undefined : t('nf.invalid')}
+    {discard}
     icon="name-face"
     title={t('game.nameFace')}
     tone="memory"
@@ -341,7 +372,7 @@
       <h2 id="ff-result" bind:this={heading} tabindex="-1" class="ex-big">
         <span class="sr-only">{t('nf.result')}: </span>{t('words.score', {
           n: found,
-          total: r.people.length,
+          total: r.people.length - unknown,
         })}
       </h2>
       {#if unknown}
@@ -351,6 +382,30 @@
     {/snippet}
     <p>{suggested > tier ? t('nf.famous.grow', { n: suggested }) : t('nf.famous.keep')}</p>
     {@render credit()}
+    {#snippet review()}
+      <Review
+        title={t('review.faces')}
+        groups={[
+          {
+            items: r.people.map((person, i) => ({
+              id: String(i),
+              name: person.name,
+              state: said[i]?.result === 'right' ? 'right' : 'wrong',
+              note:
+                said[i]?.result === 'right'
+                  ? t('review.right')
+                  : said[i]?.result === 'unknown'
+                    ? t('review.unknown')
+                    : t('review.said', { name: said[i]?.name ?? '' }),
+            })),
+          },
+        ]}
+      >
+        {#snippet media(id)}
+          <img class="thumb photo" src="{PHOTO}{r.people[Number(id)]?.path}" alt="" />
+        {/snippet}
+      </Review>
+    {/snippet}
   </Result>
 {/if}
 
