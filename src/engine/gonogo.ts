@@ -27,9 +27,10 @@ export function generateTrials(
   seed: string,
   count: number = TRIALS,
   pace: 'standard' | 'relaxed' = 'standard',
+  share: number = STOP_SHARE,
 ): Trial[] {
   const r = createRng(`gonogo:v1:${count}:${seed}`);
-  const stops = Math.round(count * STOP_SHARE);
+  const stops = Math.round(count * share);
   const { gapMin, gapMax } = timing(pace);
   for (let attempt = 0; ; attempt++) {
     const slots = Array.from({ length: count - 3 }, (_, i) => i + 3);

@@ -325,7 +325,7 @@
                   {#if medal}<span class="medal {medal}" aria-hidden="true"></span><span
                       class="sr-only">{t(`speed.medal.${medal}`)}</span
                     >{/if}
-                  {h.r.ok ? resultFigure(h.r) : t('progress.notCounted')}
+                  {h.r.ok ? resultFigure(h.r) : t(h.r.c.cu ? 'custom.chip' : 'progress.notCounted')}
                 </b>
               {/if}
             </li>

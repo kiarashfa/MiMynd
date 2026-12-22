@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { createCustom } from '../frame/custom.svelte.ts';
   import { activeNow, later, type Later } from '../../lib/active-clock.ts';
   import { discardable, type Discard } from '../../data/discard.ts';
   import { onMount, tick } from 'svelte';
@@ -52,6 +53,28 @@
 
   type Phase = 'intro' | 'countdown' | 'running' | 'done';
   let discard = $state.raw<Discard | undefined>();
+  /** Set while a practice round runs: the hand-set choices in words. */
+  let practice = $state<string | undefined>();
+
+  const custom = createCustom(
+    () => mode === 'plan',
+    () => [
+      {
+        key: 'level',
+        label: t('opt.level'),
+        auto: suggested,
+        choices: [1, 2, 3].map((n) => ({ value: n, label: String(n) })),
+        say: (v) => t('opt.level.say', { n: String(v) }),
+      },
+      {
+        key: 'boards',
+        label: t('opt.boards'),
+        auto: TRIALS,
+        choices: [8, 12, 20].map((n) => ({ value: n, label: String(n) })),
+        say: (v) => t('opt.boards.say', { n: String(v) }),
+      },
+    ],
+  );
   let counted = $state(true);
   let phase = $state<Phase>('intro');
   let pace = $state<Pace>('standard');
@@ -106,8 +129,10 @@
 
   function start() {
     seed = newSeed();
-    level = quick ? 1 : suggested;
-    trials = makeTrials(level, seed, quick ? QUICK_TRIALS : TRIALS);
+    practice = custom.changed ? custom.summary : undefined;
+    level = quick ? 1 : ((custom.value<number>('level') as SearchLevel | undefined) ?? suggested);
+    const boards = custom.value<number>('boards') ?? (quick ? QUICK_TRIALS : TRIALS);
+    trials = makeTrials(level, seed, boards);
     index = 0;
     times = [];
     wrongs = [];
@@ -164,13 +189,18 @@
     const s = scoreSearch(times, wrongs);
     const before = bestAt(level);
     score = s;
-    const ok = searchCounts(s.firstTry);
+    const ok = practice === undefined && searchCounts(s.firstTry);
     counted = ok;
     isBest = ok && before !== undefined && s.medianMs < before;
     discard = undefined;
     const result: SearchResult = {
       g: 'visual-search',
-      c: { l: level, n: trials.length, s: seed },
+      c: {
+        l: level,
+        n: trials.length,
+        s: seed,
+        ...(practice !== undefined ? { cu: 1 as const } : {}),
+      },
       m: { ms: s.medianMs, ft: Math.round(s.firstTry * 1000) / 1000, w: s.wrong },
       im: touches > keys ? 'touch' : 'keyboard',
       pace,
@@ -215,6 +245,7 @@
     back={mode === 'free'}
     startLabel={t('nback.start')}
     onstart={start}
+    {custom}
   >
     <div class="ex-example rings">
       <span class="gapring target">{@render ring('up', '4rem')}</span>
@@ -226,7 +257,7 @@
       {/each}
       <p class="text-muted">{t('search.others')}</p>
     </div>
-    <dl class="ex-facts">
+    <dl class="ex-facts" hidden={custom.changed}>
       <div>
         <dt>{t('nback.level')}</dt>
         <dd>
@@ -293,7 +324,8 @@
 {:else if phase === 'done' && score}
   {@const result = score}
   <Result
-    uncounted={counted ? undefined : t('search.invalid')}
+    uncounted={counted || practice !== undefined ? undefined : t('search.invalid')}
+    {practice}
     {discard}
     icon="visual-search"
     title={t('game.visualSearch')}

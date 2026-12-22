@@ -1468,3 +1468,114 @@
     min-width: 12rem;
   }
 }
+
+@layer components {
+  /* ---------- Advanced options ---------- */
+  .ex-customize {
+    display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
+    min-height: 3rem;
+    width: 100%;
+    align-items: center;
+    gap: 0.75rem;
+    border-top: 1px solid var(--line);
+    padding-top: 0.5rem;
+    font-weight: 700;
+    text-align: start;
+  }
+  .ex-customize .icon {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .ex-customize-state {
+    margin-inline-start: auto;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .ex-customize-state.changed {
+    color: var(--accent);
+  }
+  .ex-practice {
+    display: grid;
+    justify-items: start;
+    gap: 0.25rem;
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-control);
+    background: var(--ground);
+  }
+  .ex-practice span {
+    color: var(--muted);
+  }
+  .ex-sheet {
+    overflow-y: auto;
+  }
+  .ex-sheet-body {
+    display: grid;
+    gap: 1rem;
+    padding: 1.5rem 1.25rem 1.25rem;
+  }
+  .ex-sheet-body h2 {
+    font-size: 1.375rem;
+    font-weight: 800;
+  }
+  .ex-sheet fieldset {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  /* Equal tiles: a last row may be partly empty, no tile stretches to fill it. */
+  .ex-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--tile, 3.5rem)), 1fr));
+    gap: 0.5rem;
+  }
+  .ex-option span {
+    display: flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding-inline: 0.75rem;
+    border-radius: var(--radius-control);
+    background: var(--surface-2);
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .ex-option.on span {
+    background: var(--tint);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  .ex-option .icon {
+    width: 1rem;
+    height: 1rem;
+  }
+  .ex-option input:disabled + span {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .ex-option input:focus-visible + span {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .ex-quiet:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .ex-chip-practice {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.875rem;
+    background: var(--surface-2);
+    font-weight: 700;
+  }
+  .ex-chip-practice .icon {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+}

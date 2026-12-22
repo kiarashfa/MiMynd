@@ -19,6 +19,8 @@ export interface Settings {
   weekStart: 'auto' | '0' | '1' | '6';
   /** Whether exercise cards and start screens show personal bests (Progress always keeps them). */
   bests: 'show' | 'hide';
+  /** Whether exercise start screens offer a Customize row. */
+  advanced: 'off' | 'on';
 }
 
 export const DEFAULTS: Settings = {
@@ -31,6 +33,7 @@ export const DEFAULTS: Settings = {
   input: 'auto',
   weekStart: 'auto',
   bests: 'show',
+  advanced: 'off',
 };
 
 /** Allowed values; a stored value outside them is ignored. */
@@ -42,6 +45,7 @@ export const CHOICES: { [K in keyof Settings]?: readonly Settings[K][] } = {
   input: ['auto', 'touch', 'keyboard'],
   weekStart: ['auto', '0', '1', '6'],
   bests: ['show', 'hide'],
+  advanced: ['off', 'on'],
 };
 
 const RANGES: { [K in keyof Settings]?: [number, number] } = { readSize: [0, 3], textSize: [0, 3] };

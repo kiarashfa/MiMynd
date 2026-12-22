@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { createCustom } from '../frame/custom.svelte.ts';
   import Review from '../frame/Review.svelte';
   import Icon from '../../components/Icon.svelte';
   import { holdClock } from '../../lib/active-clock.ts';
@@ -39,6 +40,27 @@
 
   type Phase = 'intro' | 'study' | 'write' | 'done';
   let discard = $state.raw<Discard | undefined>();
+  /** Set while a practice round runs: the hand-set choices in words. */
+  let practice = $state<string | undefined>();
+
+  const autoSeconds = () => (pace === 'relaxed' ? 6 : 4);
+  const custom = createCustom(
+    () => mode === 'plan',
+    () => [
+      {
+        key: 'study',
+        label: t('opt.study.word'),
+        auto: autoSeconds(),
+        choices: [2, 4, 6, 8].map((n) => ({ value: n, label: t('opt.seconds', { n }) })),
+        say: (v) => t('opt.study.word.say', { n: String(v) }),
+      },
+    ],
+  );
+  /** How long the list shows: by the pace, or hand-set. */
+  function studyTime(): number {
+    const seconds = custom.value<number>('study');
+    return seconds ? size * seconds * 1000 : studyMs(size, pace);
+  }
   let counted = $state(true);
   let phase = $state<Phase>('intro');
   let pace = $state<Pace>('standard');
@@ -111,7 +133,8 @@
     entries = [];
     entry = '';
     phase = 'study';
-    const total = studyMs(size, pace);
+    practice = custom.changed ? custom.summary : undefined;
+    const total = studyTime();
     const startAt = activeNow();
     const loop = () => {
       left = Math.max(0, total - (activeNow() - startAt));
@@ -135,7 +158,7 @@
 
   /** Ending study early asks first while much of the time is left. */
   function ready() {
-    if (left <= studyMs(size, pace) / 2) {
+    if (left <= studyTime() / 2) {
       void write();
       return;
     }
@@ -159,13 +182,13 @@
     found = score.found;
     extra = score.extra;
     const before = bestAt(size);
-    const ok = recallCounts(found.length);
+    const ok = practice === undefined && recallCounts(found.length);
     counted = ok;
     isBest = ok && before !== undefined && found.length > before;
     discard = undefined;
     const result: WordListResult = {
       g: 'word-list',
-      c: { n: list.length, s: seed },
+      c: { n: list.length, s: seed, ...(practice !== undefined ? { cu: 1 as const } : {}) },
       m: { f: found.length, x: score.extra.length },
       pace,
       ok,
@@ -202,6 +225,7 @@
     back={mode === 'free'}
     startLabel={t('words.start', { count: size })}
     onstart={start}
+    {custom}
   >
     {#if mode === 'free'}
       <fieldset class="ex-field">
@@ -230,9 +254,9 @@
     <dl class="ex-facts">
       <div>
         <dt>{t('words.studyTime')}</dt>
-        <dd>{formatClock(studyMs(size, pace))}</dd>
+        <dd>{formatClock(studyTime())}</dd>
       </div>
-      <div data-best>
+      <div data-best hidden={custom.changed}>
         <dt>{t('speed.best')}</dt>
         <dd>{best === undefined ? t('speed.none') : t('words.score', { n: best, total: size })}</dd>
       </div>
@@ -281,7 +305,8 @@
   </Run>
 {:else}
   <Result
-    uncounted={counted ? undefined : t('words.invalid')}
+    uncounted={counted || practice !== undefined ? undefined : t('words.invalid')}
+    {practice}
     {discard}
     icon="word-list"
     title={t('game.wordList')}

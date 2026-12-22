@@ -23,6 +23,8 @@
     change?: { label: string; onclick: () => void };
     /** The run was not really played: why, in place of the score. */
     uncounted?: string | undefined;
+    /** A practice round set up by hand: the choices in words. It never counts. */
+    practice?: string | undefined;
     /** The saved run, when it can be left out after all. */
     discard?: Discard | undefined;
     /** The score card: kicker, the big figure, the detail. */
@@ -42,6 +44,7 @@
     link,
     change,
     uncounted,
+    practice,
     discard,
     figure,
     children,
@@ -103,7 +106,10 @@
     {:else}
       {#if discarded}<p class="ex-kicker">{t('run.discarded')}</p>{/if}
       {@render figure()}
-      {#if discard}
+      {#if practice !== undefined}
+        <p class="ex-chip-practice"><Icon name="sliders" />{t('custom.chip')}</p>
+        <p class="ex-detail">{practice}</p>
+      {:else if discard}
         <div class="ex-discard">
           {#if discarded}<p role="status">{t('run.unchanged')}</p>{/if}
           <button type="button" class="text-link" onclick={toggle}>
@@ -117,6 +123,8 @@
     <div class="ex-insight">
       {#if uncounted !== undefined}
         <p>{t('run.unchanged')}</p>
+      {:else if practice !== undefined}
+        <p>{t('custom.result')}</p>
       {:else if !discarded}
         {@render children?.()}
       {/if}

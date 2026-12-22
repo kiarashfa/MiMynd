@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { createCustom } from '../frame/custom.svelte.ts';
   import Review from '../frame/Review.svelte';
   import { later, type Later } from '../../lib/active-clock.ts';
   import { discardable, type Discard } from '../../data/discard.ts';
@@ -49,6 +50,35 @@
   // Famous faces need TMDB data under six months old, and are offered outside the daily plan.
   const famousOpen = $derived(famous && mode === 'free' && isFresh(people.fetched, new Date()));
   let discard = $state.raw<Discard | undefined>();
+  /** Set while a practice round runs: the hand-set choices in words. */
+  let practice = $state<string | undefined>();
+
+  const autoSeconds = () => (pace === 'relaxed' ? 9 : 6);
+  const custom = createCustom(
+    () => mode === 'plan',
+    () => [
+      {
+        key: 'study',
+        label: t('opt.study.face'),
+        auto: autoSeconds(),
+        choices: [...new Set([3, 6, 10, autoSeconds()])]
+          .sort((a, b) => a - b)
+          .map((n) => ({ value: n, label: t('opt.seconds', { n }) })),
+        say: (v) => t('opt.study.face.say', { n: String(v) }),
+      },
+      {
+        key: 'typed',
+        label: t('opt.typed'),
+        auto: 'off',
+        choices: [
+          { value: 'off', label: t('opt.off') },
+          { value: 'on', label: t('opt.on') },
+        ],
+        say: (v) => t(v === 'on' ? 'opt.typed.on' : 'opt.typed.off'),
+      },
+    ],
+  );
+  let typedOnly = $state(false);
   let counted = $state(true);
   let kind = $state<'learn' | 'famous'>('learn');
 
@@ -132,7 +162,8 @@
 
   function armStudy() {
     timer?.cancel();
-    timer = later(nextStudy, studyMs(pace));
+    const seconds = custom.value<number>('study');
+    timer = later(nextStudy, seconds ? seconds * 1000 : studyMs(pace));
   }
 
   async function start() {
@@ -144,6 +175,8 @@
       namePool,
     );
     round = buildRound(seed, size, namePool);
+    practice = custom.changed ? custom.summary : undefined;
+    typedOnly = custom.value('typed') === 'on';
     index = 0;
     found = foundTyped = 0;
     said = {};
@@ -168,7 +201,7 @@
 
   async function quiz() {
     index = 0;
-    typing = false;
+    typing = typedOnly;
     typed = '';
     phase = 'quiz';
     await tick();
@@ -197,7 +230,7 @@
     if (!round) return;
     if (index + 1 < round.order.length) {
       index += 1;
-      typing = false;
+      typing = typedOnly;
       typed = '';
       phase = 'quiz';
       await tick();
@@ -210,13 +243,18 @@
   async function finish() {
     if (!round) return;
     const before = bestAt(round.pairs.length);
-    const ok = recallCounts(found);
+    const ok = practice === undefined && recallCounts(found);
     counted = ok;
     isBest = ok && before !== undefined && found > before;
     discard = undefined;
     const result: NameFaceResult = {
       g: 'name-face',
-      c: { n: round.pairs.length, s: seed, m: 'learn' },
+      c: {
+        n: round.pairs.length,
+        s: seed,
+        m: 'learn',
+        ...(practice !== undefined ? { cu: 1 as const } : {}),
+      },
       m: { f: found, ty: foundTyped },
       pace,
       ok,
@@ -293,6 +331,7 @@
       back={mode === 'free'}
       startLabel={t('nf.start', { count: size })}
       onstart={start}
+      {custom}
     >
       {#if famousOpen}
         <fieldset class="ex-field">
@@ -438,9 +477,11 @@
           />
           <button type="submit" class="btn-secondary">{t('nf.check')}</button>
         </form>
-        <button type="button" class="ex-quiet" onclick={() => (typing = false)}>
-          {t('nf.choicesAgain')}
-        </button>
+        {#if practice === undefined || !typedOnly}
+          <button type="button" class="ex-quiet" onclick={() => (typing = false)}>
+            {t('nf.choicesAgain')}
+          </button>
+        {/if}
       {:else}
         <div class="ex-picks" role="group" aria-label={t('nf.choices')}>
           {#each r.choices[index] ?? [] as name, i (name)}
@@ -455,7 +496,8 @@
   {:else if phase === 'done' && round}
     {@const r = round}
     <Result
-      uncounted={counted ? undefined : t('nf.invalid')}
+      uncounted={counted || practice !== undefined ? undefined : t('nf.invalid')}
+      {practice}
       {discard}
       icon="name-face"
       title={t('game.nameFace')}

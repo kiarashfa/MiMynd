@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { createCustom } from '../frame/custom.svelte.ts';
   import Icon from '../../components/Icon.svelte';
   import { activeNow, later, type Later } from '../../lib/active-clock.ts';
   import { discardable, type Discard } from '../../data/discard.ts';
@@ -14,6 +15,7 @@
   import {
     generateTrials,
     QUICK_TRIALS,
+    STOP_SHARE,
     scoreGoNoGo,
     timing,
     TRIALS,
@@ -45,6 +47,28 @@
 
   type Phase = 'intro' | 'countdown' | 'running' | 'paused' | 'done';
   let discard = $state.raw<Discard | undefined>();
+  /** Set while a practice round runs: the hand-set choices in words. */
+  let practice = $state<string | undefined>();
+
+  const custom = createCustom(
+    () => mode === 'plan',
+    () => [
+      {
+        key: 'shapes',
+        label: t('opt.shapes'),
+        auto: TRIALS,
+        choices: [24, 40, 60].map((n) => ({ value: n, label: String(n) })),
+        say: (v) => t('opt.shapes.say', { n: String(v) }),
+      },
+      {
+        key: 'stops',
+        label: t('opt.stops'),
+        auto: STOP_SHARE * 100,
+        choices: [10, 25, 40].map((n) => ({ value: n, label: `${n}%` })),
+        say: (v) => t('opt.stops.say', { n: String(v) }),
+      },
+    ],
+  );
   let phase = $state<Phase>('intro');
   let pace = $state<Pace>('standard');
   let history = $state<StoredResult<GoNoGoResult>[]>([]);
@@ -101,7 +125,10 @@
 
   function start() {
     seed = newSeed();
-    trials = generateTrials(seed, quick ? QUICK_TRIALS : TRIALS, pace);
+    practice = custom.changed ? custom.summary : undefined;
+    const count = custom.value<number>('shapes') ?? (quick ? QUICK_TRIALS : TRIALS);
+    const share = custom.value<number>('stops');
+    trials = generateTrials(seed, count, pace, share ? share / 100 : STOP_SHARE);
     presses = new Map();
     index = 0;
     touches = keys = 0;
@@ -186,12 +213,13 @@
     const s = scoreGoNoGo(trials, presses);
     const before = best;
     score = s;
-    isBest = s.valid && before !== undefined && s.medianRt < before;
+    const ok = practice === undefined && s.valid;
+    isBest = ok && before !== undefined && s.medianRt < before;
     phase = 'done';
     discard = undefined;
     const result: GoNoGoResult = {
       g: 'go-no-go',
-      c: { n: trials.length, s: seed },
+      c: { n: trials.length, s: seed, ...(practice !== undefined ? { cu: 1 as const } : {}) },
       m: {
         h: s.hits,
         mi: s.misses,
@@ -201,7 +229,7 @@
       },
       im: touches > keys ? 'touch' : 'keyboard',
       pace,
-      ok: s.valid,
+      ok,
     };
     try {
       const event = await recordResult(result);
@@ -254,6 +282,7 @@
     back={mode === 'free'}
     startLabel={t('nback.start')}
     onstart={start}
+    {custom}
   >
     <div class="ex-example shapes">
       <figure>
@@ -265,7 +294,7 @@
         <figcaption>{t('gng.stop')}</figcaption>
       </figure>
     </div>
-    <dl class="ex-facts" data-best>
+    <dl class="ex-facts" data-best hidden={custom.changed}>
       <div data-best>
         <dt>{t('speed.best')}</dt>
         <dd>{best === undefined ? t('speed.none') : t('gng.ms', { ms: whole.format(best) })}</dd>
@@ -315,7 +344,8 @@
 {:else if phase === 'done' && score}
   {@const result = score}
   <Result
-    uncounted={result.valid ? undefined : t('gng.invalid')}
+    uncounted={result.valid || practice !== undefined ? undefined : t('gng.invalid')}
+    {practice}
     {discard}
     icon="go-no-go"
     title={t('game.goNoGo')}

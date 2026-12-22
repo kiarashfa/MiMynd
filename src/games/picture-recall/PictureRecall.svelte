@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { createCustom } from '../frame/custom.svelte.ts';
   import Review from '../frame/Review.svelte';
   import Icon from '../../components/Icon.svelte';
   import Ask from '../frame/Ask.svelte';
@@ -18,6 +19,7 @@
   import { formatClock, type Pace } from '../../engine/math/scoring.ts';
   import {
     buildPictureRound,
+    canLeaveOutLookAlikes,
     LEVELS,
     scorePictures,
     studyMsPerPicture,
@@ -60,6 +62,48 @@
 
   type Phase = 'intro' | 'loading' | 'study' | 'test' | 'done';
   let discard = $state.raw<Discard | undefined>();
+  /** Set while a practice round runs: the hand-set choices in words. */
+  let practice = $state<string | undefined>();
+
+  const autoLevel = () => LEVELS[suggested - 1] ?? LEVELS[0]!;
+  const autoStudy = () => studyMsPerPicture(pace) / 1000;
+  const custom = createCustom(
+    () => mode === 'plan',
+    () => {
+      const count = custom.raw<number>('count') ?? autoLevel().k;
+      const mustMix = !canLeaveOutLookAlikes(POOL[theme], count);
+      return [
+        {
+          key: 'count',
+          label: t('opt.count'),
+          auto: autoLevel().k,
+          choices: [4, 6, 8].map((n) => ({ value: n, label: String(n) })),
+          say: (v) => t('opt.count.say', { n: String(v) }),
+        },
+        {
+          key: 'near',
+          label: t('opt.near'),
+          auto: autoLevel().near || mustMix ? 'on' : 'off',
+          choices: [
+            { value: 'off', label: t('opt.off') },
+            { value: 'on', label: t('opt.on') },
+          ],
+          blocked: mustMix ? ['off'] : [],
+          note: mustMix ? t('opt.near.note') : undefined,
+          say: (v) => t(v === 'on' ? 'opt.near.on' : 'opt.near.off'),
+        },
+        {
+          key: 'study',
+          label: t('opt.study.picture'),
+          auto: autoStudy(),
+          choices: [...new Set([1.5, 2.5, 4, 6, autoStudy()])]
+            .sort((a, b) => a - b)
+            .map((n) => ({ value: n, label: t('opt.seconds', { n }) })),
+          say: (v) => t('opt.study.picture.say', { n: String(v) }),
+        },
+      ];
+    },
+  );
   let counted = $state(true);
   let phase = $state<Phase>('intro');
   let pace = $state<Pace>('standard');
@@ -141,14 +185,25 @@
   async function start() {
     seed = newSeed();
     level = quick ? 1 : suggested;
+    practice = custom.changed ? custom.summary : undefined;
+    // A hand-set round names its own count and look-alikes.
+    const setup = custom.changed
+      ? {
+          k: custom.value<number>('count') ?? autoLevel().k,
+          near:
+            (custom.value('near') ?? (autoLevel().near ? 'on' : 'off')) === 'on' ||
+            !canLeaveOutLookAlikes(POOL[theme], custom.value<number>('count') ?? autoLevel().k),
+        }
+      : level;
+    const perPicture = (custom.value<number>('study') ?? autoStudy()) * 1000;
     phase = 'loading';
     offline = false;
-    round = buildPictureRound(POOL[theme], level, seed);
+    round = buildPictureRound(POOL[theme], setup, seed);
     if (!(await preload(round.grid.map((p) => p.src)))) {
       offline = true;
       round = buildPictureRound(
         POOL[theme].filter((p) => p.offline),
-        level,
+        setup,
         seed,
       );
       await preload(round.grid.map(srcOf));
@@ -156,7 +211,7 @@
     picked = [];
     score = null;
     phase = 'study';
-    const total = round.studied.length * studyMsPerPicture(pace);
+    const total = round.studied.length * perPicture;
     const startAt = activeNow();
     const loop = () => {
       left = Math.max(0, total - (activeNow() - startAt));
@@ -189,14 +244,20 @@
     const before = history
       .filter((h) => h.r.ok && h.r.c.l === level && h.r.pace === pace)
       .map((h) => h.r.m.h - h.r.m.fa);
-    const ok = recallCounts(s.hits);
+    const ok = practice === undefined && recallCounts(s.hits);
     counted = ok;
     isBest = ok && before.length > 0 && s.value > Math.max(...before);
     score = s;
     discard = undefined;
     const result: PictureRecallResult = {
       g: 'picture-recall',
-      c: { t: theme, l: level, s: seed, ...(offline ? { o: 1 as const } : {}) },
+      c: {
+        t: theme,
+        l: level,
+        s: seed,
+        ...(offline ? { o: 1 as const } : {}),
+        ...(practice !== undefined ? { cu: 1 as const } : {}),
+      },
       m: { h: s.hits, fa: s.falseAlarms, k: round.studied.length },
       pace,
       ok,
@@ -244,6 +305,7 @@
     back={mode === 'free'}
     startLabel={t('pics.start')}
     onstart={start}
+    {custom}
   >
     {#if mode === 'free'}
       <fieldset class="ex-field">
@@ -265,7 +327,7 @@
         </div>
       </fieldset>
     {/if}
-    <dl class="ex-facts">
+    <dl class="ex-facts" hidden={custom.changed}>
       <div>
         <dt>{t('nback.level')}</dt>
         <dd>
@@ -362,7 +424,8 @@
   {@const hits = score.hits}
   {@const extra = score.falseAlarms}
   <Result
-    uncounted={counted ? undefined : t('pics.invalid')}
+    uncounted={counted || practice !== undefined ? undefined : t('pics.invalid')}
+    {practice}
     {discard}
     icon="picture-recall"
     title={t('game.pictureRecall')}
@@ -372,7 +435,11 @@
     change={{ label: t('nback.back'), onclick: stop }}
   >
     {#snippet figure()}
-      <p class="ex-kicker">{t('pics.levelName', { n: level, count: k })}</p>
+      <p class="ex-kicker">
+        {practice === undefined
+          ? t('pics.levelName', { n: level, count: k })
+          : t('opt.count.say', { n: k })}
+      </p>
       <h2 id="pr-result" bind:this={heading} tabindex="-1" class="ex-big">
         <span class="sr-only">{t('pics.result')}: </span>{t('words.score', {
           n: hits,

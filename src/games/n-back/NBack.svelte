@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { createCustom } from '../frame/custom.svelte.ts';
   import Icon from '../../components/Icon.svelte';
   import { later, type Later } from '../../lib/active-clock.ts';
   import { discardable, type Discard } from '../../data/discard.ts';
@@ -59,11 +60,35 @@
 
   type Phase = 'intro' | 'countdown' | 'running' | 'paused' | 'done';
   let discard = $state.raw<Discard | undefined>();
+  /** Set while a practice round runs: the hand-set choices in words. */
+  let practice = $state<string | undefined>();
+
+  const custom = createCustom(
+    () => mode === 'plan',
+    () => [
+      {
+        key: 'level',
+        label: t('opt.level'),
+        auto: level,
+        choices: [1, 2, 3, 4].map((n) => ({ value: n, label: String(n) })),
+        say: (v) => t('opt.nback.say', { n: String(v) }),
+      },
+      {
+        key: 'length',
+        label: t('opt.length'),
+        auto: SCORED_TRIALS,
+        choices: [12, 20, 30].map((n) => ({ value: n, label: String(n) })),
+        say: (v) => t('opt.trials.say', { n: String(v) }),
+      },
+    ],
+  );
   let counted = $state(true);
   let phase = $state<Phase>('intro');
   let pace = $state<Pace>('standard');
   let history = $state<StoredResult<NBackResult>[]>([]);
   const level = $derived(levelFor(history));
+  /** The level on the start screen: hand-set or the player's own. */
+  const shownLevel = $derived(custom.value<number>('level') ?? level);
   const best = $derived(bestFor(history, pace));
 
   let round = $state<NBackRound | null>(null);
@@ -87,7 +112,7 @@
   let pauseHeading: HTMLElement | undefined = $state();
 
   const scored = $derived(quick ? QUICK_SCORED_TRIALS : SCORED_TRIALS);
-  const example = $derived(exampleFor(level));
+  const example = $derived(exampleFor(shownLevel));
 
   onMount(() => {
     void listResults('n-back').then((r) => (history = r));
@@ -125,7 +150,8 @@
 
   function start() {
     seed = newSeed();
-    round = generateRound(level, seed, scored);
+    practice = custom.changed ? custom.summary : undefined;
+    round = generateRound(shownLevel, seed, custom.value<number>('length') ?? scored);
     trial = 0;
     lit = -1;
     responses = new Set();
@@ -208,14 +234,19 @@
     const previousBest = best;
     score = s;
     const value = effectiveLevel(round.level, s.accuracy);
-    const ok = nBackCounts(s);
+    const ok = practice === undefined && nBackCounts(s);
     counted = ok;
     isBest = ok && previousBest !== undefined && value > previousBest;
     phase = 'done';
     discard = undefined;
     const result: NBackResult = {
       g: 'n-back',
-      c: { n: round.level, t: round.cells.length - round.level, s: seed },
+      c: {
+        n: round.level,
+        t: round.cells.length - round.level,
+        s: seed,
+        ...(practice !== undefined ? { cu: 1 as const } : {}),
+      },
       m: {
         h: s.hits,
         mi: s.misses,
@@ -274,15 +305,16 @@
   <Setup
     icon="n-back"
     title={t('game.nBack')}
-    lede={t('nback.intro', { count: level })}
+    lede={t('nback.intro', { count: shownLevel })}
     tips={[t('nback.tip.keys'), t('nback.tip.calm')]}
     tone="memory"
     back={mode === 'free'}
     startLabel={t('nback.start')}
     onstart={start}
+    {custom}
   >
     <div class="ex-example">
-      <p class="label">{t('nback.example', { n: level })}</p>
+      <p class="label">{t('nback.example', { n: shownLevel })}</p>
       <ol class="example">
         {#each example as cell, i (i)}
           <li>
@@ -295,9 +327,9 @@
           </li>
         {/each}
       </ol>
-      <p class="sr-only">{t('nback.example.spoken', { count: level })}</p>
+      <p class="sr-only">{t('nback.example.spoken', { count: shownLevel })}</p>
     </div>
-    <dl class="ex-facts">
+    <dl class="ex-facts" hidden={custom.changed}>
       <div>
         <dt>{t('nback.level')}</dt>
         <dd>{t('nback.levelName', { n: level })}</dd>
@@ -358,7 +390,8 @@
   {@const result = score}
   {@const level_ = round.level}
   <Result
-    uncounted={counted ? undefined : t('nback.invalid')}
+    uncounted={counted || practice !== undefined ? undefined : t('nback.invalid')}
+    {practice}
     {discard}
     icon="n-back"
     title={t('game.nBack')}

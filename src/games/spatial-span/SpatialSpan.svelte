@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { createCustom } from '../frame/custom.svelte.ts';
   import { later, type Later } from '../../lib/active-clock.ts';
   import { discardable, type Discard } from '../../data/discard.ts';
   import { onMount, tick } from 'svelte';
@@ -44,6 +45,35 @@
 
   type Phase = 'intro' | 'show' | 'answer' | 'feedback' | 'switch' | 'done';
   let discard = $state.raw<Discard | undefined>();
+  /** Set while a practice round runs: the hand-set choices in words. */
+  let practice = $state<string | undefined>();
+
+  const custom = createCustom(
+    () => mode === 'plan',
+    () => [
+      {
+        key: 'direction',
+        label: t('opt.direction'),
+        auto: 'fb',
+        choices: [
+          { value: 'f', label: t('span.forward') },
+          { value: 'b', label: t('span.backward') },
+          { value: 'fb', label: t('opt.both') },
+        ],
+        say: (v) => t(`opt.direction.say.${v as 'f' | 'b' | 'fb'}`),
+      },
+      {
+        key: 'start',
+        label: t('opt.start'),
+        auto: 0,
+        choices: [
+          { value: 0, label: t('opt.auto') },
+          ...[2, 3, 4, 5, 6, 7].map((n) => ({ value: n, label: String(n) })),
+        ],
+        say: (v) => t('opt.start.say', { n: String(v) }),
+      },
+    ],
+  );
   let counted = $state(true);
   let phase = $state<Phase>('intro');
   let pace = $state<Pace>('standard');
@@ -64,7 +94,11 @@
   let heading: HTMLElement | undefined = $state();
   let boardEl: HTMLElement | undefined = $state();
 
-  const directions = $derived<Direction[]>(quick ? ['f'] : ['f', 'b']);
+  const directions = $derived.by<Direction[]>(() => {
+    if (quick) return ['f'];
+    const picked = custom.value<string>('direction');
+    return picked === 'f' ? ['f'] : picked === 'b' ? ['b'] : ['f', 'b'];
+  });
 
   onMount(() => {
     void listResults('spatial-span').then((r) => (history = r));
@@ -99,11 +133,14 @@
     spans = {};
     newBest = [];
     touches = keys = 0;
-    void beginDirection('f');
+    practice = custom.changed ? custom.summary : undefined;
+    void beginDirection(directions[0] as Direction);
   }
 
   async function beginDirection(d: Direction) {
     run = startState(d, lastSpan(history, d));
+    const from = custom.value<number>('start');
+    if (from) run = { ...run, length: from };
     await nextSequence();
   }
 
@@ -186,13 +223,17 @@
     newBest = directions.filter((d) => {
       const before = bestSpan(history, d, pace);
       const now = spans[d];
-      return before !== undefined && now !== undefined && now > before;
+      return practice === undefined && before !== undefined && now !== undefined && now > before;
     });
-    counted = spanCounts(spans.f, spans.b);
+    counted = practice === undefined && spanCounts(spans.f, spans.b);
     discard = undefined;
     const result: SpatialSpanResult = {
       g: 'spatial-span',
-      c: { s: seed, d: quick ? 'f' : 'fb' },
+      c: {
+        s: seed,
+        d: directions.join('') as 'f' | 'b' | 'fb',
+        ...(practice !== undefined ? { cu: 1 as const } : {}),
+      },
       m: { ...spans },
       im: touches > keys ? 'touch' : 'keyboard',
       pace,
@@ -262,8 +303,9 @@
     back={mode === 'free'}
     startLabel={t('span.start')}
     onstart={start}
+    {custom}
   >
-    <dl class="ex-facts" data-best>
+    <dl class="ex-facts" data-best hidden={custom.changed}>
       {#each directions as d (d)}
         {@const best = bestSpan(history, d, pace)}
         <div data-best>
@@ -286,7 +328,8 @@
   />
 {:else if phase === 'done'}
   <Result
-    uncounted={counted ? undefined : t('span.invalid')}
+    uncounted={counted || practice !== undefined ? undefined : t('span.invalid')}
+    {practice}
     {discard}
     icon="spatial-span"
     title={t('game.spatialSpan')}

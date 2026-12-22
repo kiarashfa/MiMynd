@@ -28,8 +28,8 @@ export function clampLevel(level: number): number {
   return Math.min(MAX_LEVEL, Math.max(MIN_LEVEL, Math.round(level)));
 }
 
-function makeProblem(op: Op, level: number, rng: Rng): Problem {
-  const teens = level >= 4 && rng.next() < 0.5;
+function makeProblem(op: Op, mayUseTeens: boolean, rng: Rng): Problem {
+  const teens = mayUseTeens && rng.next() < 0.5;
   switch (op) {
     case '+': {
       const a = teens ? rng.int(10, 20) : rng.int(1, 9);
@@ -56,19 +56,26 @@ function makeProblem(op: Op, level: number, rng: Rng): Problem {
 
 const key = (p: Problem) => `${p.a}${p.op}${p.b}`;
 
-/** A sheet of `count` problems for `level`, the same for the same seed. */
-export function generateSheet(level: number, count: number, seed: string): Problem[] {
+/** A mix picked by hand, for a practice round. */
+export interface Mix {
+  ops: Op[];
+  teens: boolean;
+}
+
+/** A sheet of `count` problems for `level` (or for a hand-picked mix), the same for the same seed. */
+export function generateSheet(level: number, count: number, seed: string, mix?: Mix): Problem[] {
   const lvl = clampLevel(level);
-  const ops = LEVEL_OPS[lvl] ?? ['+'];
+  const ops = mix?.ops.length ? mix.ops : (LEVEL_OPS[lvl] ?? ['+']);
+  const teens = mix ? mix.teens : lvl >= 4;
   const rng = createRng(`speed-math:v1:${lvl}:${seed}`);
   const seen = new Set<string>();
   const sheet: Problem[] = [];
   for (let i = 0; i < count; i++) {
     // Each operation in turn first, then at random, so every sheet shows the whole mix.
     const op = i < ops.length ? (ops[i] as Op) : rng.pick(ops);
-    let problem = makeProblem(op, lvl, rng);
+    let problem = makeProblem(op, teens, rng);
     for (let tries = 0; tries < 12 && seen.has(key(problem)); tries++)
-      problem = makeProblem(op, lvl, rng);
+      problem = makeProblem(op, teens, rng);
     seen.add(key(problem));
     sheet.push(problem);
   }

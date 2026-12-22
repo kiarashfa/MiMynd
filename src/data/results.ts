@@ -5,11 +5,14 @@ import type { Format, InputMethod, Pace } from '../engine/math/scoring.ts';
 import type { PassageLength } from '../engine/reading.ts';
 import { appendEvent, listEvents, type LogEvent } from './events.ts';
 
+/* `c.cu` marks a practice round set up by hand: it is stored with `ok: false`, so it never counts
+   toward bests, medals, levels or the Brain Profile. */
+
 /** Payload of a Speed Math result. Keys are short because the whole log is one save file. */
 export interface SpeedMathResult {
   g: 'speed-math';
   /** Sheet: format, problem count, level, seed. */
-  c: { f: Format; n: number; l: number; s: string };
+  c: { f: Format; n: number; l: number; s: string; cu?: 1 };
   /** Metrics: active ms, right first time (0 to 1, 3 decimals), wrong tries, pauses, medal won. */
   m: { ms: number; ft: number; w: number; pz: number; md?: 'g' | 's' | 'b' };
   im: InputMethod;
@@ -20,7 +23,7 @@ export interface SpeedMathResult {
 /** Payload of a Read Aloud result: passage id (or 'own' for pasted text), words, length; ms and words per minute. */
 export interface ReadAloudResult {
   g: 'read-aloud';
-  c: { p: string; w: number; len: PassageLength | 'own' };
+  c: { p: string; w: number; len: PassageLength | 'own'; cu?: 1 };
   m: { ms: number; wpm: number };
   ok: boolean;
 }
@@ -28,7 +31,7 @@ export interface ReadAloudResult {
 /** Payload of an N-Back round: level, scored trials, seed; hits, misses, false alarms, accuracy, d prime. */
 export interface NBackResult {
   g: 'n-back';
-  c: { n: number; t: number; s: string };
+  c: { n: number; t: number; s: string; cu?: 1 };
   m: { h: number; mi: number; fa: number; acc: number; d: number };
   im: InputMethod;
   pace: Pace;
@@ -38,7 +41,7 @@ export interface NBackResult {
 /** Payload of a Spatial Span run: seed and directions played; longest forward and backward spans. */
 export interface SpatialSpanResult {
   g: 'spatial-span';
-  c: { s: string; d: 'f' | 'b' | 'fb' };
+  c: { s: string; d: 'f' | 'b' | 'fb'; cu?: 1 };
   m: { f?: number; b?: number };
   im: InputMethod;
   pace: Pace;
@@ -48,7 +51,7 @@ export interface SpatialSpanResult {
 /** Payload of a Word-List Recall run: list size and seed; words found and entries that matched none. */
 export interface WordListResult {
   g: 'word-list';
-  c: { n: number; s: string };
+  c: { n: number; s: string; cu?: 1 };
   m: { f: number; x: number };
   pace: Pace;
   ok: boolean;
@@ -61,7 +64,7 @@ export interface WordListResult {
  */
 export interface NameFaceResult {
   g: 'name-face';
-  c: { n: number; s: string; m: 'learn' | 'recall'; tr?: 1 | 2 | 3; p?: number[] };
+  c: { n: number; s: string; m: 'learn' | 'recall'; tr?: 1 | 2 | 3; p?: number[]; cu?: 1 };
   m: { f: number; ty: number; u?: number };
   pace: Pace;
   ok: boolean;
@@ -70,7 +73,7 @@ export interface NameFaceResult {
 /** Payload of a Picture Recall round: theme, level, seed, offline pictures; hits, false picks, pictures studied. */
 export interface PictureRecallResult {
   g: 'picture-recall';
-  c: { t: 'food' | 'drinks' | 'cars'; l: number; s: string; o?: 1 };
+  c: { t: 'food' | 'drinks' | 'cars'; l: number; s: string; o?: 1; cu?: 1 };
   m: { h: number; fa: number; k: number };
   pace: Pace;
   ok: boolean;
@@ -79,7 +82,7 @@ export interface PictureRecallResult {
 /** Payload of a Go / No-Go round: trials and seed; hits, misses, false alarms, median reaction ms, accuracy. */
 export interface GoNoGoResult {
   g: 'go-no-go';
-  c: { n: number; s: string };
+  c: { n: number; s: string; cu?: 1 };
   m: { h: number; mi: number; fa: number; rt: number; acc: number };
   im: InputMethod;
   pace: Pace;
@@ -89,7 +92,7 @@ export interface GoNoGoResult {
 /** Payload of a Trail Making run: seed and parts played; ms and wrong taps for part A and part B. */
 export interface TrailResult {
   g: 'trail-making';
-  c: { s: string; p: 'AB' | 'A' };
+  c: { s: string; p: 'AB' | 'A' | 'B'; cu?: 1 };
   m: { a?: number; b?: number; ea: number; eb: number };
   im: InputMethod;
   pace: Pace;
@@ -99,7 +102,7 @@ export interface TrailResult {
 /** Payload of a Visual Search round: level, boards and seed; median ms to find, share found on the first tap, wrong taps. */
 export interface SearchResult {
   g: 'visual-search';
-  c: { l: number; n: number; s: string };
+  c: { l: number; n: number; s: string; cu?: 1 };
   m: { ms: number; ft: number; w: number };
   im: InputMethod;
   pace: Pace;

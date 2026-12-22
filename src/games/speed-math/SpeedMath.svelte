@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { createCustom } from '../frame/custom.svelte.ts';
   import { activeNow, later, type Later } from '../../lib/active-clock.ts';
   import { discardable, type Discard } from '../../data/discard.ts';
   import { onMount, tick } from 'svelte';
@@ -12,6 +13,8 @@
   import {
     answerLength,
     generateSheet,
+    LEVEL_OPS,
+    type Mix,
     type Op,
     type Problem,
   } from '../../engine/math/problems.ts';
@@ -69,6 +72,55 @@
   };
   const LENGTHS = [10, 20, 50] as const;
   let discard = $state.raw<Discard | undefined>();
+  /** Set while a practice round runs: the hand-set choices in words. */
+  let practice = $state<string | undefined>();
+
+  const OPS: Op[] = ['+', '-', 'x', '/'];
+  const custom = createCustom(
+    () => mode === 'plan',
+    () => {
+      const auto = LEVEL_OPS[level] ?? ['+'];
+      const ticked = custom.raw<string[]>('ops') ?? auto;
+      const noTeens = !ticked.includes('+') && !ticked.includes('-');
+      return [
+        {
+          key: 'ops',
+          label: t('opt.ops'),
+          note: t('opt.ops.note'),
+          many: true,
+          auto,
+          choices: OPS.map((op) => ({ value: op, label: SYMBOL[op] })),
+          say: (v) =>
+            t('opt.ops.say', {
+              ops: OPS.filter((op) => (v as string[]).includes(op))
+                .map((op) => SYMBOL[op])
+                .join(' '),
+            }),
+        },
+        {
+          key: 'teens',
+          label: t('opt.teens'),
+          auto: level >= 4 ? 'on' : 'off',
+          choices: [
+            { value: 'off', label: t('opt.off') },
+            { value: 'on', label: t('opt.on') },
+          ],
+          blocked: noTeens ? ['on', 'off'] : [],
+          note: t('opt.teens.note'),
+          say: (v) => t(v === 'on' ? 'opt.teens.on' : 'opt.teens.off'),
+        },
+      ];
+    },
+  );
+  /** The hand-set mix, or nothing while the level decides. */
+  function mix(): Mix | undefined {
+    if (!custom.changed) return undefined;
+    const ops = custom.value<string[]>('ops') as Op[] | undefined;
+    return {
+      ops: ops ?? LEVEL_OPS[level] ?? ['+'],
+      teens: (custom.value('teens') ?? (level >= 4 ? 'on' : 'off')) === 'on',
+    };
+  }
   let likelyInput = $state<InputMethod>(
     matchMedia('(pointer: coarse)').matches ? 'touch' : 'keyboard',
   );
@@ -164,7 +216,8 @@
   function start() {
     seed = newSeed();
     runLevel = level;
-    sheet = generateSheet(runLevel, count, seed);
+    practice = custom.changed ? custom.summary : undefined;
+    sheet = generateSheet(runLevel, count, seed, mix());
     index = 0;
     typed = '';
     answers = [];
@@ -284,8 +337,9 @@
     const targets = targetsFor(format, run.input, pace);
     const previousBest = bestFor(earlier, key);
     summary = run;
-    medal = run.valid ? medalFor(run.secondsPerProblem, targets) : null;
-    isBest = run.valid && previousBest !== undefined && run.activeMs < previousBest;
+    const ok = run.valid && practice === undefined;
+    medal = ok ? medalFor(run.secondsPerProblem, targets) : null;
+    isBest = ok && previousBest !== undefined && run.activeMs < previousBest;
     insight = insightFor(earlier, key, run.activeMs);
     resultTargets = {
       gold: targets.gold * sheet.length * 1000,
@@ -297,7 +351,13 @@
     discard = undefined;
     const result: SpeedMathResult = {
       g: 'speed-math',
-      c: { f: format, n: sheet.length, l: runLevel, s: seed },
+      c: {
+        f: format,
+        n: sheet.length,
+        l: runLevel,
+        s: seed,
+        ...(practice !== undefined ? { cu: 1 as const } : {}),
+      },
       m: {
         ms: run.activeMs,
         ft: Math.round(run.firstTry * 1000) / 1000,
@@ -307,7 +367,7 @@
       },
       im: run.input,
       pace,
-      ok: run.valid,
+      ok,
     };
     try {
       const event = await recordResult(result);
@@ -368,6 +428,7 @@
     back={mode === 'free'}
     startLabel={t('speed.start')}
     onstart={start}
+    {custom}
   >
     {#if mode === 'free'}
       <fieldset class="ex-field">
@@ -395,22 +456,24 @@
       </fieldset>
     {/if}
 
-    <dl class="ex-facts">
-      <div>
-        <dt>{t('speed.mix')}</dt>
-        <dd>{mixLabel(level)}</dd>
-      </div>
-      <div data-best>
-        <dt>{t('speed.best')}</dt>
-        <dd>{best === undefined ? t('speed.none') : formatClock(best)}</dd>
-      </div>
-      {#if goal !== undefined && best !== undefined && goal > best}
-        <div data-best>
-          <dt>{t('speed.goal')}</dt>
-          <dd>{formatClock(goal)}</dd>
+    {#if !custom.changed}
+      <dl class="ex-facts">
+        <div>
+          <dt>{t('speed.mix')}</dt>
+          <dd>{mixLabel(level)}</dd>
         </div>
-      {/if}
-    </dl>
+        <div data-best>
+          <dt>{t('speed.best')}</dt>
+          <dd>{best === undefined ? t('speed.none') : formatClock(best)}</dd>
+        </div>
+        {#if goal !== undefined && best !== undefined && goal > best}
+          <div data-best>
+            <dt>{t('speed.goal')}</dt>
+            <dd>{formatClock(goal)}</dd>
+          </div>
+        {/if}
+      </dl>
+    {/if}
   </Setup>
 {:else if phase === 'countdown'}
   <Countdown label={t('speed.ready')} n={countdown} onquit={stop} />
@@ -497,7 +560,8 @@
 {:else if phase === 'done' && summary}
   {@const run = summary}
   <Result
-    uncounted={run.valid ? undefined : t('speed.invalid')}
+    uncounted={run.valid || practice !== undefined ? undefined : t('speed.invalid')}
+    {practice}
     {discard}
     icon="speed-math"
     title={t('game.speedMath')}

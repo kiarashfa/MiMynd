@@ -48,8 +48,11 @@ export function pickPassage(
   length: PassageLength,
   readIds: readonly string[],
   seed: string,
+  level?: Passage['level'],
 ): Passage | undefined {
-  const pool = passages.filter((p) => p.lang === lang && p.length === length);
+  const pool = passages.filter(
+    (p) => p.lang === lang && p.length === length && (!level || p.level === level),
+  );
   if (pool.length === 0) return undefined;
   const lastRead = (id: string) => readIds.lastIndexOf(id);
   const oldest = Math.min(...pool.map((p) => lastRead(p.id)));

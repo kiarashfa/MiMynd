@@ -40,6 +40,7 @@ export function buildFamousRound(
   size: number,
   seed: string,
   avoid: ReadonlySet<number> = new Set(),
+  era?: Person['era'],
 ): FamousRound {
   const r = createRng(`famous:v1:${tier}:${seed}`);
   const shuffle = <T>(items: readonly T[]) => {
@@ -50,7 +51,8 @@ export function buildFamousRound(
     }
     return bag;
   };
-  const inTier = all.filter((p) => p.tier === tier);
+  // An era narrows who is asked about, not the wrong names offered beside them.
+  const inTier = all.filter((p) => p.tier === tier && (!era || p.era === era));
   const fresh = inTier.filter((p) => !avoid.has(p.id));
   const source = fresh.length >= size ? fresh : inTier;
   // Alternate women and men where the tier allows, so the round is varied.

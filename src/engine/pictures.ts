@@ -42,11 +42,12 @@ export interface PictureRound<P extends Picture = Picture> {
 
 export function buildPictureRound<P extends Picture>(
   pool: readonly P[],
-  level: LevelNumber,
+  level: LevelNumber | Level,
   seed: string,
 ): PictureRound<P> {
-  const { k, near } = LEVELS[level - 1] as Level;
-  const r = createRng(`pictures:v1:${level}:${seed}`);
+  const { k, near } = typeof level === 'number' ? (LEVELS[level - 1] as Level) : level;
+  const key = typeof level === 'number' ? level : `${k}${near ? 'n' : 'f'}`;
+  const r = createRng(`pictures:v1:${key}:${seed}`);
   const shuffle = <T>(items: readonly T[]) => {
     const bag = [...items];
     for (let i = bag.length - 1; i > 0; i--) {
@@ -106,3 +107,7 @@ export function suggestedLevel(runs: readonly { level: number; value: number }[]
     SHRINK_AT,
   );
 }
+
+/** Look-alikes can only be left out when some group is not being studied. */
+export const canLeaveOutLookAlikes = (pool: readonly Picture[], k: number) =>
+  new Set(pool.map((p) => p.group)).size > k;

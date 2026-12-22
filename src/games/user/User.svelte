@@ -284,10 +284,12 @@
     { key: 'input', options: ['auto', 'touch', 'keyboard'], label: label('user.input') },
     { key: 'weekStart', options: ['auto', '0', '1', '6'], label: label('user.weekStart') },
     { key: 'bests', options: ['show', 'hide'], label: label('user.bests') },
+    { key: 'advanced', options: ['off', 'on'], label: label('user.advanced') },
   ] as Choice<keyof Settings>[];
   const help: Partial<Record<keyof Settings, MessageKey>> = {
     pace: 'user.pace.help',
     bests: 'user.bests.help',
+    advanced: 'user.advanced.help',
   };
   const themeIcon: Record<string, IconName> = { auto: 'auto', light: 'sun', dark: 'moon' };
 </script>

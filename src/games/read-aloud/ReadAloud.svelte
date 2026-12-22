@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { createCustom } from '../frame/custom.svelte.ts';
   import LockedButton from '../frame/LockedButton.svelte';
   import { activeNow } from '../../lib/active-clock.ts';
   import { discardable, type Discard } from '../../data/discard.ts';
@@ -46,6 +47,24 @@
 
   type Phase = 'intro' | 'reading' | 'done';
   let discard = $state.raw<Discard | undefined>();
+  /** Set while a practice round runs: the hand-set choices in words. */
+  let practice = $state<string | undefined>();
+
+  const custom = createCustom(
+    () => mode === 'plan',
+    () => [
+      {
+        key: 'difficulty',
+        label: t('opt.difficulty'),
+        auto: 'any',
+        choices: [
+          { value: 'any', label: t('opt.any') },
+          ...[1, 2, 3].map((n) => ({ value: n, label: String(n) })),
+        ],
+        say: (v) => t('opt.difficulty.say', { n: String(v) }),
+      },
+    ],
+  );
   let phase = $state<Phase>('intro');
   // svelte-ignore state_referenced_locally
   let choice = $state<ReadKind>(length);
@@ -147,12 +166,15 @@
   }
 
   async function start() {
+    // Your own text has no difficulty to choose.
+    practice = choice !== 'own' && custom.changed ? custom.summary : undefined;
     if (choice === 'own') {
       if (ownWords < MIN_WORDS) return;
       text = { id: 'own', title: t('read.own.title'), body: ownText.trim(), len: 'own' };
     } else {
       const seed = `${localDate(new Date())}:${history.length}`;
-      const p = pickPassage(passages, 'en', choice, readIds(history), seed);
+      const level = custom.value<number>('difficulty') as 1 | 2 | 3 | undefined;
+      const p = pickPassage(passages, 'en', choice, readIds(history), seed, level);
       if (!p) return;
       const book = books[p.book];
       text = {
@@ -190,16 +212,21 @@
       ms,
       words,
       ok,
-      best: ok && previousBest !== undefined && wpm > previousBest,
+      best: ok && practice === undefined && previousBest !== undefined && wpm > previousBest,
       insight: readInsight(earlier, text.len, wpm),
     };
     phase = 'done';
     discard = undefined;
     const payload: ReadAloudResult = {
       g: 'read-aloud',
-      c: { p: text.id, w: words, len: text.len },
+      c: {
+        p: text.id,
+        w: words,
+        len: text.len,
+        ...(practice !== undefined ? { cu: 1 as const } : {}),
+      },
       m: { ms, wpm },
-      ok,
+      ok: ok && practice === undefined,
     };
     try {
       const event = await recordResult(payload);
@@ -241,6 +268,7 @@
     back={mode === 'free'}
     startLabel={t('read.start')}
     onstart={start}
+    custom={choice === 'own' ? undefined : custom}
     startDisabled={choice === 'own' && ownWords < MIN_WORDS}
   >
     {#if mode === 'free'}
@@ -269,7 +297,7 @@
         </div>
       {/if}
 
-      <dl class="ex-facts" data-best>
+      <dl class="ex-facts" data-best hidden={custom.changed}>
         <div data-best>
           <dt>{t('read.best')}</dt>
           <dd>
@@ -325,7 +353,8 @@
 {:else if phase === 'done' && result}
   {@const r = result}
   <Result
-    uncounted={r.ok ? undefined : t('read.invalid')}
+    uncounted={r.ok || practice !== undefined ? undefined : t('read.invalid')}
+    {practice}
     {discard}
     icon="read-aloud"
     title={t('game.readAloud')}

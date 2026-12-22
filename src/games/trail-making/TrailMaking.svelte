@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { createCustom } from '../frame/custom.svelte.ts';
   import { activeNow, later, type Later } from '../../lib/active-clock.ts';
   import { discardable, type Discard } from '../../data/discard.ts';
   import { onMount, tick } from 'svelte';
@@ -43,6 +44,25 @@
 
   type Phase = 'intro' | 'countdown' | 'running' | 'switch' | 'done';
   let discard = $state.raw<Discard | undefined>();
+  /** Set while a practice round runs: the hand-set choices in words. */
+  let practice = $state<string | undefined>();
+
+  const custom = createCustom(
+    () => mode === 'plan',
+    () => [
+      {
+        key: 'parts',
+        label: t('opt.parts'),
+        auto: 'AB',
+        choices: [
+          { value: 'A', label: t('trail.partA') },
+          { value: 'B', label: t('trail.partB') },
+          { value: 'AB', label: t('opt.both') },
+        ],
+        say: (v) => t(`opt.parts.say.${v as 'A' | 'B' | 'AB'}`),
+      },
+    ],
+  );
   let counted = $state(true);
   let phase = $state<Phase>('intro');
   let pace = $state<Pace>('standard');
@@ -65,7 +85,11 @@
   let heading: HTMLElement | undefined = $state();
   let board: HTMLElement | undefined = $state();
 
-  const parts = $derived<Part[]>(quick ? ['A'] : ['A', 'B']);
+  const parts = $derived.by<Part[]>(() => {
+    if (quick) return ['A'];
+    const picked = custom.value<string>('parts');
+    return picked === 'A' ? ['A'] : picked === 'B' ? ['B'] : ['A', 'B'];
+  });
   const done = $derived(new Set(trail?.order.slice(0, step) ?? []));
   const path = $derived(
     (trail?.order.slice(0, step) ?? [])
@@ -107,7 +131,8 @@
     errors = { a: 0, b: 0 };
     touches = keys = 0;
     newBest = [];
-    runPart('A');
+    practice = custom.changed ? custom.summary : undefined;
+    runPart(parts[0] as Part);
   }
 
   function runPart(part: Part) {
@@ -170,13 +195,15 @@
   }
 
   async function finish() {
-    const ok = trailCounts(
-      parts.map((p) => ({
-        ms: times[p === 'A' ? 'a' : 'b'] ?? 0,
-        errors: errors[p === 'A' ? 'a' : 'b'],
-        nodes: p === 'A' ? A_COUNT : B_NUMBERS * 2,
-      })),
-    );
+    const ok =
+      practice === undefined &&
+      trailCounts(
+        parts.map((p) => ({
+          ms: times[p === 'A' ? 'a' : 'b'] ?? 0,
+          errors: errors[p === 'A' ? 'a' : 'b'],
+          nodes: p === 'A' ? A_COUNT : B_NUMBERS * 2,
+        })),
+      );
     counted = ok;
     newBest = parts.filter((p) => {
       const key = p === 'A' ? 'a' : 'b';
@@ -187,7 +214,11 @@
     discard = undefined;
     const result: TrailResult = {
       g: 'trail-making',
-      c: { s: seed, p: quick ? 'A' : 'AB' },
+      c: {
+        s: seed,
+        p: parts.join('') as 'A' | 'B' | 'AB',
+        ...(practice !== undefined ? { cu: 1 as const } : {}),
+      },
       m: { ...times, ea: errors.a, eb: errors.b },
       im: touches > keys ? 'touch' : 'keyboard',
       pace,
@@ -242,6 +273,7 @@
     back={mode === 'free'}
     startLabel={t('nback.start')}
     onstart={start}
+    {custom}
   >
     <div class="ex-example trail-intro">
       <div>
@@ -257,7 +289,7 @@
         </div>
       {/if}
     </div>
-    <dl class="ex-facts" data-best>
+    <dl class="ex-facts" data-best hidden={custom.changed}>
       {#each parts as p (p)}
         {@const b = bestOf(p === 'A' ? 'a' : 'b')}
         <div data-best>
@@ -326,7 +358,8 @@
   </Run>
 {:else if phase === 'done'}
   <Result
-    uncounted={counted ? undefined : t('trail.invalid')}
+    uncounted={counted || practice !== undefined ? undefined : t('trail.invalid')}
+    {practice}
     {discard}
     icon="trail-making"
     title={t('game.trailMaking')}
@@ -352,7 +385,7 @@
         {/each}
       </dl>
     {/snippet}
-    <p>{t(quick ? 'trail.explain.a' : 'trail.explain')}</p>
+    <p>{t(parts.length === 1 ? 'trail.explain.a' : 'trail.explain')}</p>
   </Result>
 {/if}
 

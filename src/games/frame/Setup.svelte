@@ -5,6 +5,8 @@
   import { useT } from '../../i18n/index.ts';
   import type { IconName } from '../../lib/icons.ts';
   import { useMedia } from '../../lib/media.svelte.ts';
+  import Customize from './Customize.svelte';
+  import type { Custom } from './custom.svelte.ts';
   import { takeLeft } from './guard.ts';
   import PlanSteps from './PlanSteps.svelte';
   import { usePlan } from './plan.ts';
@@ -21,6 +23,8 @@
     startLabel: string;
     onstart: () => void;
     startDisabled?: boolean;
+    /** The advanced options of this exercise. */
+    custom?: Custom;
     /** The options, the examples and the best rows; the Start button follows them. */
     children?: Snippet;
   }
@@ -34,6 +38,7 @@
     startLabel,
     onstart,
     startDisabled = false,
+    custom,
     children,
   }: Props = $props();
 
@@ -78,9 +83,21 @@
 
   <section class="ex-panel card" aria-label={title}>
     {@render children?.()}
+    {#if custom?.changed}
+      <div class="ex-practice">
+        <p>
+          <b>{t('custom.note', { options: custom.summary })}</b>
+          <span>{t('custom.uncounted')}</span>
+        </p>
+        <button type="button" class="text-link min-h-12" onclick={custom.reset}
+          >{t('custom.reset')}</button
+        >
+      </div>
+    {/if}
     <button type="button" class="btn-primary ex-start" onclick={onstart} disabled={startDisabled}>
-      {startLabel}
+      {custom?.changed ? t('custom.start') : startLabel}
     </button>
+    {#if custom?.shown}<Customize {custom} />{/if}
     {#if plan}
       <button type="button" class="ex-quiet" onclick={() => plan.skip()}>{t('plan.skip')}</button>
     {/if}

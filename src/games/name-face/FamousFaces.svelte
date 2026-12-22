@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { createCustom } from '../frame/custom.svelte.ts';
   import Review from '../frame/Review.svelte';
   import { discardable, type Discard } from '../../data/discard.ts';
   import { onMount, tick } from 'svelte';
@@ -46,6 +47,32 @@
 
   type Phase = 'intro' | 'loading' | 'quiz' | 'feedback' | 'done';
   let discard = $state.raw<Discard | undefined>();
+  /** Set while a practice round runs: the hand-set choices in words. */
+  let practice = $state<string | undefined>();
+
+  const ERAS = ['classic', 'modern', 'recent'] as const;
+  const custom = createCustom(
+    () => false,
+    () => [
+      {
+        key: 'tier',
+        label: t('opt.fame'),
+        auto: suggested,
+        choices: [1, 2, 3].map((n) => ({ value: n, label: String(n) })),
+        say: (v) => t('opt.fame.say', { n: String(v) }),
+      },
+      {
+        key: 'era',
+        label: t('opt.era'),
+        auto: 'any',
+        choices: [
+          { value: 'any', label: t('opt.any') },
+          ...ERAS.map((era) => ({ value: era, label: t(`opt.era.${era}`) })),
+        ],
+        say: (v) => t(`opt.era.${v as (typeof ERAS)[number]}`),
+      },
+    ],
+  );
   let counted = $state(true);
   let phase = $state<Phase>('intro');
   let pace = $state<Pace>('standard');
@@ -123,9 +150,11 @@
 
   async function start() {
     seed = newSeed();
-    tier = suggested;
+    practice = custom.changed ? custom.summary : undefined;
+    tier = (custom.value<number>('tier') as Tier | undefined) ?? suggested;
+    const era = custom.value<string>('era') as Person['era'] | undefined;
     const avoid = new Set(famous.slice(-AVOID_ROUNDS).flatMap((h) => h.r.c.p ?? []));
-    round = buildFamousRound(PEOPLE, tier, ROUND_SIZE, seed, avoid);
+    round = buildFamousRound(PEOPLE, tier, ROUND_SIZE, seed, avoid, era);
     index = 0;
     found = foundTyped = unknown = 0;
     said = {};
@@ -186,7 +215,7 @@
       return;
     }
     const before = famous.filter((h) => h.r.ok && (h.r.c.tr ?? 1) === tier && h.r.pace === pace);
-    const ok = recallCounts(found);
+    const ok = practice === undefined && recallCounts(found);
     counted = ok;
     isBest = ok && before.length > 0 && found > Math.max(...before.map((h) => h.r.m.f));
     discard = undefined;
@@ -198,6 +227,7 @@
         m: 'recall',
         tr: tier,
         p: round.people.map((p) => p.id),
+        ...(practice !== undefined ? { cu: 1 as const } : {}),
       },
       m: { f: found, ty: foundTyped, u: unknown },
       pace,
@@ -256,6 +286,7 @@
     tone="memory"
     startLabel={t('nf.famous.start')}
     onstart={start}
+    {custom}
   >
     <fieldset class="ex-field">
       <legend class="label">{t('nf.kind')}</legend>
@@ -359,7 +390,8 @@
 {:else if phase === 'done' && round}
   {@const r = round}
   <Result
-    uncounted={counted ? undefined : t('nf.invalid')}
+    uncounted={counted || practice !== undefined ? undefined : t('nf.invalid')}
+    {practice}
     {discard}
     icon="name-face"
     title={t('game.nameFace')}
