@@ -1,7 +1,8 @@
-import { expect, test } from '@playwright/test';
-import { makeEvent } from '../../../src/data/events.ts';
-import { mergeEvents, parseSave, toSaveText } from '../../../src/data/save-format.ts';
-import { isValid } from '../../../src/data/settings.ts';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
+import { makeEvent } from '../../src/data/events.ts';
+import { mergeEvents, parseSave, toSaveText } from '../../src/data/save-format.ts';
+import { isValid } from '../../src/data/settings.ts';
 
 const a = makeEvent(
   'dev-a',

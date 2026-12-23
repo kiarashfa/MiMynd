@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
 import {
   CELLS,
   effectiveLevel,
@@ -12,7 +13,7 @@ import {
   SCORED_TRIALS,
   scoreRound,
   TARGETS,
-} from '../../../src/engine/nback.ts';
+} from '../../src/engine/nback.ts';
 
 test('every round has exactly the planned targets, and no other trial matches n back', () => {
   for (let level = MIN_LEVEL; level <= MAX_LEVEL; level++) {

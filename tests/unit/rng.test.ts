@@ -1,5 +1,6 @@
-import { expect, test } from '@playwright/test';
-import { createRng, hashString, newSeed } from '../../../src/engine/rng.ts';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
+import { createRng, hashString, newSeed } from '../../src/engine/rng.ts';
 
 test('the same seed gives the same sequence, forever', () => {
   const a = createRng('2027-03-14');

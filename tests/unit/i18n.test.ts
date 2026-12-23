@@ -1,6 +1,7 @@
-import { expect, test } from '@playwright/test';
-import { dirOf, localePath } from '../../../src/i18n/config.ts';
-import { createT, useT } from '../../../src/i18n/index.ts';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
+import { dirOf, localePath } from '../../src/i18n/config.ts';
+import { createT, useT } from '../../src/i18n/index.ts';
 
 test('English messages resolve', () => {
   const t = useT();

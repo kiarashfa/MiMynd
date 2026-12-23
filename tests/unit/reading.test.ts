@@ -1,6 +1,7 @@
-import { expect, test } from '@playwright/test';
-import { books, passages } from '../../../src/content/passages/en.ts';
-import { countWords, pickPassage, wordsPerMinute } from '../../../src/engine/reading.ts';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
+import { books, passages } from '../../src/content/passages/en.ts';
+import { countWords, pickPassage, wordsPerMinute } from '../../src/engine/reading.ts';
 
 test('words and words per minute', () => {
   expect(countWords('  The cat sat,  on the mat. ')).toBe(6);

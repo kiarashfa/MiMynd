@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
 import {
   generateTrials,
   MIN_RT,
@@ -6,7 +7,7 @@ import {
   scoreGoNoGo,
   STOP_SHARE,
   TRIALS,
-} from '../../../src/engine/gonogo.ts';
+} from '../../src/engine/gonogo.ts';
 import {
   COLS,
   LEVEL_SIZES,
@@ -15,8 +16,8 @@ import {
   scoreSearch,
   suggestedLevel,
   TARGET,
-} from '../../../src/engine/search.ts';
-import { A_COUNT, B_NUMBERS, makeTrail, MIN_GAP, tapTrail } from '../../../src/engine/trails.ts';
+} from '../../src/engine/search.ts';
+import { A_COUNT, B_NUMBERS, makeTrail, MIN_GAP, tapTrail } from '../../src/engine/trails.ts';
 
 test('Go/No-Go: a fixed share of stop trials, never first and never three in a row', () => {
   for (let s = 0; s < 100; s++) {

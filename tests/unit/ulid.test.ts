@@ -1,5 +1,6 @@
-import { expect, test } from '@playwright/test';
-import { ulid, ulidFactory } from '../../../src/data/ulid.ts';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
+import { ulid, ulidFactory } from '../../src/data/ulid.ts';
 
 const SHAPE = /^[0-9A-HJKMNP-TV-Z]{26}$/;
 

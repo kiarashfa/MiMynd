@@ -1,9 +1,10 @@
 // Hand-set practice rounds: the engines accept the choices, and nothing changes for automatic ones.
 
-import { expect, test } from '@playwright/test';
-import { generateTrials } from '../../../src/engine/gonogo.ts';
-import { generateSheet } from '../../../src/engine/math/problems.ts';
-import { buildPictureRound, canLeaveOutLookAlikes } from '../../../src/engine/pictures.ts';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
+import { generateTrials } from '../../src/engine/gonogo.ts';
+import { generateSheet } from '../../src/engine/math/problems.ts';
+import { buildPictureRound, canLeaveOutLookAlikes } from '../../src/engine/pictures.ts';
 
 test('Speed Math keeps to the picked operations and teens', () => {
   const minus = generateSheet(1, 20, 'a', { ops: ['-'], teens: false });

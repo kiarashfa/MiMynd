@@ -1,16 +1,17 @@
-import { expect, test } from '@playwright/test';
-import { names } from '../../../src/content/names/en.ts';
-import { drawFace } from '../../../src/engine/face-art.ts';
-import { baseFace, faceDistance, faceSet, FEATURES, geometry } from '../../../src/engine/faces.ts';
-import { ladderSize } from '../../../src/engine/ladder.ts';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
+import { names } from '../../src/content/names/en.ts';
+import { drawFace } from '../../src/engine/face-art.ts';
+import { baseFace, faceDistance, faceSet, FEATURES, geometry } from '../../src/engine/faces.ts';
+import { ladderSize } from '../../src/engine/ladder.ts';
 import {
   buildRound,
   CHOICES,
   freshestSeed,
   suggestedSize,
   typedMatches,
-} from '../../../src/engine/namefaces.ts';
-import { normalize, withinOne } from '../../../src/engine/recall.ts';
+} from '../../src/engine/namefaces.ts';
+import { normalize, withinOne } from '../../src/engine/recall.ts';
 
 const beards = new Set<string>(FEATURES.beard);
 

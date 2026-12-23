@@ -1,7 +1,8 @@
-import { expect, test } from '@playwright/test';
-import { badges, type BadgeFacts } from '../../../src/engine/badges.ts';
-import { bestEvents, plateau, points } from '../../../src/games/progress/feeds.ts';
-import type { StoredResult } from '../../../src/data/results.ts';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
+import { badges, type BadgeFacts } from '../../src/engine/badges.ts';
+import { bestEvents, plateau, points } from '../../src/games/progress/feeds.ts';
+import type { StoredResult } from '../../src/data/results.ts';
 
 const empty: BadgeFacts = { sessions: [], medals: [], bests: [], checks: [], streak: [] };
 const byId = (list: ReturnType<typeof badges>, id: string) => list.find((b) => b.id === id);

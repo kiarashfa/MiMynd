@@ -1,5 +1,6 @@
 import fs from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
 import {
   buildFamousRound,
   isFresh,
@@ -8,7 +9,7 @@ import {
   typedName,
   type Person,
   type Tier,
-} from '../../../src/engine/famous.ts';
+} from '../../src/engine/famous.ts';
 
 const data = JSON.parse(fs.readFileSync('src/content/people/tmdb.json', 'utf8')) as {
   fetched: string;

@@ -1,6 +1,7 @@
-import { expect, test } from '@playwright/test';
-import { words } from '../../../src/content/words/en.ts';
-import { normalize, pickWords, scoreRecall, withinOne } from '../../../src/engine/recall.ts';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
+import { words } from '../../src/content/words/en.ts';
+import { normalize, pickWords, scoreRecall, withinOne } from '../../src/engine/recall.ts';
 
 test('normalizing ignores case, accents and punctuation', () => {
   expect(normalize(' Café! ')).toBe('cafe');

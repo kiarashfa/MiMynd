@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
 import {
   advance,
   BLOCKS,
@@ -8,7 +9,7 @@ import {
   sequenceFor,
   startLength,
   startState,
-} from '../../../src/engine/span.ts';
+} from '../../src/engine/span.ts';
 
 test('sequences use distinct blocks and repeat for the same seed and step', () => {
   for (let length = 2; length <= MAX_LENGTH; length++) {

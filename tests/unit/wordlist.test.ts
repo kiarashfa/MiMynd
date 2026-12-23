@@ -1,5 +1,6 @@
-import { expect, test } from '@playwright/test';
-import { studyMs, suggestedSize } from '../../../src/engine/wordlist.ts';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
+import { studyMs, suggestedSize } from '../../src/engine/wordlist.ts';
 
 test('study time is four seconds a word, more at the relaxed pace', () => {
   expect(studyMs(10, 'standard')).toBe(40_000);

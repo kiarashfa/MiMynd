@@ -2,7 +2,8 @@
 // half full, and the width bands match the container queries on the page.
 
 import fs from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
 import {
   acceptable,
   bandStarts,
@@ -12,7 +13,7 @@ import {
   SOFT_TILE,
   GAP,
   LEARN_TILES,
-} from '../../../src/lib/practice-grid.ts';
+} from '../../src/lib/practice-grid.ts';
 
 const width = (cols: number, container: number) => (container - (cols - 1) * GAP) / cols;
 

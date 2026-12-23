@@ -1,10 +1,6 @@
-import { expect, test } from '@playwright/test';
-import {
-  formatClock,
-  medalFor,
-  summarizeRun,
-  targetsFor,
-} from '../../../src/engine/math/scoring.ts';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
+import { formatClock, medalFor, summarizeRun, targetsFor } from '../../src/engine/math/scoring.ts';
 
 test('medal targets keep the 1 : 1.5 : 2 ratio and relaxed pace scales them', () => {
   const t = targetsFor('sheet', 'touch');

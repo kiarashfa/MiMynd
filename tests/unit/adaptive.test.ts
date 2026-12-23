@@ -1,5 +1,6 @@
-import { expect, test } from '@playwright/test';
-import { nextGoal, nextLevel, type PastRun } from '../../../src/engine/math/adaptive.ts';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
+import { nextGoal, nextLevel, type PastRun } from '../../src/engine/math/adaptive.ts';
 
 const silver = () => 3;
 const run = (level: number, spp: number, firstTry: number, valid = true): PastRun => ({

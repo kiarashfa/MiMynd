@@ -1,6 +1,7 @@
 // Which runs count: a run with nothing answered, everything tapped or rushed through does not.
 
-import { expect, test } from '@playwright/test';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
 import {
   nBackCounts,
   recallCounts,
@@ -8,10 +9,10 @@ import {
   spanCounts,
   stroopCounts,
   trailCounts,
-} from '../../../src/engine/counts.ts';
-import { scoreGoNoGo, type Trial } from '../../../src/engine/gonogo.ts';
-import { addWords } from '../../../src/engine/recall.ts';
-import { solvedOnTheDay } from '../../../src/engine/puzzle/streak.ts';
+} from '../../src/engine/counts.ts';
+import { scoreGoNoGo, type Trial } from '../../src/engine/gonogo.ts';
+import { addWords } from '../../src/engine/recall.ts';
+import { solvedOnTheDay } from '../../src/engine/puzzle/streak.ts';
 
 test('N-Back: idle and press-everything rounds do not count, a weak one does', () => {
   const round = (hits: number, falseAlarms: number) => ({

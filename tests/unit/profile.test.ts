@@ -1,11 +1,12 @@
-import { expect, test } from '@playwright/test';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
 import {
   clampIndex,
   profile,
   seriesIndex,
   seriesTrend,
   type Point,
-} from '../../../src/engine/profile.ts';
+} from '../../src/engine/profile.ts';
 
 test('no index before three results; start is the median of the first five, now of the last seven', () => {
   expect(seriesIndex([10, 11], 'lower')).toEqual({ count: 2, needed: 1 });

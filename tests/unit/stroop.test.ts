@@ -1,5 +1,6 @@
-import { expect, test } from '@playwright/test';
-import { STROOP_COLORS, stroopList } from '../../../src/engine/stroop.ts';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
+import { STROOP_COLORS, stroopList } from '../../src/engine/stroop.ts';
 
 test('the matching list matches, the mixed list never does, and ink never repeats in a row', () => {
   const matching = stroopList('matching', 24, 'x');

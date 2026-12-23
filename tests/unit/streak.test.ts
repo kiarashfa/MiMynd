@@ -1,6 +1,7 @@
-import { expect, test } from '@playwright/test';
-import { addDays } from '../../../src/engine/sessions.ts';
-import { streak, streakTimeline } from '../../../src/engine/streak.ts';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
+import { addDays } from '../../src/engine/sessions.ts';
+import { streak, streakTimeline } from '../../src/engine/streak.ts';
 
 // Weeks start on Monday here; 2027-03-01 is a Monday.
 const week = (start: string, offsets: number[]) => offsets.map((o) => addDays(start, o));

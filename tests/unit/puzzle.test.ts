@@ -1,14 +1,15 @@
-import { expect, test } from '@playwright/test';
-import { puzzleFor, recentDays, versionFor, weekday } from '../../../src/engine/puzzle/daily.ts';
-import { adjacent, GRID, LENGTH, makePath, turns } from '../../../src/engine/puzzle/path.ts';
-import { makePattern, PER_PUZZLE, unambiguous } from '../../../src/engine/puzzle/pattern.ts';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
+import { puzzleFor, recentDays, versionFor, weekday } from '../../src/engine/puzzle/daily.ts';
+import { adjacent, GRID, LENGTH, makePath, turns } from '../../src/engine/puzzle/path.ts';
+import { makePattern, PER_PUZZLE, unambiguous } from '../../src/engine/puzzle/pattern.ts';
 import {
   conflicts,
   countSolutions,
   makeSudoku,
   MIN_CLUES,
-} from '../../../src/engine/puzzle/sudoku.ts';
-import { apply, combine, makeTarget, solveTarget } from '../../../src/engine/puzzle/target.ts';
+} from '../../src/engine/puzzle/sudoku.ts';
+import { apply, combine, makeTarget, solveTarget } from '../../src/engine/puzzle/target.ts';
 
 const YEAR = recentDays('2027-12-31', 365);
 
@@ -129,8 +130,8 @@ const SNAPSHOT = {
 
 test('the puzzle run counts days solved on the day, and the badge needs seven', async () => {
   const { puzzleRun, runReached, solvedOnTheDay } =
-    await import('../../../src/engine/puzzle/streak.ts');
-  const { badges } = await import('../../../src/engine/badges.ts');
+    await import('../../src/engine/puzzle/streak.ts');
+  const { badges } = await import('../../src/engine/badges.ts');
   const days = solvedOnTheDay([
     { day: '2027-03-10', d: '2027-03-10', ok: true },
     { day: '2027-03-12', d: '2027-03-11', ok: true },

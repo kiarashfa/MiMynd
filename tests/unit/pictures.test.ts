@@ -1,12 +1,13 @@
 import fs from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
 import {
   buildPictureRound,
   LEVELS,
   scorePictures,
   suggestedLevel,
   type LevelNumber,
-} from '../../../src/engine/pictures.ts';
+} from '../../src/engine/pictures.ts';
 
 const pool = JSON.parse(fs.readFileSync('src/content/pictures/pool.json', 'utf8')) as Record<
   string,

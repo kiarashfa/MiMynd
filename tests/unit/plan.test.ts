@@ -1,5 +1,6 @@
-import { expect, test } from '@playwright/test';
-import { dailyPlan, pickGymGame, type GymGame } from '../../../src/engine/plan.ts';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
+import { dailyPlan, pickGymGame, type GymGame } from '../../src/engine/plan.ts';
 
 const games: GymGame[] = [
   { id: 'n-back', domain: 'memory' },

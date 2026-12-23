@@ -1,11 +1,12 @@
-import { expect, test } from '@playwright/test';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
 import {
   answerLength,
   generateSheet,
   LEVEL_OPS,
   MAX_LEVEL,
   type Problem,
-} from '../../../src/engine/math/problems.ts';
+} from '../../src/engine/math/problems.ts';
 
 const evaluate = (p: Problem) =>
   p.op === '+' ? p.a + p.b : p.op === '-' ? p.a - p.b : p.op === 'x' ? p.a * p.b : p.a / p.b;

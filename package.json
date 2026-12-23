@@ -14,6 +14,7 @@
     "format:check": "prettier --check .",
     "check": "astro check && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && node scripts/check-text.mjs && npm run format:check",
     "brand": "node scripts/brand/brand.ts",
+    "test": "node --test \"tests/unit/**/*.test.ts\"",
     "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
     "build:offline": "node scripts/offline/make-sw.mjs dist"
   },

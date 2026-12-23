@@ -1,6 +1,7 @@
-import { expect, test } from '@playwright/test';
-import { addDays, checkDue, sessionsSinceCheck, weekOf } from '../../../src/engine/sessions.ts';
-import { planMinutes, quickPlan } from '../../../src/engine/plan.ts';
+import { test } from 'node:test';
+import { expect } from '@playwright/test';
+import { addDays, checkDue, sessionsSinceCheck, weekOf } from '../../src/engine/sessions.ts';
+import { planMinutes, quickPlan } from '../../src/engine/plan.ts';
 
 test('dates and weeks', () => {
   expect(addDays('2027-02-28', 1)).toBe('2027-03-01');
