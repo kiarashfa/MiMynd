@@ -556,7 +556,7 @@
 <style>
   .face {
     display: block;
-    width: min(100%, 15.5rem, max(8rem, calc(100dvh - 24rem)));
+    width: min(100%, 15.5rem, max(8rem, calc(100dvh - 27rem)));
     aspect-ratio: 1;
     margin-inline: auto;
   }

@@ -424,4 +424,10 @@
   .spot.miss {
     box-shadow: inset 0 0 0 3px var(--memory);
   }
+  @media (min-width: 48rem) and (min-height: 30.01rem) {
+    /* Five wide, six tall: as large as the height left under the bar allows. */
+    .board {
+      width: min(100%, 26rem, max(17rem, calc((100dvh - 13rem) * 5 / 6)));
+    }
+  }
 </style>

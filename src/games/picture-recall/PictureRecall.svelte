@@ -399,7 +399,7 @@
         </h2>
       </div>
     {/snippet}
-    <ul class="grid grid-cols-3 gap-2 sm:grid-cols-4">
+    <ul class="choices grid grid-cols-3 gap-2 sm:grid-cols-4" style:--half={round.grid.length / 2}>
       {#each round.grid as p (p.id)}
         <li>
           <button
@@ -525,6 +525,13 @@
     .studied {
       grid-template-columns: repeat(var(--flat), minmax(0, 1fr));
       width: min(100%, calc((100dvh - 12rem) / var(--flat-rows) * var(--flat) * var(--ratio)));
+    }
+  }
+  @media (min-width: 64rem) and (min-height: 30.01rem) {
+    .choices {
+      grid-template-columns: repeat(var(--half), minmax(0, 1fr));
+      width: min(100%, var(--half) * 11rem);
+      margin-inline: auto;
     }
   }
   .pic {

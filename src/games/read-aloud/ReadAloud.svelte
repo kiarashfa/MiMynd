@@ -398,4 +398,10 @@
     line-height: 1.6;
     white-space: pre-line;
   }
+  /* A computer: only the passage scrolls, never the page under it. */
+  @media (min-width: 48rem) and (min-height: 30.01rem) {
+    .passage {
+      max-height: calc(100dvh - 13rem);
+    }
+  }
 </style>

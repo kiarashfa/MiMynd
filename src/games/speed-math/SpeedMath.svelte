@@ -499,7 +499,13 @@
   >
     {#snippet side()}
       {#if phase === 'running' && format === 'sheet'}
-        <ol bind:this={grid} class="sheet" aria-hidden="true">
+        <ol
+          bind:this={grid}
+          class={['sheet', sheet.length > 20 && 'long']}
+          style:--rows-3={Math.ceil(sheet.length / 3)}
+          style:--rows-5={Math.ceil(sheet.length / 5)}
+          aria-hidden="true"
+        >
           {#each sheet as p, i (i)}
             <li
               class:done={i < index}
@@ -674,8 +680,17 @@
     gap: 0.5rem;
   }
   @media (min-width: 48rem) {
+    /* The whole sheet stays in view: rows take what height there is, so nothing has to be
+       scrolled to while the clock runs. */
     .sheet {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      --rows: var(--rows-3);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.25rem;
+    }
+    .sheet li {
+      height: clamp(1.625rem, calc((100dvh - 19rem) / var(--rows) - 0.25rem), 2.75rem);
+      border-radius: 0.625rem;
+      font-size: 0.875rem;
     }
     .sheet li.done {
       background: var(--surface-2);
@@ -708,6 +723,17 @@
       border-radius: var(--radius-card);
       background: var(--surface);
       box-shadow: var(--shadow-card);
+    }
+  }
+  /* Fifty problems need more, narrower columns, and the panel widens for them. */
+  @media (min-width: 64rem) {
+    .sheet.long {
+      --rows: var(--rows-5);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .sheet.long li {
+      padding-inline: 0.375rem;
+      font-size: 0.8125rem;
     }
   }
 </style>

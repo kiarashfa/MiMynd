@@ -49,7 +49,7 @@
     autocapitalize="off"
     autocorrect="off"
     enterkeyhint="next"
-    maxlength="30"
+    maxlength="200"
     spellcheck="false"
     class="ex-input"
   />

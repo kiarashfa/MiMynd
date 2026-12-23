@@ -1308,10 +1308,17 @@
     gap: 0.5rem;
   }
   :root .ex-run .ex-main form.ex-board {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
   }
-  :root .ex-run .ex-main form.ex-board > :not(.card) {
-    grid-column: 1 / -1;
+  :root .ex-run .ex-main form.ex-board > .card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.375rem;
+  }
+  :root .ex-run .ex-main form.ex-board > .card :is(input, p) {
+    margin: 0;
   }
   :root .ex-run .ex-main .ex-board [role='group'] {
     max-width: calc(100dvh - 9rem);
@@ -1663,5 +1670,89 @@
       overflow-wrap: normal;
       font-size: 15px;
     }
+  }
+}
+
+/* Speed Math on a wide screen: the worksheet is never cut off behind a scroll bar. */
+@media (min-width: 48rem) and (min-height: 30.01rem) {
+  :root .ex-run:has(.sheet) .ex-sidecontent {
+    min-height: 0;
+    max-height: calc(100dvh - 18rem);
+  }
+}
+@media (min-width: 64rem) and (min-height: 30.01rem) {
+  :root .ex-run:has(.sheet.long) {
+    max-width: 72rem;
+  }
+  :root .ex-run:has(.sheet.long) .ex-body {
+    grid-template-columns: minmax(0, 28rem) minmax(0, 1fr);
+  }
+}
+
+/* A computer: whatever is timed is on screen without scrolling, at laptop heights too. */
+@media (min-width: 48rem) and (min-height: 30.01rem) {
+  /* The clock of a wide board sits in the bar's middle and gives its row to the board. */
+  :root .ex-run[data-layout='center'] {
+    position: relative;
+  }
+  :root .ex-run[data-layout='center'] .ex-side {
+    position: absolute;
+    inset-block-start: 1.5rem;
+    inset-inline: 0;
+    justify-content: center;
+    align-items: center;
+    height: 3rem;
+    margin: 0;
+    pointer-events: none;
+  }
+  :root .ex-run[data-layout='center'] .ex-body {
+    margin-top: 1rem;
+  }
+  /* Thirty words to study go five abreast. */
+  :root .ex-run .words:has(li:nth-child(21)) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 48rem) and (min-height: 30.01rem) and (max-height: 56rem) {
+  /* Puzzles: the bar already names the kind, and what belongs together sits side by side. */
+  :root .ex-run:has(.ex-board) .ex-q {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :root .ex-run .ex-main .ex-board:has([data-target]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  :root .ex-run .ex-main form.ex-board > .card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.625rem;
+  }
+  :root .ex-run .ex-main form.ex-board > .card :is(input, p) {
+    margin: 0;
+  }
+  :root .ex-run .ex-main .pz-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+  }
+  :root .ex-run .ex-main .pz-actions > *,
+  :root .ex-run .ex-main .ex-board button {
+    white-space: nowrap;
+  }
+  :root .ex-run .ex-main .pz-actions .btn-secondary {
+    min-width: 12rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root .ex-run[data-layout='center']:has(.choices) .ex-main {
+    max-width: 58rem;
   }
 }
