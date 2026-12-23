@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { play } from '../../lib/sound/play.ts';
   import { createCustom } from '../frame/custom.svelte.ts';
   import Review from '../frame/Review.svelte';
   import { later, type Later } from '../../lib/active-clock.ts';
@@ -195,6 +196,7 @@
     }
     timer?.cancel();
     phase = 'switch';
+    play('part');
     await tick();
     heading?.focus({ preventScroll: true });
   }
@@ -215,6 +217,7 @@
     if (!asked || phase !== 'quiz') return;
     const right = byTyping ? typedMatches(asked.name, name) : name === asked.name;
     lastRight = right;
+    play(right ? 'right' : 'wrong');
     said[round!.order[index] as number] = { name: name.trim(), right };
     if (right) {
       found += 1;

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { play } from '../../lib/sound/play.ts';
   import type { DailyPuzzle } from '../../engine/puzzle/daily.ts';
   import { apply, combine, makeTarget, solveTarget, type Op } from '../../engine/puzzle/target.ts';
   import { useT } from '../../i18n/index.ts';
@@ -42,6 +43,7 @@
     if (done || reveal) return;
     if (first === null || op === null) {
       first = first === i ? null : i;
+      play('board');
       return;
     }
     if (i === first) return;
@@ -50,6 +52,7 @@
     const next = combine(tiles, first, op, i);
     if (!next) {
       note = t('puzzle.target.notAllowed');
+      play('wrong');
       onMistake();
       first = null;
       op = null;
@@ -57,6 +60,7 @@
     }
     history = [...history, tiles];
     tiles = next;
+    play('board');
     note = `${a} ${SYMBOL[op]} ${b} = ${apply(a, op, b)}`;
     first = null;
     op = null;

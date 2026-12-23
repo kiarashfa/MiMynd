@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { play } from '../../lib/sound/play.ts';
   import { onMount, tick, type Snippet } from 'svelte';
   import Icon from '../../components/Icon.svelte';
   import type { Discard } from '../../data/discard.ts';
@@ -25,6 +26,8 @@
     uncounted?: string | undefined;
     /** A practice round set up by hand: the choices in words. It never counts. */
     practice?: string | undefined;
+    /** Nothing to celebrate (the answer was shown): no sound. */
+    quiet?: boolean;
     /** The saved run, when it can be left out after all. */
     discard?: Discard | undefined;
     /** The score card: kicker, the big figure, the detail. */
@@ -45,6 +48,7 @@
     change,
     uncounted,
     practice,
+    quiet = false,
     discard,
     figure,
     children,
@@ -59,12 +63,16 @@
   let discarded = $state(false);
   let busy = $state(false);
   let notice: HTMLElement | undefined = $state();
+  let screen: HTMLElement | undefined = $state();
   const out = $derived(discarded || uncounted !== undefined);
 
   onMount(() => {
     // A result opens at its top, whatever the run had scrolled to. One frame later, so the page
     // chrome is back and the browser does not move the view again.
     requestAnimationFrame(() => window.scrollTo({ top: 0 }));
+    // A new best has its own sound, in place of the one for finishing.
+    if (!quiet && uncounted === undefined)
+      void tick().then(() => play(screen?.querySelector('.ex-chip-best') ? 'best' : 'done'));
     if (uncounted === undefined) plan?.reached();
     else void tick().then(() => notice?.focus({ preventScroll: true }));
   });
@@ -91,7 +99,7 @@
   }
 </script>
 
-<div class="ex-result">
+<div class="ex-result" bind:this={screen}>
   {#if plan}
     <div class="ex-result-plan"><PlanSteps {plan} /></div>
   {/if}

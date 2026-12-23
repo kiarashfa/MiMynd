@@ -6,6 +6,7 @@
   import type { IconName } from '../../lib/icons.ts';
   import { useMedia } from '../../lib/media.svelte.ts';
   import { usePlan } from './plan.ts';
+  import Mute from './Mute.svelte';
   import Quit from './Quit.svelte';
 
   interface Props {
@@ -31,6 +32,8 @@
     onquit: () => void;
     /** What leaving costs, when it is not the whole run. */
     quitBody?: string;
+    /** Nothing sounds on this screen (reading aloud, the self-check): no mute button. */
+    silent?: boolean;
     /** The section element, for moving focus into it when a run starts. */
     root?: HTMLElement | undefined;
     /** Buttons before Pause (text size). */
@@ -61,6 +64,7 @@
     pauseIcon = 'pause',
     onquit,
     quitBody,
+    silent = false,
     layout = 'split',
     root = $bindable(),
     tools,
@@ -102,6 +106,7 @@
       {/if}
     </span>
     <div class="ex-tools">
+      {#if !silent}<Mute />{/if}
       {@render tools?.()}
       {#if onpause}
         <button type="button" class="ex-pause" onclick={onpause}>

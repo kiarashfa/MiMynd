@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SoundSettings from './SoundSettings.svelte';
   import { onMount } from 'svelte';
   import Avatar from '../../components/Avatar.svelte';
   import Icon from '../../components/Icon.svelte';
@@ -99,7 +100,7 @@
     storePrefs(prefsFrom(s, p.name, p.picture));
   }
 
-  type Section = 'profile' | 'appearance' | 'practice' | 'data' | 'account';
+  type Section = 'profile' | 'appearance' | 'practice' | 'sound' | 'data' | 'account';
   const SECTIONS: { id: Section; title: MessageKey; hint: MessageKey; icon: IconName }[] = [
     { id: 'profile', title: 'user.profile', hint: 'user.section.profile', icon: 'you' },
     {
@@ -109,6 +110,7 @@
       icon: 'palette',
     },
     { id: 'practice', title: 'user.practice', hint: 'user.section.practice', icon: 'sliders' },
+    { id: 'sound', title: 'user.sound', hint: 'user.section.sound', icon: 'volume' },
     { id: 'data', title: 'user.data', hint: 'user.section.data', icon: 'cloud' },
     { id: 'account', title: 'user.account', hint: 'user.section.account', icon: 'shield' },
   ];
@@ -494,6 +496,13 @@
             {@render appearance()}
           {:else if section === 'practice'}
             {@render practiceSettings()}
+          {:else if section === 'sound'}
+            <SoundSettings
+              sound={settings.sound}
+              theme={settings.soundTheme}
+              onsound={(v) => change('sound', v)}
+              ontheme={(v) => change('soundTheme', v)}
+            />
           {:else if section === 'data'}
             <p class="text-muted">{t('user.data.lead')}</p>
             <div class="mt-5"><CloudSave onsynced={load} /></div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Mute from './Mute.svelte';
   import { onMount } from 'svelte';
   import Icon from '../../components/Icon.svelte';
   import { useT } from '../../i18n/index.ts';
@@ -12,8 +13,10 @@
     body?: string;
     /** In the corner of a screen without a run bar. */
     corner?: boolean;
+    /** Nothing sounds here: no mute button beside it. */
+    silent?: boolean;
   }
-  let { onleave, body, corner = false }: Props = $props();
+  let { onleave, body, corner = false, silent = false }: Props = $props();
 
   const t = useT();
   let asking = $state(false);
@@ -45,6 +48,8 @@
 </script>
 
 <svelte:window onkeydown={onKey} />
+
+{#if corner && !silent}<Mute corner />{/if}
 
 <button
   type="button"

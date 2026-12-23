@@ -2,6 +2,7 @@
 // The ones that shape every page (theme, contrast, motion, text size, name) are also mirrored in
 // localStorage, so a page can apply them before it paints (see src/lib/prefs.ts).
 
+import { THEME_IDS, type ThemeId } from '../lib/sound/themes/index.ts';
 import { appendEvent, listEvents } from './events.ts';
 
 export interface Settings {
@@ -21,6 +22,9 @@ export interface Settings {
   bests: 'show' | 'hide';
   /** Whether exercise start screens offer a Customize row. */
   advanced: 'off' | 'on';
+  /** Sound effects in exercises, and which theme. */
+  sound: 'on' | 'off';
+  soundTheme: ThemeId;
 }
 
 export const DEFAULTS: Settings = {
@@ -34,6 +38,8 @@ export const DEFAULTS: Settings = {
   weekStart: 'auto',
   bests: 'show',
   advanced: 'off',
+  sound: 'on',
+  soundTheme: 'soft-wood',
 };
 
 /** Allowed values; a stored value outside them is ignored. */
@@ -46,6 +52,8 @@ export const CHOICES: { [K in keyof Settings]?: readonly Settings[K][] } = {
   weekStart: ['auto', '0', '1', '6'],
   bests: ['show', 'hide'],
   advanced: ['off', 'on'],
+  sound: ['on', 'off'],
+  soundTheme: THEME_IDS,
 };
 
 const RANGES: { [K in keyof Settings]?: [number, number] } = { readSize: [0, 3], textSize: [0, 3] };

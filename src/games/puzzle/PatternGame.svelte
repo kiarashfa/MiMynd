@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { play } from '../../lib/sound/play.ts';
   import type { DailyPuzzle } from '../../engine/puzzle/daily.ts';
   import { makePattern } from '../../engine/puzzle/pattern.ts';
   import { useT, type MessageKey } from '../../i18n/index.ts';
@@ -37,6 +38,7 @@
     empty = seqs.every((_, i) => right[i] || !answers[i]?.trim());
     if (empty) return;
     let missed = false;
+    const solved = right.filter(Boolean).length;
     right = seqs.map((s, i) => right[i] || Number(answers[i]?.trim()) === s.next);
     wrong = seqs.map((s, i) => {
       const a = answers[i]?.trim() ?? '';
@@ -45,6 +47,8 @@
       return bad;
     });
     if (missed) onMistake();
+    if (missed) play('wrong');
+    else if (right.filter(Boolean).length > solved) play('right');
     if (right.every(Boolean)) {
       done = true;
       onSolved();

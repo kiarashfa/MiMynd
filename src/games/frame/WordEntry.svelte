@@ -9,18 +9,28 @@
     /** What is typed and not yet added. */
     entry: string;
     entries: string[];
+    /** A word was added. */
+    onadd?: () => void;
     /** The text field, for moving focus to it. */
     input?: HTMLInputElement | undefined;
   }
-  let { id, entry = $bindable(), entries = $bindable(), input = $bindable() }: Props = $props();
+  let {
+    id,
+    entry = $bindable(),
+    entries = $bindable(),
+    input = $bindable(),
+    onadd,
+  }: Props = $props();
 
   const t = useT();
   onMount(() => input?.focus());
 
   function add(event: SubmitEvent) {
     event.preventDefault();
+    const before = entries.length;
     entries = addWords(entries, entry);
     entry = '';
+    if (entries.length > before) onadd?.();
   }
 
   function remove(word: string) {

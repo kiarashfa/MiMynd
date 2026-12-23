@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { play } from '../../lib/sound/play.ts';
   import { createCustom } from '../frame/custom.svelte.ts';
   import Review from '../frame/Review.svelte';
   import Icon from '../../components/Icon.svelte';
@@ -229,11 +230,13 @@
   async function test() {
     cancelAnimationFrame(frame);
     phase = 'test';
+    play('part');
     await tick();
     heading?.focus({ preventScroll: true });
   }
 
   function toggle(id: string) {
+    play('board');
     if (picked.includes(id)) picked = picked.filter((p) => p !== id);
     else if (round && picked.length < round.studied.length) picked = [...picked, id];
   }

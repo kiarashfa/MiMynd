@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { play } from '../../lib/sound/play.ts';
   import { readSettings } from '../../data/settings.ts';
   import { weekStartFrom } from '../../lib/week.ts';
   import { onMount, setContext, tick, type Component } from 'svelte';
@@ -160,6 +161,7 @@
     clearProgress(mode);
     nothing = skipped.length >= slots.length;
     finished = true;
+    if (!nothing) play('plan');
     window.scrollTo({ top: 0 });
     await tick();
     doneHeading?.focus();

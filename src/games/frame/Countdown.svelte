@@ -1,7 +1,12 @@
 <script lang="ts">
+  import { play } from '../../lib/sound/play.ts';
   import Quit from './Quit.svelte';
 
   let { label, n, onquit }: { label: string; n: number; onquit: () => void } = $props();
+
+  $effect(() => {
+    if (n > 0) play('tick');
+  });
 </script>
 
 <section class="ex-countdown">

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { play } from '../../lib/sound/play.ts';
   import { createCustom } from '../frame/custom.svelte.ts';
   import Review from '../frame/Review.svelte';
   import Icon from '../../components/Icon.svelte';
@@ -152,6 +153,7 @@
   async function write() {
     cancelAnimationFrame(frame);
     phase = 'write';
+    play('part');
     await tick();
     input?.focus();
   }
@@ -301,7 +303,7 @@
     {#snippet head()}
       <div class="ex-q"><h2>{t('words.write')}</h2></div>
     {/snippet}
-    <WordEntry id="wl-word" bind:entry bind:entries bind:input />
+    <WordEntry id="wl-word" bind:entry bind:entries bind:input onadd={() => play('board')} />
   </Run>
 {:else}
   <Result

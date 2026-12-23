@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { play } from '../../lib/sound/play.ts';
   import { createCustom } from '../frame/custom.svelte.ts';
   import { activeNow, later, type Later } from '../../lib/active-clock.ts';
   import { discardable, type Discard } from '../../data/discard.ts';
@@ -151,6 +152,7 @@
 
   async function go() {
     phase = 'running';
+    play('go');
     startAt = activeNow();
     const loop = () => {
       elapsed = activeNow() - startAt;
@@ -170,6 +172,7 @@
       const key = trail.part === 'A' ? 'a' : 'b';
       errors = { ...errors, [key]: errors[key] + 1 };
       wrong = node.id;
+      play('wrong');
       announce = t('trail.wrong');
       timers.push(later(() => (wrong = null), 400));
       return;
@@ -177,6 +180,7 @@
     step = next.step;
     announce = t('trail.tapped', { n: node.label });
     if (step >= trail.order.length) void partDone();
+    else play('board');
   }
 
   async function partDone() {
@@ -187,6 +191,7 @@
     times = { ...times, [part === 'A' ? 'a' : 'b']: ms };
     if (part === 'A' && parts.includes('B')) {
       phase = 'switch';
+      play('part');
       await tick();
       heading?.focus({ preventScroll: true });
       return;

@@ -243,6 +243,7 @@
     label={t('check.part', { n: 1, total: 3 })}
     clock={step === 'count-run' ? formatClock(elapsed) : undefined}
     layout="center"
+    silent
     onquit={leave}
     quitBody={anyDone ? t('check.quitBody') : undefined}
   >
@@ -272,6 +273,7 @@
     title={t('check.title')}
     label={t('check.part', { n: 2, total: 3 })}
     layout="center"
+    silent
     onquit={leave}
     quitBody={anyDone ? t('check.quitBody') : undefined}
   >
@@ -323,6 +325,7 @@
     label={t('check.part', { n: 3, total: 3 })}
     clock={formatClock(left + 999)}
     layout="center"
+    silent
     onquit={leave}
     quitBody={anyDone ? t('check.quitBody') : undefined}
   >
@@ -348,6 +351,7 @@
     label={t('check.part', { n: 3, total: 3 })}
     count={t('check.recall.count', { count: entries.length })}
     layout="center"
+    silent
     onquit={leave}
     quitBody={anyDone ? t('check.quitBody') : undefined}
   >

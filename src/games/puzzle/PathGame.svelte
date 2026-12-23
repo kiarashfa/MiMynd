@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { play as sound } from '../../lib/sound/play.ts';
   import { later, type Later } from '../../lib/active-clock.ts';
   import { onMount } from 'svelte';
   import type { DailyPuzzle } from '../../engine/puzzle/daily.ts';
@@ -62,6 +63,7 @@
     if (route[traced.length] === cell) {
       lost = false;
       traced = [...traced, cell];
+      sound('board');
       if (traced.length === route.length) {
         done = true;
         onSolved();
@@ -70,6 +72,7 @@
     }
     if (traced.includes(cell)) return;
     miss = cell;
+    sound('wrong');
     lost = traced.length > 0;
     onMistake();
     timers.push(later(() => (miss = -1), 400));

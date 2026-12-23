@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { play } from '../../lib/sound/play.ts';
   import { createCustom } from '../frame/custom.svelte.ts';
   import Icon from '../../components/Icon.svelte';
   import { later, type Later } from '../../lib/active-clock.ts';
@@ -169,6 +170,7 @@
 
   async function begin() {
     phase = 'running';
+    play('go');
     await tick();
     stage?.focus();
     show();
@@ -198,6 +200,7 @@
     if (phase !== 'running' || !round || trial < round.level || responses.has(trial)) return;
     responses.add(trial);
     pressed = true;
+    play(round.targets.includes(trial) ? 'right' : 'wrong');
     if (input === 'touch') touches += 1;
     else keys += 1;
   }

@@ -350,6 +350,7 @@
       icon="puzzle"
       title={t('puzzle.title')}
       tone="memory"
+      quiet={!solvedNow}
       primary={{ label: t('puzzle.back'), onclick: () => (phase = 'ready') }}
     >
       {#snippet figure()}

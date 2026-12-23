@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { play } from '../../lib/sound/play.ts';
   import { createCustom } from '../frame/custom.svelte.ts';
   import { activeNow, later, type Later } from '../../lib/active-clock.ts';
   import { discardable, type Discard } from '../../data/discard.ts';
@@ -148,8 +149,14 @@
     timers.push(later(step, 1000));
   }
 
+  // This countdown is drawn here, so it ticks here.
+  $effect(() => {
+    if (phase === 'countdown' && countdown > 0) play('tick');
+  });
+
   async function show() {
     phase = 'running';
+    if (index === 0) play('go');
     found = false;
     wrongs[index] = 0;
     announce = t('search.board', { n: index + 1, total: trials.length });
@@ -165,12 +172,14 @@
     if (i !== trial.target) {
       wrongs[index] = (wrongs[index] ?? 0) + 1;
       wrong = i;
+      play('wrong');
       announce = t('search.wrong');
       timers.push(later(() => (wrong = null), 400));
       return;
     }
     times.push(Math.round(activeNow() - shownAt));
     found = true;
+    play('right');
     announce = t('search.found');
     timers.push(
       later(

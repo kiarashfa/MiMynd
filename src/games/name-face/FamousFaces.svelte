@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { play } from '../../lib/sound/play.ts';
   import { createCustom } from '../frame/custom.svelte.ts';
   import Review from '../frame/Review.svelte';
   import { discardable, type Discard } from '../../data/discard.ts';
@@ -182,6 +183,7 @@
   async function answer(result: 'right' | 'wrong' | 'unknown', byTyping = false, name = '') {
     if (!asked || phase !== 'quiz') return;
     outcome = result;
+    play(result === 'unknown' ? 'board' : result);
     said[index] = { name, result };
     if (result === 'right') {
       found += 1;

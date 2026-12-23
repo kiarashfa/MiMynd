@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { play } from '../../lib/sound/play.ts';
   import { createCustom } from '../frame/custom.svelte.ts';
   import { activeNow, later, type Later } from '../../lib/active-clock.ts';
   import { discardable, type Discard } from '../../data/discard.ts';
@@ -237,6 +238,7 @@
 
   async function begin() {
     phase = 'running';
+    play('go');
     segmentStart = activeNow();
     tick_();
     await tick();
@@ -289,6 +291,7 @@
     }
     if (key === 'back') {
       typed = typed.slice(0, -1);
+      play('tap');
       return;
     }
     if (key === 'enter') {
@@ -299,7 +302,9 @@
     if (input === 'touch') touchDigits += 1;
     else keyDigits += 1;
     typed += key;
+    // The digit that completes an answer is heard as right or wrong, not as a tap.
     if (typed.length >= answerLength(current)) check();
+    else play('tap');
   }
 
   function check() {
@@ -307,6 +312,7 @@
     if (Number(typed) !== current.answer) {
       wrongHere += 1;
       wrongFlash = true;
+      play('wrong');
       announce = t('speed.wrong');
       timer = later(() => {
         wrongFlash = false;
@@ -322,6 +328,7 @@
       void finish();
       return;
     }
+    play('right');
     const next = sheet[index];
     if (next)
       announce = t('speed.problem', { n: index + 1, total: sheet.length, problem: spoken(next) });

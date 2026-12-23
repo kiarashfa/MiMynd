@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { play } from '../../lib/sound/play.ts';
   import { createCustom } from '../frame/custom.svelte.ts';
   import { later, type Later } from '../../lib/active-clock.ts';
   import { discardable, type Discard } from '../../data/discard.ts';
@@ -193,12 +194,16 @@
     timers.push(later(() => (flash = -1), 200));
     const target = expected(sequence, run.direction);
     const right = onTrack(target, taps);
-    if (right && taps.length < target.length) return;
+    if (right && taps.length < target.length) {
+      play('board');
+      return;
+    }
     void answered(right);
   }
 
   async function answered(right: boolean) {
     lastRight = right;
+    play(right ? 'right' : 'wrong');
     run = advance(run, right);
     phase = 'feedback';
     announce = right ? t('span.right') : t('span.miss');
@@ -211,6 +216,7 @@
     const i = directions.indexOf(run.direction);
     if (i + 1 < directions.length) {
       phase = 'switch';
+      play('part');
       await tick();
       heading?.focus({ preventScroll: true });
       return;

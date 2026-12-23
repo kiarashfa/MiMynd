@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { play } from '../../lib/sound/play.ts';
   import type { DailyPuzzle } from '../../engine/puzzle/daily.ts';
   import { boxOf, conflicts, makeSudoku, solved, type Size } from '../../engine/puzzle/sudoku.ts';
   import { useT } from '../../i18n/index.ts';
@@ -32,7 +33,9 @@
     const next = [...grid];
     next[selected] = v;
     grid = next;
-    if (v && conflicts(size, next).has(selected)) onMistake();
+    const clashes = v !== 0 && conflicts(size, next).has(selected);
+    if (clashes) onMistake();
+    play(clashes ? 'wrong' : 'tap');
     if (solved(s, grid)) {
       done = true;
       onSolved();

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { play } from '../../lib/sound/play.ts';
   import { createCustom } from '../frame/custom.svelte.ts';
   import Icon from '../../components/Icon.svelte';
   import { activeNow, later, type Later } from '../../lib/active-clock.ts';
@@ -145,6 +146,7 @@
 
   async function begin() {
     phase = 'running';
+    play('go');
     await tick();
     stage?.focus();
     schedule();
@@ -179,6 +181,8 @@
     if (phase !== 'running' || !showing || presses.has(index)) return;
     presses.set(index, Math.round(activeNow() - shownAt));
     pressedNow = true;
+    // Sounds only answer a press: nothing marks the shape itself, which is what is measured.
+    play(trials[index]?.go ? 'board' : 'wrong');
     if (input === 'touch') touches += 1;
     else keys += 1;
   }

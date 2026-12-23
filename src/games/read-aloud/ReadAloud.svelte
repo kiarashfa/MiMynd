@@ -315,6 +315,7 @@
     title={t('game.readAloud')}
     clock={formatClock(elapsed)}
     layout="center"
+    silent
     fill
     onquit={leave}
   >
