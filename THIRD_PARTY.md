@@ -37,37 +37,55 @@ This website uses TMDB and the TMDB APIs but is not endorsed, certified, or othe
 
 ### Read Aloud passages
 
-The 120 passages in `src/content/passages/en.ts` are excerpts from books in the public domain in the United States. Each excerpt is copied word for word from the edition listed below and cut only at sentence ends; the app shows the book, author, year and chapter with every passage. Whether a book is in the public domain can differ outside the United States.
+The 210 passages in `src/content/passages/en.ts` are excerpts from books in the public domain in the United States. Each excerpt is copied word for word from the edition listed below and cut only at sentence ends; the app shows the book, author, year and chapter with every passage. Whether a book is in the public domain can differ outside the United States.
 
 | Book | Author | First published | Edition used | Passages |
 | --- | --- | --- | --- | --- |
 | Alice's Adventures in Wonderland | Lewis Carroll | 1865 | [Project Gutenberg eBook #11](https://www.gutenberg.org/ebooks/11) | 5 |
+| Through the Looking-Glass | Lewis Carroll | 1871 | [Project Gutenberg eBook #12](https://www.gutenberg.org/ebooks/12) | 5 |
 | Peter Pan (Peter and Wendy) | J. M. Barrie | 1911 | [Project Gutenberg eBook #16](https://www.gutenberg.org/ebooks/16) | 3 |
+| The Time Machine | H. G. Wells | 1895 | [Project Gutenberg eBook #35](https://www.gutenberg.org/ebooks/35) | 4 |
 | Anne of Green Gables | L. M. Montgomery | 1908 | [Project Gutenberg eBook #45](https://www.gutenberg.org/ebooks/45) | 5 |
-| A Christmas Carol | Charles Dickens | 1843 | [Project Gutenberg eBook #46](https://www.gutenberg.org/ebooks/46) | 4 |
+| A Christmas Carol | Charles Dickens | 1843 | [Project Gutenberg eBook #46](https://www.gutenberg.org/ebooks/46) | 5 |
+| Anne of Avonlea | L. M. Montgomery | 1909 | [Project Gutenberg eBook #47](https://www.gutenberg.org/ebooks/47) | 5 |
 | The Wonderful Wizard of Oz | L. Frank Baum | 1900 | [Project Gutenberg eBook #55](https://www.gutenberg.org/ebooks/55) | 6 |
 | The Adventures of Tom Sawyer | Mark Twain | 1876 | [Project Gutenberg eBook #74](https://www.gutenberg.org/ebooks/74) | 5 |
-| Around the World in Eighty Days | Jules Verne, translated by George M. Towle | 1873 | [Project Gutenberg eBook #103](https://www.gutenberg.org/ebooks/103) | 4 |
+| Around the World in Eighty Days | Jules Verne, translated by George M. Towle | 1873 | [Project Gutenberg eBook #103](https://www.gutenberg.org/ebooks/103) | 5 |
+| Persuasion | Jane Austen | 1817 | [Project Gutenberg eBook #105](https://www.gutenberg.org/ebooks/105) | 3 |
 | The Secret Garden | Frances Hodgson Burnett | 1911 | [Project Gutenberg eBook #113](https://www.gutenberg.org/ebooks/113) | 4 |
 | Treasure Island | Robert Louis Stevenson | 1883 | [Project Gutenberg eBook #120](https://www.gutenberg.org/ebooks/120) | 4 |
+| A Little Princess | Frances Hodgson Burnett | 1905 | [Project Gutenberg eBook #146](https://www.gutenberg.org/ebooks/146) | 4 |
 | Emma | Jane Austen | 1815 | [Project Gutenberg eBook #158](https://www.gutenberg.org/ebooks/158) | 6 |
-| Walden | Henry David Thoreau | 1854 | [Project Gutenberg eBook #205](https://www.gutenberg.org/ebooks/205) | 7 |
+| Sense and Sensibility | Jane Austen | 1811 | [Project Gutenberg eBook #161](https://www.gutenberg.org/ebooks/161) | 4 |
+| Twenty Thousand Leagues under the Sea | Jules Verne, translator not stated in the edition used | Not stated in the edition used | [Project Gutenberg eBook #164](https://www.gutenberg.org/ebooks/164) | 3 |
+| Walden | Henry David Thoreau | 1854 | [Project Gutenberg eBook #205](https://www.gutenberg.org/ebooks/205) | 8 |
 | The Call of the Wild | Jack London | 1903 | [Project Gutenberg eBook #215](https://www.gutenberg.org/ebooks/215) | 3 |
 | Life on the Mississippi | Mark Twain | 1883 | [Project Gutenberg eBook #245](https://www.gutenberg.org/ebooks/245) | 6 |
 | Black Beauty | Anna Sewell | 1877 | [Project Gutenberg eBook #271](https://www.gutenberg.org/ebooks/271) | 5 |
 | The Wind in the Willows | Kenneth Grahame | 1908 | [Project Gutenberg eBook #289](https://www.gutenberg.org/ebooks/289) | 5 |
 | Three Men in a Boat | Jerome K. Jerome | 1889 | [Project Gutenberg eBook #308](https://www.gutenberg.org/ebooks/308) | 4 |
+| Cranford | Elizabeth Gaskell | 1853 | [Project Gutenberg eBook #394](https://www.gutenberg.org/ebooks/394) | 5 |
 | Little Women | Louisa May Alcott | 1868 | [Project Gutenberg eBook #514](https://www.gutenberg.org/ebooks/514) | 4 |
 | Robinson Crusoe | Daniel Defoe | 1719 | [Project Gutenberg eBook #521](https://www.gutenberg.org/ebooks/521) | 4 |
+| Travels with a Donkey in the Cévennes | Robert Louis Stevenson | 1879 | [Project Gutenberg eBook #535](https://www.gutenberg.org/ebooks/535) | 5 |
+| David Copperfield | Charles Dickens | 1850 | [Project Gutenberg eBook #766](https://www.gutenberg.org/ebooks/766) | 5 |
 | Gulliver's Travels | Jonathan Swift | 1726 | [Project Gutenberg eBook #829](https://www.gutenberg.org/ebooks/829) | 5 |
 | Jane Eyre | Charlotte Brontë | 1847 | [Project Gutenberg eBook #1260](https://www.gutenberg.org/ebooks/1260) | 5 |
-| Pride and Prejudice | Jane Austen | 1813 | [Project Gutenberg eBook #1342](https://www.gutenberg.org/ebooks/1342) | 4 |
-| The Adventures of Sherlock Holmes | Arthur Conan Doyle | 1892 | [Project Gutenberg eBook #1661](https://www.gutenberg.org/ebooks/1661) | 4 |
+| Pride and Prejudice | Jane Austen | 1813 | [Project Gutenberg eBook #1342](https://www.gutenberg.org/ebooks/1342) | 6 |
+| Great Expectations | Charles Dickens | 1861 | [Project Gutenberg eBook #1400](https://www.gutenberg.org/ebooks/1400) | 5 |
+| Heidi | Johanna Spyri, translated by Marian Edwardes (given as Marion Edwards in the edition used) | Not stated in the edition used | [Project Gutenberg eBook #1448](https://www.gutenberg.org/ebooks/1448) | 5 |
+| Pollyanna | Eleanor H. Porter | 1913 | [Project Gutenberg eBook #1450](https://www.gutenberg.org/ebooks/1450) | 4 |
+| Andersen's Fairy Tales | Hans Christian Andersen, translator not stated in the edition used | Not stated in the edition used | [Project Gutenberg eBook #1597](https://www.gutenberg.org/ebooks/1597) | 3 |
+| The Adventures of Sherlock Holmes | Arthur Conan Doyle | 1892 | [Project Gutenberg eBook #1661](https://www.gutenberg.org/ebooks/1661) | 5 |
+| The Railway Children | E. Nesbit | 1906 | [Project Gutenberg eBook #1874](https://www.gutenberg.org/ebooks/1874) | 5 |
 | Grimms' Fairy Tales | Jacob and Wilhelm Grimm, translated by Edgar Taylor and Marian Edwardes | Not stated in the edition used | [Project Gutenberg eBook #2591](https://www.gutenberg.org/ebooks/2591) | 4 |
 | Moby-Dick | Herman Melville | 1851 | [Project Gutenberg eBook #2701](https://www.gutenberg.org/ebooks/2701) | 3 |
-| Aesop's Fables | Aesop, translated by V. S. Vernon Jones | 1912 (this translation) | [Project Gutenberg eBook #11339](https://www.gutenberg.org/ebooks/11339) | 4 |
-| The Great Gatsby | F. Scott Fitzgerald | 1925 | [Project Gutenberg eBook #64317](https://www.gutenberg.org/ebooks/64317) | 3 |
-| Winnie-the-Pooh | A. A. Milne | 1926 | [Project Gutenberg eBook #67098](https://www.gutenberg.org/ebooks/67098) | 4 |
+| The Hound of the Baskervilles | Arthur Conan Doyle | 1902 | [Project Gutenberg eBook #2852](https://www.gutenberg.org/ebooks/2852) | 4 |
+| Aesop's Fables | Aesop, translated by V. S. Vernon Jones | 1912 (this translation) | [Project Gutenberg eBook #11339](https://www.gutenberg.org/ebooks/11339) | 6 |
+| The Enchanted April | Elizabeth von Arnim | 1922 | [Project Gutenberg eBook #16389](https://www.gutenberg.org/ebooks/16389) | 6 |
+| The Great Gatsby | F. Scott Fitzgerald | 1925 | [Project Gutenberg eBook #64317](https://www.gutenberg.org/ebooks/64317) | 4 |
+| Winnie-the-Pooh | A. A. Milne | 1926 | [Project Gutenberg eBook #67098](https://www.gutenberg.org/ebooks/67098) | 5 |
+| The House at Pooh Corner | A. A. Milne | 1928 | [Project Gutenberg eBook #73011](https://www.gutenberg.org/ebooks/73011) | 5 |
 
 ### Picture Recall
 

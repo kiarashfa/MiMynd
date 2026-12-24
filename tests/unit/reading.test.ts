@@ -24,10 +24,10 @@ test('passages have the promised lengths and unique ids', () => {
   }
   expect(problems).toEqual([]);
   expect(new Set(passages.map((p) => p.id)).size).toBe(passages.length);
-  // Two months of daily plans (one medium a day) before a passage comes back.
-  expect(passages.filter((p) => p.length === 'short').length).toBeGreaterThanOrEqual(30);
-  expect(passages.filter((p) => p.length === 'medium').length).toBeGreaterThanOrEqual(60);
-  expect(passages.filter((p) => p.length === 'long').length).toBeGreaterThanOrEqual(30);
+  // Four months of daily plans (one medium a day) before a passage comes back.
+  expect(passages.filter((p) => p.length === 'short').length).toBeGreaterThanOrEqual(45);
+  expect(passages.filter((p) => p.length === 'medium').length).toBeGreaterThanOrEqual(120);
+  expect(passages.filter((p) => p.length === 'long').length).toBeGreaterThanOrEqual(45);
   // Every book listed is used.
   for (const key of Object.keys(books)) expect(passages.some((p) => p.book === key)).toBe(true);
 });
