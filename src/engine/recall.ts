@@ -1,14 +1,20 @@
-// Word recall: picking a list and scoring what was remembered. Spelling is forgiven: case and
-// accents are ignored, and a word of four letters or more may be off by one letter.
+// Word recall: picking a list and scoring what was remembered. Spelling is forgiven: case, accents,
+// half-spaces and Arabic forms of Persian letters are ignored, and a word of four letters or more may be off by one letter.
 
 import { createRng } from './rng.ts';
 
 export function normalize(word: string): string {
-  return word
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]/gu, '');
+  return (
+    word
+      .normalize('NFD')
+      .replace(/\p{M}/gu, '')
+      .toLowerCase()
+      // An Arabic keyboard has its own ye, kaf and he; a stretched letter (tatweel) adds nothing.
+      .replace(/[\u064a\u0649]/g, '\u06cc')
+      .replace(/\u0643/g, '\u06a9')
+      .replace(/[\u0629\u06d5]/g, '\u0647')
+      .replace(/[^\p{L}\p{N}]|\u0640/gu, '')
+  );
 }
 
 /** True when a and b differ by at most one insertion, deletion or substitution. */
@@ -93,7 +99,7 @@ export function pickWords(
 export function addWords(entries: readonly string[], typed: string): string[] {
   const out = [...entries];
   const seen = new Set(out.map(normalize));
-  for (const word of typed.split(/[\s,;]+/)) {
+  for (const word of typed.split(/[\s,;\u060c\u061b]+/)) {
     const key = normalize(word);
     if (!key || seen.has(key)) continue;
     seen.add(key);

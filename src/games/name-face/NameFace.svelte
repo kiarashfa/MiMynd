@@ -5,7 +5,7 @@
   import { later, type Later } from '../../lib/active-clock.ts';
   import { discardable, type Discard } from '../../data/discard.ts';
   import { onMount, tick } from 'svelte';
-  import { loadNames } from '../../content/bank.ts';
+  import { loadNames, loadPeople } from '../../content/bank.ts';
   import { langOf, langTag } from '../../data/language.ts';
   import type { Locale } from '../../i18n/config.ts';
   import { requestPersistence } from '../../data/persist.ts';
@@ -51,7 +51,14 @@
   }
   let { mode = 'free', quick = false, onDone, famous = false }: Props = $props();
   // Famous faces need TMDB data under six months old, and are offered outside the daily plan.
-  const famousOpen = $derived(famous && mode === 'free' && isFresh(people.fetched, new Date()));
+  const now = new Date();
+  let ownFetched = $state<string | undefined>();
+  const famousOpen = $derived(
+    famous &&
+      mode === 'free' &&
+      isFresh(people.fetched, now) &&
+      (ownFetched === undefined || isFresh(ownFetched, now)),
+  );
   let discard = $state.raw<Discard | undefined>();
   /** Set while a practice round runs: the hand-set choices in words. */
   let practice = $state<string | undefined>();
@@ -119,6 +126,7 @@
   const asked = $derived(round ? round.pairs[round.order[index] as number] : undefined);
 
   onMount(() => {
+    void loadPeople().then((p) => (ownFetched = p.texts.fetched));
     // Rounds are compared only with rounds in the same language.
     void Promise.all([listResults('name-face'), bank]).then(
       ([r, b]) => (history = r.filter((h) => langOf(h.r.c) === b.lang)),

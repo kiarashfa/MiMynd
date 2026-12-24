@@ -126,6 +126,15 @@ test('famous faces: pick, type, do not know, with the TMDB notice', async ({ pag
   }
   await expect(page.getByRole('heading', { name: 'Names right: 2 of 2' })).toBeVisible();
   await expect(page.getByText('4 people you did not know, not counted')).toBeVisible();
+  // The summary shows small photos in one line, not the large ones of the questions.
+  const photos = await page
+    .locator('.ex-review img')
+    .evaluateAll((all) => all.map((img) => img.getBoundingClientRect()).map((r) => [r.x, r.width]));
+  expect(photos).toHaveLength(6);
+  for (const [x, width] of photos) {
+    expect(width).toBe(56);
+    expect(x).toBe(photos[0]![0]);
+  }
 });
 
 test('famous faces are not offered without a connection to their photos', async ({ page }) => {

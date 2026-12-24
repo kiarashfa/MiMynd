@@ -1,0 +1,1453 @@
+{
+  "fetched": "2026-12-24",
+  "names": {
+    "2": "مارک همیل",
+    "3": "هریسون فورد",
+    "4": "کری فیشر",
+    "13": "آلبرت بروکس",
+    "31": "تام هنکس",
+    "32": "رابین رایت",
+    "33": "گری سینیس",
+    "52": "دیوید مورس",
+    "62": "بروس ویلیس",
+    "64": "گری اولدمن",
+    "85": "جانی دپ",
+    "103": "مارک رافالو",
+    "109": "الیجاه وود",
+    "110": "ویگو مورتنسن",
+    "114": "اورلاندو بلوم",
+    "118": "جفری راش",
+    "134": "جیمی فاکس",
+    "139": "اوما تورمن",
+    "140": "لوسی لیو",
+    "147": "مایکل مدسن",
+    "190": "کلینت ایستوود",
+    "192": "مورگان فریمن",
+    "204": "کیت وینسلت",
+    "205": "کیرستن دانست",
+    "206": "جیم کری",
+    "228": "اد هریس",
+    "245": "کر دولی",
+    "246": "گری لاکوود",
+    "247": "ویلیام سیلوستر",
+    "287": "برد پیت",
+    "349": "اسکات گلن",
+    "350": "لورا لینی",
+    "380": "رابرت دنیرو",
+    "500": "تام کروز",
+    "504": "تیم رابینز",
+    "514": "جک نیکلسون",
+    "521": "مایکل جی فاکس",
+    "524": "ناتالی پورتمن",
+    "530": "کری آن موس",
+    "569": "ایتن هاوک",
+    "585": "راتگر هاور",
+    "586": "شان یانگ",
+    "650": "کارن آلن",
+    "652": "پل فریمن",
+    "656": "دنهلم الیوت",
+    "689": "کیت کاپشاو",
+    "707": "دن آیکروید",
+    "738": "شان کانری",
+    "819": "ادوارد نورتون",
+    "854": "جیمز استوارت",
+    "862": "جورج سی اسکات",
+    "880": "بن افلک",
+    "934": "راسل کرو",
+    "935": "کانی نیلسن",
+    "1003": "ژان رنو",
+    "1036": "سیبل شفرد",
+    "1037": "هاروی کایتل",
+    "1038": "جودی فاستر",
+    "1062": "کریستوفر لوید",
+    "1063": "لی تامپسون",
+    "1064": "کریسپین گلاور",
+    "1100": "آرنولد شوارتزنگر",
+    "1101": "کارل ویترز",
+    "1158": "آل پاچینو",
+    "1159": "استیون باوئر",
+    "1160": "میشل فایفر",
+    "1229": "جف بریجز",
+    "1245": "اسکارلت جوهانسون",
+    "1283": "هلنا بونهام کارتر",
+    "1327": "ایان مک‌کلن",
+    "1337": "تونی لیونگ",
+    "1370": "براد دوریف",
+    "1532": "بیل موری",
+    "1810": "هیث لجر",
+    "1812": "میشل ویلیامز",
+    "1813": "ان هتوی",
+    "1892": "مت دیمون",
+    "1896": "دن چیدل",
+    "1920": "وینونا رایدر",
+    "1932": "آدری هپبورن",
+    "1933": "جورج پپارد",
+    "1936": "مارتین بالسام",
+    "1954": "بیلی زین",
+    "2037": "کیلین مورفی",
+    "2059": "آدام بالدوین",
+    "2090": "کرک داگلاس",
+    "2157": "رابین ویلیامز",
+    "2176": "تامی لی جونز",
+    "2219": "توبی مگوایر",
+    "2227": "نیکول کیدمن",
+    "2231": "ساموئل ال جکسون",
+    "2232": "مایکل کیتون",
+    "2264": "پاتریک مگی",
+    "2272": "کارل دورینگ",
+    "2282": "بن کینگزلی",
+    "2524": "تام هاردی",
+    "2535": "ویویکا ای فاکس",
+    "2638": "کری گرانت",
+    "2639": "اوا ماری سنت",
+    "2692": "رابرت شان لئونارد",
+    "2712": "مایکل بین",
+    "2713": "لیندا همیلتون",
+    "2888": "ویل اسمیت",
+    "2954": "جفری رایت",
+    "2975": "لارنس فیشبرن",
+    "3037": "ریچارد دریفوس",
+    "3061": "ایوان مک‌گرگور",
+    "3084": "مارلون براندو",
+    "3085": "جیمز کان",
+    "3087": "رابرت دووال",
+    "3088": "استرلینگ هایدن",
+    "3092": "دایان کیتن",
+    "3094": "تالیا شایر",
+    "3129": "تیم راث",
+    "3150": "تونی کرتیس",
+    "3151": "جک لمون",
+    "3197": "تام سایزمور",
+    "3223": "رابرت داونی جونیور",
+    "3265": "ایلای والاک",
+    "3292": "نیکولاس هولت",
+    "3293": "ریچل وایس",
+    "3894": "کریستین بیل",
+    "3895": "مایکل کین",
+    "3896": "لیام نیسون",
+    "3899": "کن واتانابه",
+    "4029": "باب گانتون",
+    "4070": "گریس کلی",
+    "4078": "لی وان کلیف",
+    "4139": "تام اسکریت",
+    "4173": "آنتونی هاپکینز",
+    "4483": "داستین هافمن",
+    "4521": "بورت یونگ",
+    "4566": "آلن ریکمن",
+    "4783": "سم نیل",
+    "4784": "لورا درن",
+    "4785": "جف گلدبلوم",
+    "4810": "رزی پرز",
+    "4958": "هنری فوندا",
+    "4959": "کلودیا کاردیناله",
+    "5047": "ورونیکا کارترایت",
+    "5081": "امیلی بلانت",
+    "5149": "بونی هانت",
+    "5247": "جان فیدلر",
+    "5248": "لی جی کاب",
+    "5293": "ویلم دافو",
+    "5294": "چیویتل اجیوفور",
+    "5469": "رالف فاینس",
+    "5729": "کیم نواک",
+    "5730": "باربارا بل گدس",
+    "5823": "جولی اندروز",
+    "6161": "جنیفر کانلی",
+    "6193": "لئوناردو دیکاپریو",
+    "6355": "روی شایدر",
+    "6383": "آرون اکهارت",
+    "6384": "کیانو ریوز",
+    "6649": "گونار بیورنستراند",
+    "6885": "شارلیز ترون",
+    "6929": "تیپی هدرن",
+    "6941": "کامرون دیاز",
+    "6968": "هیو جکمن",
+    "7056": "اما تامپسون",
+    "7071": "لوئیز فلچر",
+    "7124": "ری میلند",
+    "7132": "وینسنت دن‌آفریو",
+    "7301": "آنتونی پرکینز",
+    "7302": "جنت لی",
+    "7303": "ورا مایلز",
+    "7450": "توشیرو میفونه",
+    "7453": "تاکاشی شیمورا",
+    "7674": "الکساندر گودونوف",
+    "7683": "وندل کوری",
+    "8229": "راد تیلور",
+    "8252": "ویلیام هولدن",
+    "8349": "مارتین شین",
+    "8487": "گریگوری پک",
+    "8606": "رابرت شاو",
+    "8654": "متیو موداین",
+    "8691": "زوئی سالدانا",
+    "8891": "جان تراولتا",
+    "8892": "الیویا نیوتن جان",
+    "8930": "جان کلیز",
+    "9221": "دونالد پلیسنس",
+    "9560": "الن برستین",
+    "9976": "هنری توماس",
+    "9978": "رابرت مک‌ناتون",
+    "10017": "چارلتون هستون",
+    "10205": "سیگورنی ویور",
+    "10206": "کری هن",
+    "10297": "متیو مک‌کانهی",
+    "10409": "شلی دووال",
+    "10410": "دانی لوید",
+    "10722": "گراهام چپمن",
+    "10859": "رایان رینولدز",
+    "10980": "دنیل ردکلیف",
+    "10989": "روپرت گرینت",
+    "10990": "اما واتسون",
+    "11006": "جیمز مارسدن",
+    "11084": "کلی مک‌گیلیس",
+    "11288": "رابرت پتینسون",
+    "11390": "پیتر اوتول",
+    "11477": "ری لیوتا",
+    "11701": "آنجلینا جولی",
+    "12021": "میا فارو",
+    "12052": "گوئینت پالترو",
+    "12094": "جنیفر ساندرز",
+    "12248": "الک گینس",
+    "12446": "پیتر سلرز",
+    "12833": "ادوارد برنز",
+    "13294": "جین کلی",
+    "13295": "دونالد اکانر",
+    "14276": "جان ماریا ولونته",
+    "15556": "ربکا هال",
+    "16309": "ماریان کخ",
+    "16483": "سیلوستر استالونه",
+    "16828": "کریس ایوانز",
+    "17605": "ادریس البا",
+    "18288": "ترنس هاوارد",
+    "19119": "ملانی لوران",
+    "21007": "جونا هیل",
+    "24045": "جوزف گوردون لویت",
+    "25072": "اسکار آیزاک",
+    "27105": "اد هلمس",
+    "27319": "کریستوف والتس",
+    "27972": "جاش هاچرسون",
+    "28846": "الکساندر اسکارشگرد",
+    "30614": "رایان گاسلینگ",
+    "37153": "زوئی کراویتز",
+    "37366": "لیندا بلر",
+    "51329": "بردلی کوپر",
+    "53714": "ریچل مک‌آدامز",
+    "54693": "اما استون",
+    "54882": "مورینا بکرین",
+    "56890": "مالکوم مک‌داول",
+    "57755": "وودی هارلسون",
+    "58225": "زک گالیفیاناکیس",
+    "59174": "آمریکا فررا",
+    "61303": "دیک ون دایک",
+    "65731": "سم ورتینگتون",
+    "69597": "درو بریمور",
+    "71580": "بندیکت کامبربچ",
+    "72129": "جنیفر لارنس",
+    "73421": "خواکین فینیکس",
+    "73457": "کریس پرت",
+    "73968": "هنری کویل",
+    "74568": "کریس همسورث",
+    "117642": "جیسون موموآ",
+    "135651": "مایکل بی جردن",
+    "172069": "چادویک بوزمن",
+    "222121": "بن شوارتز",
+    "234352": "مارگو رابی",
+    "505710": "زندایا",
+    "543261": "کارن گیلان",
+    "543530": "دیو باتیستا",
+    "568657": "سوفیا بوتلا",
+    "587020": "تئو جیمز",
+    "933238": "ربکا فرگوسن",
+    "996701": "مایلز تلر",
+    "1047649": "اد اسکرین",
+    "1117313": "جان دیوید واشنگتن",
+    "1133349": "الیزابت دبیکی",
+    "1136406": "تام هالند",
+    "1190668": "تیموتی شالامی",
+    "1267329": "لوپیتا نیونگو",
+    "1373737": "فلورانس پیو",
+    "1388593": "جودی کومر",
+    "1397778": "آنیا تیلور جوی",
+    "1489211": "سیمو لیو",
+    "1545693": "زازی بیتز",
+    "1590797": "سیدی سینک",
+    "1912381": "خوچیتل گومز"
+  },
+  "people": [
+    {
+      "id": 21041,
+      "name": "شهره آغداشلو",
+      "gender": "f",
+      "path": "/xBHzDDIShmxl1D4GI0QqT2k4gmG.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 132972,
+      "name": "حامد بهداد",
+      "gender": "m",
+      "path": "/BQ3jnlhKffl9ESWGuAdOnMb1gs.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 169874,
+      "name": "بهروز وثوقی",
+      "gender": "m",
+      "path": "/ndSSnNpeC6RBrnPHdjlOTvM7BXV.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 213371,
+      "name": "ترانه علیدوستی",
+      "gender": "f",
+      "path": "/wJ3HXppi15kLope4n0i2JaVxCaQ.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 213373,
+      "name": "ویشکا آسایش",
+      "gender": "f",
+      "path": "/wWhVz2qjCOvcV8pGCqg6bNcs2c.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 229932,
+      "name": "گلشیفته فراهانی",
+      "gender": "f",
+      "path": "/lbsd2lAIQq4egOUXDIfjhte12vv.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 229933,
+      "name": "شهاب حسینی",
+      "gender": "m",
+      "path": "/6N567bATJxvhqNOIvdlkkyfpRw7.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 240240,
+      "name": "لیلا حاتمی",
+      "gender": "f",
+      "path": "/2ryc1fia5FJBACnUZSXh0muxrVO.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 305593,
+      "name": "مهران رجبی",
+      "gender": "m",
+      "path": "/1asVujWbNAV2vmloh51GE4HpVVQ.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 545088,
+      "name": "نیکی کریمی",
+      "gender": "f",
+      "path": "/26UqVrs5GAaEvTo6PtHoABwGRGN.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 559566,
+      "name": "پیمان معادی",
+      "gender": "m",
+      "path": "/96dWXnLoCI32jiSSnn2jweaAjBU.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 920426,
+      "name": "محمدعلی کشاورز",
+      "gender": "m",
+      "path": "/3VVvMDNcu8iKonmvSWP4VV79qZh.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 931289,
+      "name": "عزت‌الله انتظامی",
+      "gender": "m",
+      "path": "/80zz43YlTM89EunR6e09FNr0IJK.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 931290,
+      "name": "علی نصیریان",
+      "gender": "m",
+      "path": "/pw4gz3P99lLC8LLYk5lSjJvVoI.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 1005078,
+      "name": "فاطمه معتمدآریا",
+      "gender": "f",
+      "path": "/A23om9ckAm8mnro1CthI7r6MMGV.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 1007455,
+      "name": "هانیه توسلی",
+      "gender": "f",
+      "path": "/veuWD6UZz7IZwe5fVl6zLfuFZil.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 1013905,
+      "name": "مهناز افشار",
+      "gender": "f",
+      "path": "/hshWQflzE10D2lBKggJnuVtUvLw.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 1061525,
+      "name": "باران کوثری",
+      "gender": "f",
+      "path": "/xwo4zYIPMootcc7FfjZ1Nddh5S1.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 1140282,
+      "name": "نوید محمدزاده",
+      "gender": "m",
+      "path": "/jQR1a4NH6dYPzCrrS22pJAMh8Ww.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 1184717,
+      "name": "طناز طباطبایی",
+      "gender": "f",
+      "path": "/iuSrvfVRQZ3qeQ7rqA2AxPpErde.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 1211575,
+      "name": "پرویز پرستویی",
+      "gender": "m",
+      "path": "/5PsL8Y705hrHd9S97oWdA5bwWk3.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 1212648,
+      "name": "مهران مدیری",
+      "gender": "m",
+      "path": "/asIXC41t089MuWUSNGE07OqW9RC.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 1212649,
+      "name": "سیامک انصاری",
+      "gender": "m",
+      "path": "/rRSXINTsDtHXJzOzJJbxePBIVbb.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 1212650,
+      "name": "جواد رضویان",
+      "gender": "m",
+      "path": "/4uPwYj1DVlvvV4eBR3aEdXXjMS8.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 1226559,
+      "name": "رضا شفیعی‌جم",
+      "gender": "m",
+      "path": "/nCypsB5jeMoK43T86smIxcHD0Ne.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 1240285,
+      "name": "هومن سیدی",
+      "gender": "m",
+      "path": "/5v4qmV7LNU1whZcl8qXAWD0dpJR.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 1261534,
+      "name": "امین حیایی",
+      "gender": "m",
+      "path": "/qexU3PmzCMpBbQFiR0Ckt0USBoG.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 1261539,
+      "name": "گوهر خیراندیش",
+      "gender": "f",
+      "path": "/tMYZG6IhVghCQhpq6Zm4hQtiRCQ.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 1265705,
+      "name": "صابر ابر",
+      "gender": "m",
+      "path": "/y6wHvxtXYjemILd4oO0qLX8swDg.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 1277757,
+      "name": "رضا عطاران",
+      "gender": "m",
+      "path": "/ltCnSWprBsp5qB0SRcR91OLmZvZ.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 1289939,
+      "name": "پارسا پیروزفر",
+      "gender": "m",
+      "path": "/ipZZIT0ePF1EGmMX5mpLhGmqMJ7.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 1298006,
+      "name": "داریوش ارجمند",
+      "gender": "m",
+      "path": "/qNTHeWVcX4uMr20zwJEMkkPTFe5.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 1301137,
+      "name": "رامبد جوان",
+      "gender": "m",
+      "path": "/sVw6hiyGJfvzxOwyIWn2ugs07WA.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 1316491,
+      "name": "ثریا قاسمی",
+      "gender": "f",
+      "path": "/gFEcYXAPohwgXYTA1jU0kXO19BU.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 1345983,
+      "name": "محمدرضا فروتن",
+      "gender": "m",
+      "path": "/rZqwR0L3iyrnn01IfzULk4ZqYGP.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 1351402,
+      "name": "جمشید مشایخی",
+      "gender": "m",
+      "path": "/taD1RAu4pPAkinwLdm2fmsfDWRC.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 1375559,
+      "name": "اکبر عبدی",
+      "gender": "m",
+      "path": "/sTIKySJctWlE042uGIstBcibcEU.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 1427146,
+      "name": "محمدرضا گلزار",
+      "gender": "m",
+      "path": "/yxZJ3G8sZAfVO4aU2Z1QwIATGaD.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 1433074,
+      "name": "ناصر ملک‌مطیعی",
+      "gender": "m",
+      "path": "/uBUBt1ftHss5IotVGBKLXUEnvkg.jpg",
+      "tier": 1,
+      "era": "classic"
+    },
+    {
+      "id": 1433731,
+      "name": "رضا کیانیان",
+      "gender": "m",
+      "path": "/5rkOWocXp5ZEp9jkoDzB3WgCola.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 1455922,
+      "name": "علیرضا خمسه",
+      "gender": "m",
+      "path": "/xIGalZG9XT4VsZA9Znr6mhsseLV.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 1538301,
+      "name": "محمدرضا شریفی‌نیا",
+      "gender": "m",
+      "path": "/1uNmYqH7aSZKRaKXjIZGpWXjmXu.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 1538303,
+      "name": "هدیه تهرانی",
+      "gender": "f",
+      "path": "/cx7GVl73szirtLiGZBBVk503jM2.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 1543689,
+      "name": "امیر جدیدی",
+      "gender": "m",
+      "path": "/926yFJnYmwekFbHGBt9rCljXRCg.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 1584240,
+      "name": "محسن تنابنده",
+      "gender": "m",
+      "path": "/lrxxACkLmXFTQ6Zf4biVdu3OUlY.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 1586412,
+      "name": "الناز شاکردوست",
+      "gender": "f",
+      "path": "/9igwk3Bdl4QNH1rKEm0BbDiXVjM.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 1588076,
+      "name": "پژمان جمشیدی",
+      "gender": "m",
+      "path": "/kHgTpsLPkjTWcuzPvDHTHy8hWCB.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 1589321,
+      "name": "جواد عزتی",
+      "gender": "m",
+      "path": "/76owVoHT6PIyawiPl1OejExXPhK.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 1656055,
+      "name": "هوتن شکیبا",
+      "gender": "m",
+      "path": "/AijxaDo3kKa6ruiETHAI1MlOWdn.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 1691857,
+      "name": "حمید لولایی",
+      "gender": "m",
+      "path": "/hUU4xVfJdfEixCOi8GUUa5l39sn.jpg",
+      "tier": 1,
+      "era": "modern"
+    },
+    {
+      "id": 1704033,
+      "name": "بهنوش بختیاری",
+      "gender": "f",
+      "path": "/lkjk0j2abeZaNzfZXJXoZmi2TEy.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 1858471,
+      "name": "سام درخشانی",
+      "gender": "m",
+      "path": "/nvnSAWtouZhOAljQlu42MnYuUfh.jpg",
+      "tier": 1,
+      "era": "recent"
+    },
+    {
+      "id": 213368,
+      "name": "پگاه آهنگرانی",
+      "gender": "f",
+      "path": "/46laelZ4avAuYsl0WpH4uWWa6T1.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 240243,
+      "name": "مریلا زارعی",
+      "gender": "f",
+      "path": "/cdQ7pLnZw3OpnorL9muH5m1RQ9k.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 545090,
+      "name": "آتیلا پسیانی",
+      "gender": "m",
+      "path": "/obv0DhLaERko4CG5aqe5FyiC1OQ.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 559567,
+      "name": "ساره بیات",
+      "gender": "f",
+      "path": "/el6WyRhfKq5HztB0HZwQWjV6ITn.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 935127,
+      "name": "بهنام تشکر",
+      "gender": "m",
+      "path": "/4a7g1hnUsGaOaUchWePdBxn9ESA.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1077588,
+      "name": "فرامرز قریبیان",
+      "gender": "m",
+      "path": "/kVvYmkcJ9r7BXX1eJS8nXVPcubR.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 1085169,
+      "name": "محمدعلی فردین",
+      "gender": "m",
+      "path": "/7DkFOsl2kmrM39vumrCSwm5fh0I.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 1104854,
+      "name": "علی مصفا",
+      "gender": "m",
+      "path": "/kOf8LQQxDhybmTEIi4KNeLC4pOD.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 1184718,
+      "name": "امیر آقایی",
+      "gender": "m",
+      "path": "/d8QQ7Jau3CbyxPleY3r6hdbYfhd.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 1184719,
+      "name": "جمشید هاشم‌پور",
+      "gender": "m",
+      "path": "/yfb6ZcyZlcSxR5rfMYp4xfW8qAU.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 1184728,
+      "name": "مهدی هاشمی",
+      "gender": "m",
+      "path": "/AggzhHao2OKN2izvx6fdLaA3Gg0.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 1184729,
+      "name": "مهتاب کرامتی",
+      "gender": "f",
+      "path": "/b1t07sE5ygUqkgvmmhpdHAgMhUu.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 1201639,
+      "name": "نگار جواهریان",
+      "gender": "f",
+      "path": "/4mMupOpLmW32aIt1HzBVIhYJRFL.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1212652,
+      "name": "شقایق دهقان",
+      "gender": "f",
+      "path": "/jwP7xKIlbrdw6imixlWTKkYOsQe.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1226557,
+      "name": "هادی کاظمی",
+      "gender": "m",
+      "path": "/i8wSCyUh9vaO1opSliRJbNFqIyt.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1240284,
+      "name": "فرهاد اصلانی",
+      "gender": "m",
+      "path": "/uQ7IycFRRlubFQ050JCoB5kvo18.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 1240305,
+      "name": "ابوالفضل پورعرب",
+      "gender": "m",
+      "path": "/eDauyEGxdytJdzHcCk08ArbVSVw.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 1261545,
+      "name": "سحر قریشی",
+      "gender": "f",
+      "path": "/assEUdJNyqbu4V13XO3LIh0HH8s.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1261577,
+      "name": "علی صادقی",
+      "gender": "m",
+      "path": "/oxRLRU20ll94NRt9BIu4c6BF9wR.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1286623,
+      "name": "افسانه بایگان",
+      "gender": "f",
+      "path": "/AlTWco1K8LuiIJGKpD0mYc9gA8m.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 1292420,
+      "name": "حمید فرخ‌نژاد",
+      "gender": "m",
+      "path": "/5G1sRNyAmGm2sDf89WZ5OQItiTf.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 1297979,
+      "name": "پانته‌آ بهرام",
+      "gender": "f",
+      "path": "/XFQG3mgIyA6QMmSAdvdrRl13fm.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 1301139,
+      "name": "شقایق فراهانی",
+      "gender": "f",
+      "path": "/7R4MnBJWWm4XBHvg0t9dBxVvwny.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1301140,
+      "name": "رضا رویگری",
+      "gender": "m",
+      "path": "/dAsuTd733w3kCY28Ry4JMU5APe8.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 1308248,
+      "name": "ریما رامین‌فر",
+      "gender": "f",
+      "path": "/tgosUri4U6Udc1iuhErWE3pmBvm.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 1316358,
+      "name": "فروزان",
+      "gender": "f",
+      "path": "/7V2NfRqS1C3KJC0dDDWaospP8B.jpg",
+      "tier": 2,
+      "era": "classic"
+    },
+    {
+      "id": 1345984,
+      "name": "مهراوه شریفی‌نیا",
+      "gender": "f",
+      "path": "/pj1DAuMxohXSTwcIyGuat5mdkAT.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1375317,
+      "name": "مصطفی زمانی",
+      "gender": "m",
+      "path": "/2eKwkwLGXoqZ3akoe1PbofewqQe.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1375320,
+      "name": "محسن کیایی",
+      "gender": "m",
+      "path": "/mHK0AyUoSvpsWu4YyvBCinPOGaP.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1375633,
+      "name": "پریناز ایزدیار",
+      "gender": "f",
+      "path": "/7cTynntLy3LtqaNqMrEyO9tQGjJ.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1470016,
+      "name": "الهام حمیدی",
+      "gender": "f",
+      "path": "/n9e2oJnGHR3J7edVH8jICYU0mso.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1500441,
+      "name": "مجید صالحی",
+      "gender": "m",
+      "path": "/uRCa13hqGnF2JaMgeYY5ivhClay.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1512027,
+      "name": "احمد مهرانفر",
+      "gender": "m",
+      "path": "/51gsnOmKnWTAOpNp1ticzWQEN6h.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1530758,
+      "name": "سعید آقاخانی",
+      "gender": "m",
+      "path": "/hsaZMAXFMS5Iazdslkf06RkJfci.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1543688,
+      "name": "ساعد سهیلی",
+      "gender": "m",
+      "path": "/iCQt74dXHrniKagFgqMsTOEXr05.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1566425,
+      "name": "سحر دولتشاهی",
+      "gender": "f",
+      "path": "/hnstxaZvcNOhproSyc0M1sJPcVk.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1584243,
+      "name": "شیلا خداداد",
+      "gender": "f",
+      "path": "/gu65PjRsNJkgxdgaYcwf8pJ5GmM.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1588616,
+      "name": "نیوشا ضیغمی",
+      "gender": "f",
+      "path": "/oMy5q762jj1M8rWVxK4uKzdJ3DC.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1592151,
+      "name": "مهران غفوریان",
+      "gender": "m",
+      "path": "/qHwRSIOfMNYzb9huN6q5WBfpQJQ.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1594618,
+      "name": "مهدی پاکدل",
+      "gender": "m",
+      "path": "/puFWMbVKHkjC7UO0Is6Yu7DTaHK.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1594619,
+      "name": "بهنوش طباطبایی",
+      "gender": "f",
+      "path": "/jSNkdZi6RIXSNpOZHVlmx0sq7TN.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1650035,
+      "name": "فریبرز عرب‌نیا",
+      "gender": "m",
+      "path": "/ymlrnNTU5OK1TlrpUpxP7YbYgQG.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 1676982,
+      "name": "فرشته حسینی",
+      "gender": "f",
+      "path": "/itIVi4ZBmhFp70IGrRlgbhglf4r.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1694600,
+      "name": "بهرام افشاری",
+      "gender": "m",
+      "path": "/bdOmVeLxkVTrhTNJ6CfiXckoXD8.jpg",
+      "tier": 2,
+      "era": "recent"
+    },
+    {
+      "id": 1806036,
+      "name": "امین تارخ",
+      "gender": "m",
+      "path": "/cdJS3bPtP4ZIFI3C3n5zZczwvTl.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 1983474,
+      "name": "مریم امیرجلالی",
+      "gender": "f",
+      "path": "/fAhOEi0PRWI0ilKeOClgnZe0JdP.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 2049325,
+      "name": "کتایون ریاحی",
+      "gender": "f",
+      "path": "/7PUo2t0HekvSB1TE3pV7McNWV1p.jpg",
+      "tier": 2,
+      "era": "modern"
+    },
+    {
+      "id": 39369,
+      "name": "میترا حجار",
+      "gender": "f",
+      "path": "/kAZ23vOnBLc1BQbwECEzBa3ZfN6.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 41525,
+      "name": "بابک کریمی",
+      "gender": "m",
+      "path": "/cOEaiBWzX6LgzmSBoZhzr4IYDSO.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 110611,
+      "name": "پرویز صیاد",
+      "gender": "m",
+      "path": "/9jg7KXDksA3KD1nCqnNNmftrQBq.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 117528,
+      "name": "همایون ارشادی",
+      "gender": "m",
+      "path": "/gBoWtYN8Z8UunnCKVQmebWA0Qv4.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 134098,
+      "name": "حسین پناهی",
+      "gender": "m",
+      "path": "/mv1hKLoxxe7GRn9cHQE9mYeqnI4.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 238782,
+      "name": "بهناز جعفری",
+      "gender": "f",
+      "path": "/f5nOCmxRET6DhgMECSp9LS0WK4Y.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 935129,
+      "name": "رویا تیموریان",
+      "gender": "f",
+      "path": "/eQXcd057ClTxzxXiMBLYWiF8KLD.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 1034643,
+      "name": "فرشته صدرعرفایی",
+      "gender": "f",
+      "path": "/b81siNuHgUqye37Wyf39ABnv6ZP.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 1074044,
+      "name": "رویا نونهالی",
+      "gender": "f",
+      "path": "/1urQlwbprY3kBVKL9acEcPOYcNc.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 1098595,
+      "name": "پروانه معصومی",
+      "gender": "f",
+      "path": "/hLn7xCAOImNtmkdDDtI1EyjHvAQ.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 1134581,
+      "name": "پوری بنایی",
+      "gender": "f",
+      "path": "/sZgoVH2lUeeFHc2GXBxZ5AmZg7U.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 1144085,
+      "name": "رضا بیک‌ایمانوردی",
+      "gender": "m",
+      "path": "/gyMbT16wa3ATo0sjwvrZvCXkh6A.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 1154827,
+      "name": "سوسن تسلیمی",
+      "gender": "f",
+      "path": "/wQBOQP9Pel4sUGsNWIgmquUbnGI.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 1188256,
+      "name": "رضا بهبودی",
+      "gender": "m",
+      "path": "/wdXBGGCNANwQqymMy048Xk97iEW.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 1236122,
+      "name": "زر امیرابراهیمی",
+      "gender": "f",
+      "path": "/dtrpzRUt1ZW8aFKBswArMYXaeZo.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 1236123,
+      "name": "ستاره اسکندری",
+      "gender": "f",
+      "path": "/sBx4N8oBR2OzELE35R4DaDCzSPu.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 1261537,
+      "name": "داوود رشیدی",
+      "gender": "m",
+      "path": "/hJI47EqyK0eHlwpDbqRg7bxlTOx.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 1261554,
+      "name": "آناهیتا همتی",
+      "gender": "f",
+      "path": "/trXv12CjladWZCC3KdPknxTR3KA.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 1308247,
+      "name": "آزاده صمدی",
+      "gender": "f",
+      "path": "/8ttDZ9tZiE5pFjuv8nYpjehkcXO.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 1316250,
+      "name": "بهمن مفید",
+      "gender": "m",
+      "path": "/qtpl6kzHX6XpA3uIKD1KEU0PQgE.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 1339648,
+      "name": "بیتا فرهی",
+      "gender": "f",
+      "path": "/3957cz8Jk7lrcSpjT4ugllKUnup.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 1339668,
+      "name": "جمیله شیخی",
+      "gender": "f",
+      "path": "/24nuGF4MwoFXK6fJPObMACD4BJr.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 1345985,
+      "name": "گلاب آدینه",
+      "gender": "f",
+      "path": "/jwQuPumKtx9oeAmicVkLtO7KqWy.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 1349115,
+      "name": "هما روستا",
+      "gender": "f",
+      "path": "/f4KsvLtAK8yZb1D5CLQc6akicsz.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 1363798,
+      "name": "دانیال حکیمی",
+      "gender": "m",
+      "path": "/bWCXuQiIOkTqwgjJoN6ZdlUiNpf.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 1374274,
+      "name": "قربان نجفی",
+      "gender": "m",
+      "path": "/5KAsH7Q2OLC30Yq6qyblxHqCm5z.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 1388562,
+      "name": "مینا ساداتی",
+      "gender": "f",
+      "path": "/sxiE9wq721W8JDaCYydrzhwSvnY.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 1416704,
+      "name": "محمود بصیری",
+      "gender": "m",
+      "path": "/iHDJV6LfEs1xZMEgU1Sc7nULVo1.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 1435612,
+      "name": "ایرج قادری",
+      "gender": "m",
+      "path": "/rkO82bZphYrdGLNVsQKYxvMd3Eh.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 1435613,
+      "name": "سعید راد",
+      "gender": "m",
+      "path": "/z3GmMr6TQiZf4ZqTrgYoQctF1bp.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 1494089,
+      "name": "حمیده خیرآبادی",
+      "gender": "f",
+      "path": "/55LOFtRFwvLqbEPmTkxqKq51Gml.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 1512026,
+      "name": "رعنا آزادی‌ور",
+      "gender": "f",
+      "path": "/otI22JylP2RydMXnb8TJ0NPg2AO.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 1543700,
+      "name": "بیژن امکانیان",
+      "gender": "m",
+      "path": "/xLsxGPwfr4hLscHKqzf90Ab1ZFm.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 1546133,
+      "name": "ماهایا پطروسیان",
+      "gender": "f",
+      "path": "/zOMfPMOU2p1BsthFBTjMSRE8vpB.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 1574754,
+      "name": "شبنم مقدمی",
+      "gender": "f",
+      "path": "/fW3P48B2YN3xvSRvEwzPEaocoK5.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 1580772,
+      "name": "پرویز پورحسینی",
+      "gender": "m",
+      "path": "/31E3bbeXgzSB3yk7OmvnZrzzMK0.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 1581743,
+      "name": "مهدی سلطانی",
+      "gender": "m",
+      "path": "/qyb7zQfVP95Q41k3YDrbBlm9DdZ.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 1586523,
+      "name": "لیلا اوتادی",
+      "gender": "f",
+      "path": "/bw3z34Dj7oT6TRSvxerXeKFLXBu.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 1588578,
+      "name": "مرتضی احمدی",
+      "gender": "m",
+      "path": "/vG44iZws2f7ithuwmCpI2ewGyqm.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 1674846,
+      "name": "سارا بهرامی",
+      "gender": "f",
+      "path": "/qgavPvuoWFY0BR3Ouiqr7DeY7aG.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 1696792,
+      "name": "یکتا ناصر",
+      "gender": "f",
+      "path": "/36KWcXdG2iJpQsNaBzM57u0QxkZ.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 1705880,
+      "name": "لاله اسکندری",
+      "gender": "f",
+      "path": "/q3UEl5tpL2H8QkcLQPqB22mwaAn.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 1812922,
+      "name": "مهدی فخیم‌زاده",
+      "gender": "m",
+      "path": "/wEieluwfJ0rYigYcXguLW4PkGuV.jpg",
+      "tier": 3,
+      "era": "classic"
+    },
+    {
+      "id": 1837526,
+      "name": "محمدرضا هدایتی",
+      "gender": "m",
+      "path": "/veHGDmhqH8pnXdrzklcZhWCklPE.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 1861914,
+      "name": "هستی مهدوی",
+      "gender": "f",
+      "path": "/4Ds0wZNzM4mqzftd2TMHf8EGf23.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 2049323,
+      "name": "محمود پاک‌نیت",
+      "gender": "m",
+      "path": "/rK6fa7MYfnEqql0oLartjGe966I.jpg",
+      "tier": 3,
+      "era": "modern"
+    },
+    {
+      "id": 2121240,
+      "name": "علی شادمان",
+      "gender": "m",
+      "path": "/AjOjCJSluliw621LbbLcVQGs5fr.jpg",
+      "tier": 3,
+      "era": "recent"
+    },
+    {
+      "id": 2181506,
+      "name": "ژاله علو",
+      "gender": "f",
+      "path": "/kRlw5FjLnWyT60qA8IlS4xYuCZ2.jpg",
+      "tier": 3,
+      "era": "classic"
+    }
+  ]
+}

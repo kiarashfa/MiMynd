@@ -660,6 +660,10 @@ export default {
     'The photos could not load. Famous faces need a connection; New people works anywhere.',
   'nf.famous.tier': 'Fame level {n} of 3',
   'nf.famous.start': 'Show 6 famous faces',
+  'nf.famous.group': 'Actors',
+  'nf.famous.group.both': 'Both',
+  'nf.famous.group.own': 'Iranian',
+  'nf.famous.group.common': 'World',
   'nf.famous.photo': 'Photo of a well-known actor',
   'nf.famous.unknown': 'I do not know this person',
   'nf.famous.unknownCount': {

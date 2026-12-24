@@ -13,6 +13,8 @@ export interface Person {
   path: string;
   tier: 1 | 2 | 3;
   era: 'classic' | 'modern' | 'recent';
+  /** Belongs to the actors one language adds to the common list. */
+  own?: true;
 }
 
 export const ROUND_SIZE = 6;
@@ -51,8 +53,11 @@ export function buildFamousRound(
     }
     return bag;
   };
-  // An era narrows who is asked about, not the wrong names offered beside them.
-  const inTier = all.filter((p) => p.tier === tier && (!era || p.era === era));
+  // An era narrows who is asked about, not the wrong names offered beside them. Where too few people
+  // are left, the era counts more than the tier.
+  const inEra = all.filter((p) => !era || p.era === era);
+  const exact = inEra.filter((p) => p.tier === tier);
+  const inTier = exact.length >= size ? exact : inEra;
   const fresh = inTier.filter((p) => !avoid.has(p.id));
   const source = fresh.length >= size ? fresh : inTier;
   // Alternate women and men where the tier allows, so the round is varied.
@@ -64,9 +69,12 @@ export function buildFamousRound(
     if (next) people.push(next);
   }
   // Wrong choices: same gender, the same era first, from this tier or a better-known one, so the
-  // right name never stands out by being the only famous one.
+  // right name never stands out by being the only famous one. A language's own actors are only mixed
+  // with each other: one Iranian name among three from Hollywood would give itself away.
   const choices = people.map((p) => {
-    const pool = all.filter((o) => o.id !== p.id && o.gender === p.gender && o.tier <= tier);
+    const pool = all.filter(
+      (o) => o.id !== p.id && o.gender === p.gender && o.own === p.own && o.tier <= tier,
+    );
     const sameEra = shuffle(pool.filter((o) => o.era === p.era));
     const others = shuffle(pool.filter((o) => o.era !== p.era));
     const wrong = [...sameEra, ...others].slice(0, 3).map((o) => o.name);
@@ -75,7 +83,7 @@ export function buildFamousRound(
   return { people, choices };
 }
 
-const SUFFIXES = new Set(['jr', 'sr', 'ii', 'iii', 'iv']);
+const SUFFIXES = new Set(['jr', 'sr', 'ii', 'iii', 'iv', 'جونیور', 'سینیور']);
 
 /** A typed name counts when it is the full name, or the family name, with one letter forgiven. */
 export function typedName(name: string, typed: string): boolean {

@@ -5,6 +5,9 @@
   import Review from '../frame/Review.svelte';
   import { discardable, type Discard } from '../../data/discard.ts';
   import { onMount, tick } from 'svelte';
+  import { loadPeople } from '../../content/bank.ts';
+  import { langOf, langTag } from '../../data/language.ts';
+  import type { Locale } from '../../i18n/config.ts';
   import people from '../../content/people/tmdb.json';
   import { requestPersistence } from '../../data/persist.ts';
   import {
@@ -31,7 +34,7 @@
   import Quit from '../frame/Quit.svelte';
   import Run from '../frame/Run.svelte';
   import Setup from '../frame/Setup.svelte';
-  import { num, useT } from '../../i18n/index.ts';
+  import { latinDigits, num, useT } from '../../i18n/index.ts';
 
   interface Props {
     /** Back to new (generated) people. */
@@ -40,7 +43,17 @@
   let { onLeave }: Props = $props();
 
   const t = useT();
-  const PEOPLE = people.people as Person[];
+  /** The actors everyone gets, and those the language of the page adds. */
+  const COMMON = people.people as Person[];
+  const bank = loadPeople();
+  let lang = $state<Locale>('en');
+  let own = $state.raw<Person[]>([]);
+  let common = $state.raw<Person[]>(COMMON);
+  const GROUPS = ['both', 'own', 'common'] as const;
+  let group = $state<(typeof GROUPS)[number]>('both');
+  const everyone = $derived(
+    group === 'own' ? own : group === 'common' ? common : [...common, ...own],
+  );
   const PHOTO = 'https://image.tmdb.org/t/p/w185';
   const LOAD_TIMEOUT = 8000;
   /** Recent rounds whose people a new round avoids. */
@@ -96,7 +109,7 @@
   let nextButton: HTMLButtonElement | undefined = $state();
   let input: HTMLInputElement | undefined = $state();
 
-  const famous = $derived(history.filter((h) => h.r.c.m === 'recall'));
+  const famous = $derived(history.filter((h) => h.r.c.m === 'recall' && langOf(h.r.c) === lang));
   const suggested = $derived(
     suggestedTier(
       famous
@@ -108,6 +121,11 @@
   const asked = $derived(round?.people[index]);
 
   onMount(() => {
+    void bank.then((b) => {
+      lang = b.lang;
+      common = COMMON.map((p) => ({ ...p, name: b.texts.names[p.id] ?? p.name }));
+      own = b.texts.people.map((p) => ({ ...p, own: true }));
+    });
     void listResults('name-face').then((r) => (history = r));
     void readSettings().then((s) => (pace = s.pace));
   });
@@ -155,12 +173,13 @@
 
   async function start() {
     const mine = ++starts;
+    await bank;
     seed = newSeed();
     practice = custom.changed ? custom.summary : undefined;
     tier = (custom.value<number>('tier') as Tier | undefined) ?? suggested;
     const era = custom.value<string>('era') as Person['era'] | undefined;
     const avoid = new Set(famous.slice(-AVOID_ROUNDS).flatMap((h) => h.r.c.p ?? []));
-    round = buildFamousRound(PEOPLE, tier, ROUND_SIZE, seed, avoid, era);
+    round = buildFamousRound(everyone, tier, ROUND_SIZE, seed, avoid, era);
     index = 0;
     found = foundTyped = unknown = 0;
     said = {};
@@ -237,6 +256,7 @@
         m: 'recall',
         tr: tier,
         p: round.people.map((p) => p.id),
+        ...langTag(lang),
         ...(practice !== undefined ? { cu: 1 as const } : {}),
       },
       m: { f: found, ty: foundTyped, u: unknown },
@@ -267,7 +287,7 @@
 
   function onKey(event: KeyboardEvent) {
     if (phase !== 'quiz' || typing || event.altKey || event.ctrlKey || event.metaKey) return;
-    const n = Number(event.key);
+    const n = Number(latinDigits(event.key));
     const choices = round?.choices[index];
     if (choices && n >= 1 && n <= choices.length) {
       event.preventDefault();
@@ -311,6 +331,19 @@
         </label>
       </div>
     </fieldset>
+    {#if own.length}
+      <fieldset class="ex-field">
+        <legend class="label">{t('nf.famous.group')}</legend>
+        <div class="ex-choices" style:--n="3">
+          {#each GROUPS as g (g)}
+            <label class="choice">
+              <input type="radio" name="ff-group" value={g} bind:group class="sr-only" />
+              <span>{t(`nf.famous.group.${g}`)}</span>
+            </label>
+          {/each}
+        </div>
+      </fieldset>
+    {/if}
     {#if noConnection}
       <p class="ex-note" role="status">{t('nf.famous.offline')}</p>
     {/if}
@@ -452,7 +485,7 @@
 {/if}
 
 <style>
-  .photo {
+  .photo:not(.thumb) {
     display: block;
     width: min(100%, 11.5rem);
     aspect-ratio: 2 / 3;

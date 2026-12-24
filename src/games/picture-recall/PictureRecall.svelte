@@ -8,6 +8,7 @@
   import { discardable, type Discard } from '../../data/discard.ts';
   import { onMount, tick } from 'svelte';
   import poolData from '../../content/pictures/pool.json';
+  import { loadPictureTitles } from '../../content/bank.ts';
   import { requestPersistence } from '../../data/persist.ts';
   import {
     listResults,
@@ -55,6 +56,8 @@
   }
   const POOL = poolData as Record<Theme, PoolPicture[]>;
   const THEMES: Theme[] = ['food', 'drinks', 'cars'];
+  let titles = $state.raw<Record<string, string>>({});
+  const titleOf = (p: PoolPicture) => titles[p.id] ?? p.title;
   /** How long to wait for pictures from their own sites before using the offline set. */
   const LOAD_TIMEOUT = 6000;
 
@@ -131,6 +134,7 @@
   const k = $derived(round?.studied.length ?? 0);
 
   onMount(() => {
+    void loadPictureTitles().then((b) => (titles = b.texts));
     void listResults('picture-recall').then((r) => (history = r));
     void readSettings().then((s) => (pace = s.pace));
     return () => cancelAnimationFrame(frame);
@@ -296,7 +300,7 @@
 {#snippet picture(p: PoolPicture, size: 'study' | 'test')}
   <img
     src={srcOf(p)}
-    alt={size === 'study' ? p.title : ''}
+    alt={size === 'study' ? titleOf(p) : ''}
     class={['pic', theme]}
     loading="eager"
     decoding="async"
@@ -412,7 +416,7 @@
             type="button"
             class="tile"
             aria-pressed={picked.includes(p.id)}
-            aria-label={p.title}
+            aria-label={titleOf(p)}
             data-pick={p.id}
             onclick={() => toggle(p.id)}
           >
@@ -465,7 +469,7 @@
       <p class="ex-small">{t('pics.credits.how')}</p>
       <ul>
         {#each r.grid as p (p.id)}
-          <li><a class="text-link" href={p.credit} rel="noopener">{p.title}</a></li>
+          <li><a class="text-link" href={p.credit} rel="noopener">{titleOf(p)}</a></li>
         {/each}
       </ul>
     </details>
@@ -476,7 +480,7 @@
           {
             items: r.studied.map((p) => ({
               id: p.id,
-              name: p.title,
+              name: titleOf(p),
               state: picked.includes(p.id) ? 'right' : 'wrong',
               note: t(picked.includes(p.id) ? 'review.found' : 'review.missed'),
             })),
@@ -487,7 +491,7 @@
               .filter((p) => picked.includes(p.id) && !r.studied.some((s) => s.id === p.id))
               .map((p) => ({
                 id: p.id,
-                name: p.title,
+                name: titleOf(p),
                 state: 'extra',
                 note: t('review.notShown'),
               })),

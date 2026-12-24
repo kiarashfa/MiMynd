@@ -1,6 +1,7 @@
 // The Persian pages: their own address and direction, links that stay in the language, Persian
 // digits on screen and from the keyboard, and results that remember the language.
 
+import fs from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { puzzleFor } from '../../../src/engine/puzzle/daily.ts';
 import { makePattern } from '../../../src/engine/puzzle/pattern.ts';
@@ -272,4 +273,66 @@ test('a missing address under /fa/ shows the Persian page', async ({ page }) => 
   await page.goto('nothing-here/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page).toHaveURL(/nothing-here\/$/);
+});
+
+test('Word List shows Persian words and forgives how they are typed', async ({ page }) => {
+  await serveSource(page);
+  await page.goto('fa/games/word-list/');
+  await page.locator('.ex-start').click();
+  const list = page.locator('main ul li').filter({ hasText: /[\u0600-\u06ff]/ });
+  await expect(list).toHaveCount(10);
+  const shown = (await list.allTextContents()).map((w) => w.trim());
+  expect(shown.join('')).not.toMatch(/[A-Za-z]/);
+  await page.locator('.ex-action').click();
+  await page.getByRole('dialog').locator('button').last().click();
+  const field = page.locator('.ex-entry input');
+  for (const word of shown.slice(0, 3)) {
+    // As an Arabic keyboard writes it.
+    await field.fill(word.replaceAll('ی', 'ي').replaceAll('ک', 'ك'));
+    await field.press('Enter');
+  }
+  await page.locator('.ex-finish').click();
+  await page.getByRole('dialog').locator('button').last().click();
+  await expect.poll(async () => (await stored(page, 'word-list')).length).toBe(1);
+  const [result] = (await stored(page, 'word-list')) as unknown as {
+    r: { c: { lg?: string }; m: { f: number } };
+  }[];
+  expect(result!.r.c.lg).toBe('fa');
+  expect(result!.r.m.f).toBe(3);
+});
+
+test('Name and Face: Persian names, and a choice of Iranian or other actors', async ({ page }) => {
+  await serveSource(page);
+  const stub = fs.readFileSync('public/icon-192.png');
+  await page.route('https://image.tmdb.org/**', (route) =>
+    route.fulfill({ contentType: 'image/png', body: stub }),
+  );
+  await page.goto('fa/games/name-face/');
+  await page.locator('.ex-start').click();
+  await expect(page.locator('[data-name]')).toHaveText(/^[\u0600-\u06ff\u200c]+$/);
+
+  await page.goto('fa/games/name-face/');
+  await page.locator('label', { hasText: 'چهره‌های مشهور' }).click();
+  await page.locator('label', { has: page.locator('input[value="own"]') }).click();
+  await page.locator('.ex-start').click();
+  const people = JSON.parse(fs.readFileSync('src/content/people/fa.json', 'utf8')).people as {
+    id: number;
+    name: string;
+  }[];
+  for (let i = 0; i < 6; i++) {
+    const id = Number(await page.locator('[data-person]').getAttribute('data-person'));
+    const person = people.find((p) => p.id === id);
+    expect(person, String(id)).toBeDefined();
+    await page.locator('.ex-pick', { hasText: person!.name }).click();
+    await expect(page.locator('[data-feedback]')).toHaveClass(/text-accent/);
+    await page.locator('.ex-action').click();
+  }
+  await expect.poll(async () => (await stored(page, 'name-face')).length).toBe(1);
+  expect((await stored(page, 'name-face'))[0]!.r.c).toMatchObject({ m: 'recall', lg: 'fa' });
+
+  // English keeps the common list and shows no choice.
+  await page.goto('games/name-face/');
+  await page.getByText('Famous faces', { exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Show 6 famous faces' })).toBeVisible();
+  await expect(page.locator('input[name="ff-group"]')).toHaveCount(0);
 });
