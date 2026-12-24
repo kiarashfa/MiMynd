@@ -8,6 +8,8 @@ import { callSource, serveSource } from '../helpers/source.ts';
 test.describe.configure({ timeout: 90_000 });
 
 const START = new Date('2027-01-04T09:00:00');
+// Where the clock is paused: far enough ahead that a slow page load never gets there first.
+const PAUSED = new Date(START.getTime() + 60_000);
 
 test.beforeEach(async ({ page }) => {
   await serveSource(page);
@@ -69,7 +71,7 @@ async function playNBack(
 
 test('N-Back: a clean round moves up a level, a weak one comes back down', async ({ page }) => {
   await page.goto('games/n-back/');
-  await page.clock.pauseAt(new Date(START.getTime() + 2000));
+  await page.clock.pauseAt(PAUSED);
   await expect(page.getByText('Example at 1-back')).toBeVisible();
   const first = await playNBack(page, { by: 'key' });
   expect(first).toEqual({ level: 1, total: 21 });
@@ -137,7 +139,7 @@ test('Spatial Span: forward then backward, with a second try and a stored span',
   page,
 }) => {
   await page.goto('games/spatial-span/');
-  await page.clock.pauseAt(new Date(START.getTime() + 2000));
+  await page.clock.pauseAt(PAUSED);
   await page.getByRole('button', { name: 'Start' }).click();
 
   // Forward: 3 and 4 right, a miss and a right answer at 5, then two misses at 6.
@@ -293,7 +295,7 @@ test('Practice lists the memory games', async ({ page }) => {
 
 test('Name and Face: meet four people, name them by click, typing and key', async ({ page }) => {
   await page.goto('games/name-face/');
-  await page.clock.pauseAt(new Date(START.getTime() + 2000));
+  await page.clock.pauseAt(PAUSED);
   await expect(page.getByText('Suggested for you: 4 faces.')).toBeVisible();
   await page.getByRole('button', { name: 'Meet 4 people' }).click();
 

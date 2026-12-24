@@ -125,11 +125,23 @@ test.describe('updates', () => {
     expect(waiting).toBe(false);
   });
 
-  test('Later hides the prompt', async ({ page }) => {
+  test('on a phone the buttons sit below the text, and Later hides the prompt', async ({
+    page,
+  }) => {
+    // No entrance animation, so the measured places are final.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await installed(page);
     await deployNext(page, 'third build');
     const prompt = page.locator('[data-update]');
     await expect(prompt).toBeVisible({ timeout: 15_000 });
+    for (const width of [360, 390, 430]) {
+      await page.setViewportSize({ width, height: 844 });
+      const text = (await prompt.locator('p').boundingBox())!;
+      const now = (await prompt.getByRole('button', { name: 'Update now' }).boundingBox())!;
+      const later = (await prompt.getByRole('button', { name: 'Later' }).boundingBox())!;
+      expect(now.y).toBeGreaterThanOrEqual(text.y + text.height);
+      expect(later.y).toBe(now.y);
+    }
     await prompt.getByRole('button', { name: 'Later' }).click();
     await expect(prompt).toBeHidden();
   });

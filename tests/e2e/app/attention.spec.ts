@@ -7,6 +7,8 @@ import { callSource, serveSource } from '../helpers/source.ts';
 test.describe.configure({ timeout: 90_000 });
 
 const START = new Date('2027-01-04T09:00:00');
+// Where the clock is paused: far enough ahead that a slow page load never gets there first.
+const PAUSED = new Date(START.getTime() + 60_000);
 
 test.beforeEach(async ({ page }) => {
   await serveSource(page);
@@ -21,7 +23,7 @@ async function results<T>(page: Page, game: string) {
 
 test('Go / No-Go: press for round shapes, hold back for the stop shape', async ({ page }) => {
   await page.goto('games/go-no-go/');
-  await page.clock.pauseAt(new Date(START.getTime() + 2000));
+  await page.clock.pauseAt(PAUSED);
   await page.getByRole('button', { name: 'Start' }).click();
   await page.clock.runFor(3000);
   const pad = page.getByRole('button', { name: 'Press here' });
@@ -61,7 +63,7 @@ test('Go / No-Go: press for round shapes, hold back for the stop shape', async (
 
 test('Trail Making: part A in order, a wrong tap, part B switching shapes', async ({ page }) => {
   await page.goto('games/trail-making/');
-  await page.clock.pauseAt(new Date(START.getTime() + 2000));
+  await page.clock.pauseAt(PAUSED);
   await expect(page.getByText(/Switch each time: 1 circle, 1 square/)).toBeVisible();
   await page.getByRole('button', { name: 'Start' }).click();
   await page.clock.runFor(3000);
@@ -98,7 +100,7 @@ test('Trail Making: part A in order, a wrong tap, part B switching shapes', asyn
 
 test('Visual Search: find the ring with the gap at the top on every board', async ({ page }) => {
   await page.goto('games/visual-search/');
-  await page.clock.pauseAt(new Date(START.getTime() + 2000));
+  await page.clock.pauseAt(PAUSED);
   await page.getByRole('button', { name: 'Start' }).click();
   await page.clock.runFor(3000);
   for (let i = 0; i < 12; i++) {
