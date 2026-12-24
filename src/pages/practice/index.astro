@@ -101,6 +101,17 @@ const vars = plan.map((cols, i) => `--c${i}: ${cols}`).join('; ');
         ))}
       </ul>
     </div>
+
+    <a class="paper-link" href={href('worksheets/')}>
+      <span class="tile-icon">
+        <Icon name="printer" />
+      </span>
+      <span>
+        <strong>{t('paper.link')}</strong>
+        <span>{t('paper.link.detail')}</span>
+      </span>
+      <Icon name="arrow-right" class="ptile-go" />
+    </a>
   </main>
 </Base>
 
@@ -272,6 +283,35 @@ const vars = plan.map((cols, i) => `--c${i}: ${cols}`).join('; ');
     width: 1.25rem;
     height: 1.25rem;
     color: var(--muted);
+  }
+
+  .paper-link {
+    display: grid;
+    align-items: center;
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-card);
+    margin-top: 1.5rem;
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    column-gap: 1rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    text-decoration: none;
+  }
+  .paper-link:hover {
+    background: var(--surface-2);
+  }
+  .paper-link strong {
+    display: block;
+    font-weight: 800;
+  }
+  .paper-link strong + span {
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  @media (min-width: 48rem) {
+    .paper-link {
+      max-width: 30rem;
+    }
   }
 
   /* Rows: on a phone, and whenever one category is chosen. One surface with hairline dividers. */

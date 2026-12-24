@@ -27,6 +27,8 @@
     custom?: Custom;
     /** The options, the examples and the best rows; the Start button follows them. */
     children?: Snippet;
+    /** A quiet row under the Start button. */
+    after?: Snippet;
   }
   let {
     icon,
@@ -40,6 +42,7 @@
     startDisabled = false,
     custom,
     children,
+    after,
   }: Props = $props();
 
   const t = useT();
@@ -98,6 +101,7 @@
       {custom?.changed ? t('custom.start') : startLabel}
     </button>
     {#if custom?.shown}<Customize {custom} />{/if}
+    {@render after?.()}
     {#if plan}
       <button type="button" class="ex-quiet" onclick={() => plan.skip()}>{t('plan.skip')}</button>
     {/if}

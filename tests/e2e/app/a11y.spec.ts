@@ -84,6 +84,7 @@ const PAGES = [
   'progress/',
   'puzzle/',
   'user/',
+  'worksheets/',
   'games/go-no-go/',
   'games/n-back/',
   'games/name-face/',
