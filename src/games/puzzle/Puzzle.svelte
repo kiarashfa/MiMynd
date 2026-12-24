@@ -24,6 +24,8 @@
   import PatternGame from './PatternGame.svelte';
   import SudokuGame from './SudokuGame.svelte';
   import TargetGame from './TargetGame.svelte';
+  import PaperRow from '../worksheets/PaperRow.svelte';
+  import { forPuzzle } from '../worksheets/titles.ts';
 
   const t = useT();
   const locale = document.documentElement.lang || 'en';
@@ -273,6 +275,7 @@
             <h2 id="pz-run" class="label">{t('puzzle.run.title')}</h2>
             <p>{run ? t('puzzle.run', { count: run }) : t('puzzle.run.none')}</p>
           </div>
+          <PaperRow exercise={forPuzzle(puzzle.kind)} />
         </section>
 
         <section class="ex-panel card" aria-labelledby="pz-archive">

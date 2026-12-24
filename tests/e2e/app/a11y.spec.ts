@@ -85,6 +85,8 @@ const PAGES = [
   'puzzle/',
   'user/',
   'worksheets/',
+  'worksheets/?exercise=sudoku',
+  'worksheets/?exercise=read-aloud',
   'games/go-no-go/',
   'games/n-back/',
   'games/name-face/',

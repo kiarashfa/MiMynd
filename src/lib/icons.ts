@@ -84,6 +84,13 @@ export const ICONS = {
     '<rect x="5" y="4.5" width="14" height="16" rx="3"/><path d="M9 4.5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v.5"/><path d="M8.7 13l2.4 2.4 4.2-4.8"/>',
   puzzle:
     '<path d="M7 6h3V5a2 2 0 1 1 4 0v1h4a1 1 0 0 1 1 1v3.5h-1a2 2 0 1 0 0 4h1V19a1 1 0 0 1-1 1h-3.5v-1a2 2 0 1 0-4 0v1H7a1 1 0 0 1-1-1v-4h1a2 2 0 1 0 0-4H6V7a1 1 0 0 1 1-1z"/>',
+  // The puzzles on paper
+  sudoku:
+    '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M12 3.5v17M3.5 12h17"/><path d="M7.8 7.8h.01M16.2 16.2h.01" stroke-width="2.8"/>',
+  pattern:
+    '<circle cx="4.8" cy="12" r="1.8"/><circle cx="11" cy="12" r="1.8"/><rect x="15.5" y="8" width="5.5" height="8" rx="1.8"/>',
+  target:
+    '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12h.01" stroke-width="2.8"/>',
   // The questions of Rule Switch: one size, about 17 wide and 12 high (the drop is taller).
   'rule-bigger':
     '<circle cx="5.7" cy="15.4" r="2.2"/><circle cx="14.9" cy="12" r="5" fill="currentColor"/>',

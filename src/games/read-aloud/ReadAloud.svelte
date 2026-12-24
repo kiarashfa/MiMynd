@@ -27,6 +27,7 @@
   import Result from '../frame/Result.svelte';
   import Run from '../frame/Run.svelte';
   import Setup from '../frame/Setup.svelte';
+  import PaperRow from '../worksheets/PaperRow.svelte';
   import { useT, type MessageKey } from '../../i18n/index.ts';
   import { bestWpm, readIds, readInsight, type ReadInsight, type ReadKind } from './history.ts';
 
@@ -308,6 +309,9 @@
         </div>
       </dl>
     {/if}
+    {#snippet after()}
+      {#if mode === 'free'}<PaperRow exercise="read-aloud" />{/if}
+    {/snippet}
   </Setup>
 {:else if phase === 'reading' && text}
   <Run

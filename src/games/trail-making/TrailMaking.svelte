@@ -31,6 +31,7 @@
   import Result from '../frame/Result.svelte';
   import Run from '../frame/Run.svelte';
   import Setup from '../frame/Setup.svelte';
+  import PaperRow from '../worksheets/PaperRow.svelte';
   import { useT } from '../../i18n/index.ts';
 
   interface Props {
@@ -303,6 +304,9 @@
         </div>
       {/each}
     </dl>
+    {#snippet after()}
+      {#if mode === 'free'}<PaperRow exercise="trail-making" />{/if}
+    {/snippet}
   </Setup>
 {:else if phase === 'countdown' && trail}
   <Countdown

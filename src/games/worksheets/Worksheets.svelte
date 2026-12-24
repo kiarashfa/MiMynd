@@ -1,14 +1,13 @@
 <script lang="ts">
-  // Speed Math on paper: choose what to print, see the first sheet, print. Nothing is stored; a
-  // sheet done on paper changes no record. The pages to print are always in the document and only
-  // show on paper, so the browser's own Print command works too.
-  import { onMount } from 'svelte';
+  // Exercises on paper: choose one and what to print, see the first sheet, print. Nothing is
+  // stored; a sheet done on paper changes no record. The pages to print are always in the document
+  // and only show on paper, so the browser's own Print command works too.
+  import { onMount, type Snippet } from 'svelte';
   import Icon from '../../components/Icon.svelte';
   import { listResults } from '../../data/results.ts';
   import {
     LARGE_PROBLEMS,
     OPS,
-    pageCount,
     paperSheets,
     PROBLEMS,
     sheetNumbers,
@@ -17,13 +16,30 @@
     type PaperOptions,
   } from '../../engine/math/paper.ts';
   import { LEVEL_OPS, type Op } from '../../engine/math/problems.ts';
+  import {
+    leaves,
+    PAPER_IDS,
+    patternSheet,
+    readingSheets,
+    sudokuSheet,
+    targetSheet,
+    trailSheet,
+    type PaperId,
+  } from '../../engine/paper.ts';
+  import type { Size } from '../../engine/puzzle/sudoku.ts';
+  import type { Passage, PassageLength } from '../../engine/reading.ts';
   import { localePath } from '../../i18n/config.ts';
   import { useT, type MessageKey } from '../../i18n/index.ts';
   import { levelFor } from '../speed-math/history.ts';
-  import PaperPage from './PaperPage.svelte';
+  import PaperLeaf from './PaperLeaf.svelte';
+  import type { Print } from './print.ts';
+  import { HOME, TITLE } from './titles.ts';
 
   const t = useT();
-  const back = localePath('en', 'games/speed-math/', import.meta.env.BASE_URL);
+  // A start screen links here with its exercise; the way back leads there again.
+  const asked = PAPER_IDS.find((id) => id === new URLSearchParams(location.search).get('exercise'));
+  const home = asked ? HOME[asked] : { path: 'practice/', name: 'practice.title' as const };
+  const back = localePath('en', home.path, import.meta.env.BASE_URL);
   const SIGN: Record<Op, string> = { '+': '+', '-': '−', x: '×', '/': '÷' };
   const NAME: Record<Op, 'plus' | 'minus' | 'times' | 'divided'> = {
     '+': 'plus',
@@ -31,7 +47,9 @@
     x: 'times',
     '/': 'divided',
   };
-  const SWITCHES = ['teens', 'large', 'answers'] as const;
+  const SIZES: Size[] = [6, 4];
+  const LENGTHS: PassageLength[] = ['short', 'medium', 'long'];
+  const DIFFICULTIES = [0, 1, 2, 3] as const;
 
   const draw = () =>
     sheetNumbers(
@@ -39,6 +57,8 @@
       () => crypto.getRandomValues(new Uint16Array(1))[0] as number,
     );
 
+  let id = $state<PaperId>(asked ?? 'speed-math');
+  // Sheets, Large print and Answers are shared: they stay when another exercise is chosen.
   let options = $state<PaperOptions>({
     problems: 50,
     sheets: 1,
@@ -47,12 +67,86 @@
     large: false,
     answers: true,
   });
+  let size = $state<Size>(6);
+  let hard = $state(false);
+  let length = $state<PassageLength>('medium');
+  let difficulty = $state<0 | Passage['level']>(0);
   let numbers = $state(draw());
   let touched = false;
 
-  const sheets = $derived(paperSheets(options, numbers));
-  const pages = $derived(pageCount(options));
+  // The passages are a large file, so they only load when Read Aloud is chosen.
+  type Bank = typeof import('../../content/passages/en.ts');
+  let bank = $state.raw<Bank>();
+  $effect(() => {
+    if (id === 'read-aloud' && !bank)
+      void import('../../content/passages/en.ts').then((m) => (bank = m));
+  });
+
   const noTeens = $derived(!teensMatter(options.ops));
+  /** Long passages do not fit on a page in large print. */
+  const passageLength = $derived(options.large && length === 'long' ? 'medium' : length);
+
+  const print = $derived.by((): Print | undefined => {
+    const { sheets: count, large, answers } = options;
+    const chosen = numbers.slice(0, count);
+    if (id === 'speed-math') {
+      const list = paperSheets(options, numbers);
+      return { id, options, mix, leaves: leaves(list, answers, 1, list.length) };
+    }
+    if (id === 'sudoku')
+      return {
+        id,
+        size,
+        large,
+        leaves: leaves(
+          chosen.map((n) => sudokuSheet(n, size, large)),
+          answers,
+        ),
+      };
+    if (id === 'pattern')
+      return {
+        id,
+        hard,
+        large,
+        leaves: leaves(
+          chosen.map((n) => patternSheet(n, hard, large)),
+          answers,
+        ),
+      };
+    if (id === 'target')
+      return {
+        id,
+        hard,
+        large,
+        leaves: leaves(
+          chosen.map((n) => targetSheet(n, hard, large)),
+          answers,
+        ),
+      };
+    // Large print: a page for each of the two trails.
+    if (id === 'trail-making')
+      return { id, large, leaves: leaves(chosen.map(trailSheet), false, large ? 2 : 1) };
+    if (!bank) return undefined;
+    const list = readingSheets(chosen, bank.passages, passageLength, difficulty || undefined);
+    return { id, large, books: bank.books, leaves: leaves(list, answers, 1, list.length) };
+  });
+  const pages = $derived(print?.leaves.length ?? 0);
+
+  const pageLine = $derived.by(() => {
+    const count = options.sheets;
+    if (id === 'trail-making')
+      return options.large
+        ? t('paper.count.two', { pages: count * 2 })
+        : t('paper.count.plain', { count });
+    if (id === 'read-aloud')
+      return options.answers
+        ? t('paper.count.table', { count, pages: count + 1 })
+        : t('paper.count.plain', { count });
+    if (!options.answers) return t('paper.count', { count });
+    return pages > count + 1
+      ? t('paper.count.answers.more', { count, pages, answers: pages - count })
+      : t('paper.count.answers', { count, pages });
+  });
 
   // The paper in the preview: US Letter in North America, A4 elsewhere. The time zone tells more
   // than the language, which is English (US) in many browsers around the world.
@@ -129,18 +223,74 @@
   </label>
 {/snippet}
 
+{#snippet field(name: string, legend: string, n: number, choices: Snippet)}
+  <fieldset class="ex-field">
+    <legend class="label">{legend}</legend>
+    <div class="ex-choices" style:--n={n} data-field={name}>{@render choices()}</div>
+  </fieldset>
+{/snippet}
+
+{#snippet sheetsField()}
+  {#snippet choices()}
+    {#each SHEETS as n (n)}
+      {@render choice(
+        'radio',
+        'ws-sheets',
+        String(n),
+        n === options.sheets,
+        () => (options.sheets = n),
+      )}
+    {/each}
+  {/snippet}
+  {@render field('sheets', t('paper.sheets'), SHEETS.length, choices)}
+{/snippet}
+
+{#snippet toggle(key: 'teens' | 'large' | 'answers', label: string, off = false)}
+  <div class="line" role="group" aria-labelledby="ws-{key}">
+    <span id="ws-{key}">{label}</span>
+    <div class="ex-choices">
+      {#each [false, true] as value (value)}
+        {@render choice(
+          'radio',
+          `ws-${key}`,
+          t(value ? 'opt.on' : 'opt.off'),
+          (options[key] && !off) === value,
+          () => {
+            if (key === 'teens') touched = true;
+            options[key] = value;
+          },
+          undefined,
+          off,
+        )}
+      {/each}
+    </div>
+  </div>
+{/snippet}
+
 <div class="screen">
   <div class="intro">
-    <a class="ex-back" href={back}><Icon name="chevron-left" />{t('game.speedMath')}</a>
+    <a class="ex-back" href={back}><Icon name="chevron-left" />{t(home.name)}</a>
     <h1 class="page-title">{t('paper.title')}</h1>
     <p class="page-lede">{t('paper.lede')}</p>
   </div>
 
   <section class="ex-panel card" aria-label={t('paper.options')}>
-    <div class="pair">
-      <fieldset class="ex-field">
-        <legend class="label">{t('speed.length')}</legend>
-        <div class="ex-choices">
+    <fieldset class="ex-field">
+      <legend class="label">{t('paper.exercise')}</legend>
+      <div class="exercises">
+        {#each PAPER_IDS as x (x)}
+          <label class="choice">
+            <input type="radio" name="ws-exercise" value={x} bind:group={id} class="sr-only" />
+            <Icon name={x} />
+            <span>{t(TITLE[x])}</span>
+          </label>
+        {/each}
+      </div>
+    </fieldset>
+
+    {#if id === 'speed-math'}
+      <div class="pair">
+        {#snippet problems()}
           {#each PROBLEMS as n (n)}
             {@const on = options.large ? n === LARGE_PROBLEMS : n === options.problems}
             {@render choice(
@@ -153,30 +303,14 @@
               options.large && !on,
             )}
           {/each}
-        </div>
-      </fieldset>
-      <fieldset class="ex-field">
-        <legend class="label">{t('paper.sheets')}</legend>
-        <div class="ex-choices" style:--n="3">
-          {#each SHEETS as n (n)}
-            {@render choice(
-              'radio',
-              'ws-sheets',
-              String(n),
-              n === options.sheets,
-              () => (options.sheets = n),
-            )}
-          {/each}
-        </div>
-      </fieldset>
-    </div>
-    {#if options.large}
-      <p class="ex-note">{t('paper.large.note', { count: LARGE_PROBLEMS })}</p>
-    {/if}
-
-    <fieldset class="ex-field">
-      <legend class="label">{t('opt.ops')}</legend>
-      <div class="ex-choices" style:--n="4">
+        {/snippet}
+        {@render field('problems', t('speed.length'), PROBLEMS.length, problems)}
+        {@render sheetsField()}
+      </div>
+      {#if options.large}
+        <p class="ex-note">{t('paper.large.note', { count: LARGE_PROBLEMS })}</p>
+      {/if}
+      {#snippet ops()}
         {#each OPS as op (op)}
           {@render choice(
             'checkbox',
@@ -187,41 +321,83 @@
             t(`math.${NAME[op]}`),
           )}
         {/each}
-      </div>
-    </fieldset>
+      {/snippet}
+      {@render field('ops', t('opt.ops'), OPS.length, ops)}
+    {:else}
+      {#if id === 'sudoku'}
+        {#snippet sizes()}
+          {#each SIZES as n (n)}
+            {@render choice(
+              'radio',
+              'ws-size',
+              t('paper.size.by', { n }),
+              n === size,
+              () => (size = n),
+            )}
+          {/each}
+        {/snippet}
+        {@render field('size', t('paper.size'), SIZES.length, sizes)}
+      {:else if id === 'pattern' || id === 'target'}
+        {#snippet levels()}
+          {#each [false, true] as value (value)}
+            {@render choice(
+              'radio',
+              'ws-level',
+              t(value ? 'paper.hard' : 'paper.easy'),
+              value === hard,
+              () => (hard = value),
+            )}
+          {/each}
+        {/snippet}
+        {@render field('level', t('opt.level'), 2, levels)}
+      {:else if id === 'read-aloud'}
+        {#snippet lengths()}
+          {#each LENGTHS as l (l)}
+            {@render choice(
+              'radio',
+              'ws-length',
+              t(`read.length.${l}` as MessageKey),
+              l === passageLength,
+              () => (length = l),
+              undefined,
+              options.large && l === 'long',
+            )}
+          {/each}
+        {/snippet}
+        {@render field('length', t('read.length'), LENGTHS.length, lengths)}
+        {#if options.large}<p class="ex-note">{t('paper.large.passages')}</p>{/if}
+        {#snippet difficulties()}
+          {#each DIFFICULTIES as d (d)}
+            {@render choice(
+              'radio',
+              'ws-difficulty',
+              d ? String(d) : t('opt.any'),
+              d === difficulty,
+              () => (difficulty = d),
+            )}
+          {/each}
+        {/snippet}
+        {@render field('difficulty', t('opt.difficulty'), DIFFICULTIES.length, difficulties)}
+      {/if}
+      {@render sheetsField()}
+    {/if}
 
     <div class="lines">
-      {#each SWITCHES as key (key)}
-        {@const off = key === 'teens' && noTeens}
-        <div class="line" role="group" aria-labelledby="ws-{key}">
-          <span id="ws-{key}">{t(`paper.${key}` as MessageKey)}</span>
-          <div class="ex-choices">
-            {#each [false, true] as value (value)}
-              {@render choice(
-                'radio',
-                `ws-${key}`,
-                t(value ? 'opt.on' : 'opt.off'),
-                (options[key] && !off) === value,
-                () => {
-                  touched = true;
-                  options[key] = value;
-                },
-                undefined,
-                off,
-              )}
-            {/each}
-          </div>
-        </div>
-      {/each}
+      {#if id === 'speed-math'}{@render toggle('teens', t('paper.teens'), noTeens)}{/if}
+      {@render toggle('large', t('paper.large'))}
+      {#if id !== 'trail-making'}
+        {@render toggle('answers', t(id === 'read-aloud' ? 'paper.table' : 'paper.answers'))}
+      {/if}
     </div>
 
     <div class="go">
-      <p aria-live="polite">
-        {options.answers
-          ? t('paper.count.answers', { count: options.sheets, pages })
-          : t('paper.count', { count: options.sheets })}
-      </p>
-      <button type="button" class="btn-primary ex-start" onclick={() => window.print()}>
+      <p aria-live="polite">{pageLine}</p>
+      <button
+        type="button"
+        class="btn-primary ex-start"
+        disabled={!print}
+        onclick={() => window.print()}
+      >
         {t('paper.print')}
       </button>
       <p>{t('paper.pdf')}</p>
@@ -251,24 +427,19 @@
         style:--paper-height="{paper.height - 22}mm"
         style:scale={room / (paper.width * MM)}
       >
-        {#if sheets[0]}
-          <PaperPage {options} sheet={sheets[0]} {sheets} page={1} {pages} {mix} />
-        {/if}
+        {#if print}<PaperLeaf {print} index={0} />{/if}
       </div>
     </div>
   </figure>
 </div>
 
 <div class="print">
-  {#each sheets as sheet, i (sheet.number)}
-    <div class="print-page">
-      <PaperPage {options} {sheet} {sheets} page={i + 1} {pages} {mix} />
-    </div>
-  {/each}
-  {#if options.answers}
-    <div class="print-page">
-      <PaperPage {options} {sheets} page={pages} {pages} {mix} />
-    </div>
+  {#if print}
+    {#each print.leaves as leaf, index (index)}
+      <div class="print-page" data-answers={'answers' in leaf || undefined}>
+        <PaperLeaf {print} {index} />
+      </div>
+    {/each}
   {/if}
 </div>
 
@@ -286,6 +457,20 @@
   }
   .choice {
     padding-inline: 0.25rem;
+  }
+  /* The exercises: three by two, icon over name. */
+  .exercises {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .exercises .choice {
+    min-height: 5.5rem;
+    flex-direction: column;
+    padding: 0.625rem 0.25rem;
+    font-size: 0.875rem;
+    gap: 0.375rem;
+    line-height: 1.2;
   }
   .choice.off {
     opacity: 0.45;

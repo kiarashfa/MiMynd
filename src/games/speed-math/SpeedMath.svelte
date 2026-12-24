@@ -33,15 +33,14 @@
   } from '../../engine/math/scoring.ts';
   import { newSeed } from '../../engine/rng.ts';
   import { readSettings } from '../../data/settings.ts';
-  import { localePath } from '../../i18n/config.ts';
   import { useT, type MessageKey } from '../../i18n/index.ts';
-  import Icon from '../../components/Icon.svelte';
   import BestChip from '../frame/BestChip.svelte';
   import Countdown from '../frame/Countdown.svelte';
   import Paused from '../frame/Paused.svelte';
   import Result from '../frame/Result.svelte';
   import Run from '../frame/Run.svelte';
   import Setup from '../frame/Setup.svelte';
+  import PaperRow from '../worksheets/PaperRow.svelte';
   import {
     bestFor,
     goalFor,
@@ -60,7 +59,6 @@
   let { mode = 'free', planCount = 20, onDone }: Props = $props();
 
   const t = useT();
-  const worksheets = localePath('en', 'worksheets/', import.meta.env.BASE_URL);
   const locale = document.documentElement.lang || 'en';
   const decimal = new Intl.NumberFormat(locale, {
     minimumFractionDigits: 1,
@@ -486,9 +484,7 @@
     {/if}
     {#snippet after()}
       {#if mode === 'free'}
-        <a class="ex-customize paper-row" href={worksheets}>
-          <Icon name="printer" /><span>{t('paper.link')}</span><Icon name="chevron-right" />
-        </a>
+        <PaperRow exercise="speed-math" />
       {/if}
     {/snippet}
   </Setup>
@@ -625,12 +621,6 @@
 {/if}
 
 <style>
-  .paper-row {
-    text-decoration: none;
-  }
-  .paper-row :global(.icon:last-child) {
-    margin-inline-start: auto;
-  }
   .sheet {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -3,6 +3,7 @@
 // a second right answer.
 
 import { createRng, type Rng } from '../rng.ts';
+import { shuffle } from '../shuffle.ts';
 
 export interface Sequence {
   shown: number[];
@@ -142,4 +143,44 @@ export function makePattern(seed: string, hard: boolean): Sequence[] {
     out.push({ shown, next, rule });
   }
   return out;
+}
+
+// Rows for paper. A print holds up to a hundred, so two of the easy rules get a wider range here;
+// the makers above stay as they are, because past daily puzzles depend on them.
+const PAPER_EASY: Maker[] = [
+  EASY[0] as Maker,
+  EASY[3] as Maker,
+  (r) => {
+    const c = r.int(0, 40);
+    return { rule: 'squares', terms: take(SHOWN + 1, (i) => (i + 1) ** 2 + c) };
+  },
+  (r) => {
+    const a = r.int(1, 12);
+    return { rule: 'times', terms: take(SHOWN + 1, (i) => a * 2 ** i) };
+  },
+];
+const PAPER_HARD: Maker[] = [
+  HARD[2] as Maker,
+  HARD[1] as Maker,
+  HARD[0] as Maker,
+  HARD[3] as Maker,
+];
+
+/** `count` different rows for a paper sheet, every rule about equally often, in mixed order. */
+export function makeRows(seed: string, hard: boolean, count: number): Sequence[] {
+  const r = createRng(`rows:v1:${seed}`);
+  const makers = hard ? PAPER_HARD : PAPER_EASY;
+  const seen = new Set<string>();
+  const out: Sequence[] = [];
+  while (out.length < count) {
+    const made = (makers[out.length % makers.length] as Maker)(r);
+    if (!made) continue;
+    const shown = made.terms.slice(0, SHOWN);
+    const next = made.terms[SHOWN] as number;
+    if (made.terms.some((v) => v <= 0 || v > MAX) || !unambiguous(shown, next)) continue;
+    if (seen.has(shown.join())) continue;
+    seen.add(shown.join());
+    out.push({ shown, next, rule: made.rule });
+  }
+  return shuffle(r, out);
 }

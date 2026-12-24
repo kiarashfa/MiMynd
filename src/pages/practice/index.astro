@@ -59,7 +59,14 @@ const vars = plan.map((cols, i) => `--c${i}: ${cols}`).join('; ');
 
 <Base title={t('practice.title')} description={t('practice.description')}>
   <main id="main" class="wrap page">
-    <h1 class="page-title">{t('practice.title')}</h1>
+    <div class="title-row">
+      <h1 class="page-title">{t('practice.title')}</h1>
+      <a class="print-link" href={href('worksheets/')} aria-label={t('paper.link')}>
+        <Icon name="printer" />
+        <span class="print-wide">{t('paper.link')}</span>
+        <span class="print-short">{t('paper.link.short')}</span>
+      </a>
+    </div>
     <p class="page-lede">{t('practice.lede')}</p>
 
     <div class="chips" role="group" aria-label={t('practice.filter')}>
@@ -101,21 +108,54 @@ const vars = plan.map((cols, i) => `--c${i}: ${cols}`).join('; ');
         ))}
       </ul>
     </div>
-
-    <a class="paper-link" href={href('worksheets/')}>
-      <span class="tile-icon">
-        <Icon name="printer" />
-      </span>
-      <span>
-        <strong>{t('paper.link')}</strong>
-        <span>{t('paper.link.detail')}</span>
-      </span>
-      <Icon name="arrow-right" class="ptile-go" />
-    </a>
   </main>
 </Base>
 
 <style>
+  /* The worksheets, at the end of the title row. The button is taller than the title and takes no
+     room for it, so nothing below it moves. */
+  .title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .print-link {
+    display: inline-flex;
+    min-height: 2.75rem;
+    flex: none;
+    align-items: center;
+    padding-inline: 1.125rem;
+    border-radius: var(--radius-control);
+    margin-block: -0.625rem -0.125rem;
+    background: var(--surface-2);
+    font-weight: 700;
+    gap: 0.5rem;
+    text-decoration: none;
+  }
+  .print-link:hover {
+    background: var(--tint);
+    color: var(--accent);
+  }
+  .print-link :global(.icon) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .print-wide {
+    display: none;
+  }
+  @media (min-width: 48rem) {
+    .print-link {
+      margin-block: -0.25rem;
+    }
+    .print-wide {
+      display: inline;
+    }
+    .print-short {
+      display: none;
+    }
+  }
+
   .chips {
     position: sticky;
     top: 4rem;
@@ -279,39 +319,10 @@ const vars = plan.map((cols, i) => `--c${i}: ${cols}`).join('; ');
     font-weight: 700;
     color: var(--muted);
   }
-  .ptile-go {
+  .ptile :global(.ptile-go) {
     width: 1.25rem;
     height: 1.25rem;
     color: var(--muted);
-  }
-
-  .paper-link {
-    display: grid;
-    align-items: center;
-    padding: 0.875rem 1rem;
-    border-radius: var(--radius-card);
-    margin-top: 1.5rem;
-    background: var(--surface);
-    box-shadow: var(--shadow-card);
-    column-gap: 1rem;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    text-decoration: none;
-  }
-  .paper-link:hover {
-    background: var(--surface-2);
-  }
-  .paper-link strong {
-    display: block;
-    font-weight: 800;
-  }
-  .paper-link strong + span {
-    color: var(--muted);
-    font-size: 0.9375rem;
-  }
-  @media (min-width: 48rem) {
-    .paper-link {
-      max-width: 30rem;
-    }
   }
 
   /* Rows: on a phone, and whenever one category is chosen. One surface with hairline dividers. */
@@ -361,7 +372,7 @@ const vars = plan.map((cols, i) => `--c${i}: ${cols}`).join('; ');
     grid-column: 2;
     grid-row: 2;
   }
-  .pgrid[data-filtered] .ptile-go {
+  .pgrid[data-filtered] :global(.ptile-go) {
     grid-column: 3;
     grid-row: 1 / span 2;
   }
@@ -412,7 +423,7 @@ const vars = plan.map((cols, i) => `--c${i}: ${cols}`).join('; ');
       grid-column: 2;
       grid-row: 2;
     }
-    .ptile-go {
+    .ptile :global(.ptile-go) {
       grid-column: 3;
       grid-row: 1 / span 2;
     }

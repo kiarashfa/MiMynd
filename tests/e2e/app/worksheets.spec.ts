@@ -77,7 +77,7 @@ test('options change the sheets, and every answer stands under its sheet number'
   await expect(page.getByText('5 pages, no answers.')).toBeVisible();
   expect(await answers(page)).toEqual({});
   expect(await printed(page)).toEqual(sheets);
-  await page.getByRole('button', { name: 'New problems' }).click();
+  await page.getByRole('button', { name: 'New sheets' }).click();
   expect((await printed(page))[0]?.number).not.toBe(sheets[0]?.number);
 });
 
