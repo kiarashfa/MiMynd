@@ -18,6 +18,10 @@ const heard = (page: Page) =>
 
 test('every theme plays every moment, audibly and without clipping', async ({ page }) => {
   await page.goto('practice/');
+  test.skip(
+    !(await page.evaluate(() => 'OfflineAudioContext' in window)),
+    'this build of the browser comes without sound (WebKit for Windows)',
+  );
   const results = await page.evaluate(async () => {
     const load = (path: string) => import(new URL(`__src__/${path}`, document.baseURI).href);
     const { buildTheme } = await load('lib/sound/engine.ts');

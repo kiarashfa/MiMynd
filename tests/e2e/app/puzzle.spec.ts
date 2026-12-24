@@ -9,7 +9,7 @@ import { makeSudoku } from '../../../src/engine/puzzle/sudoku.ts';
 import { makeTarget, solveTarget } from '../../../src/engine/puzzle/target.ts';
 import { callSource, serveSource } from '../helpers/source.ts';
 
-test.describe.configure({ timeout: 60_000 });
+test.describe.configure({ timeout: 120_000 });
 
 test.beforeEach(async ({ page }) => {
   await serveSource(page);

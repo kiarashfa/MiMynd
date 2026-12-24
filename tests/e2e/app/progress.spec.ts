@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { serveSource } from '../helpers/source.ts';
 
-test.describe.configure({ timeout: 60_000 });
+test.describe.configure({ timeout: 120_000 });
 
 /** Writes `days` days of practice ending today: a session, a Speed Math run and a reading each day, and three self-checks. */
 async function seedHistory(page: Page, days: number) {

@@ -2,9 +2,14 @@
 
 import { expect, test } from '@playwright/test';
 
-test('Learn lists six articles, opens one, and is in the footer', async ({ page }) => {
-  await page.goto('./');
-  await page.getByRole('navigation', { name: 'More' }).getByRole('link', { name: 'Learn' }).click();
+test('Learn lists six articles, opens one, and is in the footer', async ({ page, isMobile }) => {
+  await page.goto(isMobile ? 'learn/' : './');
+  // A phone has no footer; Learn is in the menu there.
+  if (!isMobile)
+    await page
+      .getByRole('navigation', { name: 'More' })
+      .getByRole('link', { name: 'Learn' })
+      .click();
   await expect(page.getByRole('heading', { level: 1, name: 'Learn' })).toBeVisible();
   const links = page.locator('main ul a');
   await expect(links).toHaveCount(6);
@@ -20,6 +25,7 @@ test('Learn lists six articles, opens one, and is in the footer', async ({ page 
 
 test('About credits keep the TMDB notice beside its logo, and the donation links carry their marks', async ({
   page,
+  isMobile,
 }) => {
   await page.goto('about/');
   const credits = page.locator('section', { has: page.locator('#credits') });
@@ -28,11 +34,15 @@ test('About credits keep the TMDB notice beside its logo, and the donation links
   const notice = credits.locator('.tmdb-row');
   await expect(notice).toContainText('not endorsed, certified, or otherwise approved by TMDB');
   await expect(notice.locator('img.tmdb-logo')).toBeVisible();
-  // The logo sits beside the notice, not above it.
+  // The logo sits beside the notice, not above it, where there is room for both.
   const logo = await notice.locator('img.tmdb-logo').boundingBox();
   const text = await notice.locator('p').boundingBox();
-  expect(logo && text && logo.x + logo.width <= text.x + 1).toBe(true);
-  expect(logo && text && logo.y < text.y + text.height && text.y < logo.y + logo.height).toBe(true);
+  if (!isMobile) {
+    expect(logo && text && logo.x + logo.width <= text.x + 1).toBe(true);
+    expect(logo && text && logo.y < text.y + text.height && text.y < logo.y + logo.height).toBe(
+      true,
+    );
+  }
 
   const paypal = page.getByRole('link', { name: 'Donate with PayPal' });
   await expect(paypal).toHaveAttribute('href', /paypal\.com\/donate/);

@@ -4,6 +4,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
+// The WebKit projects block it for the other specs (see playwright.config.ts).
+test.use({ serviceWorkers: 'allow' });
+
 test('the service worker precaches the app, which then loads offline', async ({
   page,
   context,

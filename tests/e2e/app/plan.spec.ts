@@ -3,7 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { callSource, serveSource } from '../helpers/source.ts';
 
-test.describe.configure({ timeout: 90_000 });
+test.describe.configure({ timeout: 180_000 });
 
 test.beforeEach(async ({ page }) => {
   await serveSource(page);

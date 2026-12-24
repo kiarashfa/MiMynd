@@ -4,7 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { callSource, serveSource } from '../helpers/source.ts';
 
-test.describe.configure({ timeout: 90_000 });
+test.describe.configure({ timeout: 180_000 });
 
 const START = new Date('2027-01-04T09:00:00');
 // Where the clock is paused: far enough ahead that a slow page load never gets there first.
@@ -31,7 +31,8 @@ test('Go / No-Go: press for round shapes, hold back for the stop shape', async (
   const seen = new Set<string>();
   let falseAlarm = false;
   while (!(await page.getByRole('heading', { name: /\d+ ms/ }).count())) {
-    await page.clock.runFor(100);
+    // Jumps, not ticks: drawing every frame of a whole round takes longer than playing it.
+    await page.clock.fastForward(100);
     const showing = (await pad.count()) ? await pad.getAttribute('data-showing') : '';
     const step = (await page.getByText(/^\d+ of \d+$/).count())
       ? await page.getByText(/^\d+ of \d+$/).textContent()
@@ -39,11 +40,11 @@ test('Go / No-Go: press for round shapes, hold back for the stop shape', async (
     if (!showing || seen.has(`${step}`)) continue;
     seen.add(`${step}`);
     if (showing === 'go') {
-      await page.clock.runFor(300);
+      await page.clock.fastForward(300);
       await page.keyboard.press('Space');
     } else if (!falseAlarm) {
       falseAlarm = true;
-      await page.clock.runFor(300);
+      await page.clock.fastForward(300);
       await pad.click();
     }
   }

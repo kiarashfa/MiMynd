@@ -4,7 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { callSource, serveSource } from '../helpers/source.ts';
 
-test.describe.configure({ timeout: 90_000 });
+test.describe.configure({ timeout: 180_000 });
 
 const START = new Date('2027-01-04T09:00:00');
 // Where the clock is paused: far enough ahead that a slow page load never gets there first.

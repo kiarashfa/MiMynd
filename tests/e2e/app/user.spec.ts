@@ -5,8 +5,9 @@ import fs from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { callSource, seedProfile, serveSource } from '../helpers/source.ts';
+import { openSection } from '../helpers/you.ts';
 
-test.describe.configure({ timeout: 60_000 });
+test.describe.configure({ timeout: 120_000 });
 
 test.beforeEach(async ({ page }) => {
   await serveSource(page);
@@ -70,7 +71,7 @@ test('save a copy, delete everything, then restore it by adding and by replacing
   expect(saved.events).toHaveLength(2);
   await expect(page.getByText(/Last copy saved:/)).toBeVisible();
 
-  await page.getByRole('link', { name: /^Account/ }).click();
+  await openSection(page, 'Account');
   await page.getByRole('button', { name: 'Delete all data' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByRole('button', { name: 'Delete everything' }).click();

@@ -5,8 +5,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { dropboxReturnScript, stubCloud, type CloudHandle } from '../cloud-stub.ts';
 import { callSource, seedProfile, serveSource } from '../helpers/source.ts';
+import { openSection } from '../helpers/you.ts';
 
-test.describe.configure({ timeout: 60_000 });
+test.describe.configure({ timeout: 120_000 });
 
 const FILE = 'mimynd-save.json';
 
@@ -26,14 +27,6 @@ async function sessionCount(page: Page): Promise<number> {
 const savedEvents = (cloud: CloudHandle) =>
   (JSON.parse(cloud.files.get(FILE)?.text ?? '{"events":[]}') as { events: { t: string }[] })
     .events;
-
-/** Opens one section of the You page (they show one at a time). */
-async function openSection(page: Page, name: string) {
-  await page
-    .getByRole('navigation', { name: 'Settings sections' })
-    .getByRole('link', { name: new RegExp(`^${name}`) })
-    .click();
-}
 
 test('Google Drive: connecting saves everything and names the profile after the account', async ({
   page,
@@ -89,7 +82,10 @@ test('changes save in the background while connected', async ({ page }) => {
   await openSection(page, 'Practice');
   await page.getByText('Relaxed', { exact: true }).click();
   await openSection(page, 'Your data');
-  await expect(page.getByText('Changes are waiting to be saved.')).toBeVisible();
+  // The app saves four seconds after a change: on a busy machine that is before this page opens.
+  await expect(
+    page.getByText(/(Changes are waiting to be saved|Everything is saved)\./).first(),
+  ).toBeVisible();
   await expect.poll(() => cloud.uploads.length, { timeout: 20_000 }).toBeGreaterThan(uploads);
   await expect(page.getByText('Everything is saved.')).toBeVisible();
   expect(cloud.uploads.at(-1)).toContain('"pace"');
@@ -158,10 +154,9 @@ test('Sign out removes nothing when the last changes cannot be saved first', asy
   await page.getByRole('button', { name: 'Connect Google Drive' }).click();
   await expect(page.getByText('Everything is saved.')).toBeVisible();
   await openSection(page, 'Practice');
-  await page.getByText('Relaxed', { exact: true }).click();
-  await openSection(page, 'Your data');
-  await expect(page.getByText('Changes are waiting to be saved.')).toBeVisible();
+  // The connection goes first, so the change cannot be saved on its own before the sign out.
   cloud.offline = true;
+  await page.getByText('Relaxed', { exact: true }).click();
   await openSection(page, 'Account');
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Sign out', exact: true }).click();

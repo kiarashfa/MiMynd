@@ -56,6 +56,8 @@ test('options change the sheets, and every answer stands under its sheet number'
   await chosen('Operations', 'divided by');
   await pick(page, 'Sheets', '10');
   await expect(page.locator('.print-page')).toHaveCount(11, { timeout: 1 });
+  // Safari does not move the focus to a radio button that is clicked.
+  await page.getByRole('radio', { name: '10', exact: true }).focus();
   await page.keyboard.press('ArrowLeft');
   await expect(page.locator('.print-page')).toHaveCount(6, { timeout: 1 });
   await chosen('Sheets', '5');
@@ -120,7 +122,10 @@ test('starts from your own mix, and nothing is recorded', async ({ page }) => {
 const PAPER = { A4: [190, 277], Letter: [195.9, 259.4] } as const;
 
 for (const paper of ['A4', 'Letter'] as const)
-  test(`one page for each sheet and nothing cut off, on ${paper}`, async ({ page }) => {
+  test(`one page for each sheet and nothing cut off, on ${paper}`, async ({
+    page,
+    browserName,
+  }) => {
     test.slow();
     await page.goto('worksheets/');
     await pick(page, 'Operations', '÷');
@@ -137,8 +142,11 @@ for (const paper of ['A4', 'Letter'] as const)
         await pick(page, 'Problems', problems);
         await pick(page, 'Large print', large);
         await pick(page, 'Sheets', sheets);
-        const pdf = (await page.pdf({ format: paper })).toString('latin1');
-        expect(pdf.match(/\/Type\s*\/Page\b/g), where).toHaveLength(Number(sheets) + 1);
+        // Only Chrome can write a PDF from a test.
+        if (browserName === 'chromium') {
+          const pdf = (await page.pdf({ format: paper })).toString('latin1');
+          expect(pdf.match(/\/Type\s*\/Page\b/g), where).toHaveLength(Number(sheets) + 1);
+        }
 
         // Laid out as on paper: everything stays inside its page and nothing touches.
         await page.emulateMedia({ media: 'print' });

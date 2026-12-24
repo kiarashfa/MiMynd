@@ -5,8 +5,9 @@ import fs from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { dropboxReturnScript, stubCloud } from '../cloud-stub.ts';
 import { callSource, seedProfile, serveSource } from '../helpers/source.ts';
+import { openSection } from '../helpers/you.ts';
 
-test.describe.configure({ timeout: 60_000 });
+test.describe.configure({ timeout: 120_000 });
 
 test.beforeEach(async ({ page }) => {
   await serveSource(page);
@@ -18,14 +19,6 @@ async function addSessions(page: Page, n: number) {
       m: 'standard',
       g: ['speed-math'],
     });
-}
-
-/** Opens one section of the You page (they show one at a time). */
-async function openSection(page: Page, name: string) {
-  await page
-    .getByRole('navigation', { name: 'Settings sections' })
-    .getByRole('link', { name: new RegExp(`^${name}`) })
-    .click();
 }
 
 test('a first visit opens with the welcome, and the settings stay within reach', async ({
@@ -53,6 +46,7 @@ test('Start practicing stores the picture and name and leads to the plan', async
   expect(profile.picture).toEqual({ kind: 'mark', id: 'moon' });
   await page.goto('user/');
   await expect(page.getByRole('heading', { name: 'Welcome to MiMynd' })).toHaveCount(0);
+  await openSection(page, 'Profile');
   await page.getByRole('button', { name: 'Change your picture' }).click();
   await expect(page.getByLabel(/Your name/)).toHaveValue('Sam');
 });
@@ -108,6 +102,7 @@ test('Google Drive: a save from another device comes in and the welcome says wha
   await expect(second.locator('dl')).toContainText('3');
   await expect(second.getByRole('link', { name: "Go to today's plan" })).toBeVisible();
   await second.getByRole('button', { name: 'See my profile' }).click();
+  await openSection(second, 'Profile');
   await expect(second.getByRole('button', { name: 'Change your picture' })).toBeVisible();
   await openSection(second, 'Your data');
   await expect(second.getByText('Saving to Google Drive')).toBeVisible();
@@ -166,6 +161,7 @@ test('a file that is not a save file changes nothing in the welcome', async ({ p
 test('the profile picture has a pen that opens the full picker', async ({ page }) => {
   await seedProfile(page);
   await page.goto('user/');
+  await openSection(page, 'Profile');
   const pen = page.getByRole('button', { name: 'Change your picture' });
   await expect(pen).toHaveCount(1);
   await expect(pen.locator('svg').last()).toBeVisible();

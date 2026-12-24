@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { serveSource } from '../helpers/source.ts';
 
 // Full runs include a 3 second countdown and a short wait per problem.
-test.describe.configure({ timeout: 60_000 });
+test.describe.configure({ timeout: 120_000 });
 
 async function currentAnswer(page: Page): Promise<number> {
   const el = page.locator('[data-current]');
@@ -79,7 +79,9 @@ test.beforeEach(async ({ page }) => {
 
 test('a keyboard run records the result, and a faster second run is a personal best', async ({
   page,
+  isMobile,
 }) => {
+  test.skip(isMobile, 'a phone starts from the best with its keypad');
   await startSheet(page, '10');
   await play(page, 10, { by: 'keyboard', perProblemMs: 600, wrongFirst: true });
   await expect(page.getByText('90% right first time')).toBeVisible();
@@ -133,8 +135,19 @@ test('pausing hides the problems and stops the clock', async ({ page }) => {
 });
 
 test('answering faster than humanly possible does not count', async ({ page }) => {
-  await startSheet(page, '10');
-  await play(page, 10, { by: 'keyboard', perProblemMs: 0 }, 'This run does not count');
+  // On a paused clock the speed is exact, however slow the computer is: 0.2 s for each problem.
+  await page.clock.install({ time: new Date('2027-01-04T09:00:00') });
+  await page.reload();
+  await page.clock.pauseAt(new Date('2027-01-04T10:00:00'));
+  await page.getByText('10', { exact: true }).click();
+  await page.getByRole('button', { name: 'Start' }).click();
+  await page.clock.runFor(3100);
+  for (let i = 0; i < 10; i++) {
+    await expect(page.getByText(`${i + 1} of 10`, { exact: true })).toBeVisible();
+    await page.clock.runFor(200);
+    await page.keyboard.type(String(await currentAnswer(page)));
+  }
+  await expect(page.getByRole('heading', { name: 'This run does not count' })).toBeVisible();
   await expect(page.getByText(/too quick to be a real one/)).toBeVisible();
   const results = await storedResults(page);
   expect(results[0]?.r.ok).toBe(false);

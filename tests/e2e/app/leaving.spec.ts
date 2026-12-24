@@ -8,6 +8,17 @@ test.beforeEach(async ({ page }) => {
   await serveSource(page);
 });
 
+/** Moves the clock on at once: ticking through every frame is slower than real time in WebKit. */
+async function jump(page: Page, ms: number) {
+  await page.clock.fastForward(ms);
+  await page.clock.runFor(300);
+}
+/** Lets a route play to its end: its steps follow one another, so the clock jumps from step to step. */
+async function playOut(page: Page) {
+  for (let i = 0; i < 24; i++) await page.clock.fastForward(1000);
+  await page.clock.runFor(100);
+}
+
 const stored = (page: Page, game: string) =>
   callSource<{ r: { ok: boolean } }[]>(page, 'data/results.ts', 'listResults', game);
 
@@ -19,7 +30,7 @@ test('the X asks first, holds the clock, and leaves without saving', async ({ pa
   const ask = page.getByRole('dialog', { name: 'Leave this exercise?' });
   await expect(ask).toBeVisible();
   // Longer than the whole study time: nothing moves on behind the question.
-  await page.clock.runFor(60_000);
+  await jump(page, 60_000);
   await ask.getByRole('button', { name: 'Keep going' }).click();
   await expect(page.locator('[data-words] li')).toHaveCount(10);
 
@@ -58,7 +69,7 @@ test('Done stays locked until the passage could have been read', async ({ page }
     page.getByText('Done unlocks once the passage could have been read aloud.'),
   ).toBeVisible();
   expect(await stored(page, 'read-aloud')).toHaveLength(0);
-  await page.clock.runFor(200_000);
+  await jump(page, 200_000);
   await expect(done).not.toHaveAttribute('aria-disabled', 'true');
 });
 
@@ -66,7 +77,7 @@ test('"Do not count this run" removes it, and Undo brings it back', async ({ pag
   await page.clock.install();
   await page.goto('games/read-aloud/');
   await page.getByRole('button', { name: 'Show the passage' }).click();
-  await page.clock.runFor(200_000);
+  await jump(page, 200_000);
   await page.getByRole('button', { name: 'Done' }).click();
   await expect(page.getByRole('link', { name: 'All exercises' })).toBeVisible();
   await expect.poll(async () => (await stored(page, 'read-aloud')).length).toBe(1);
@@ -93,14 +104,14 @@ test('a puzzle left half done comes back as it was, for every kind', async ({ pa
     kinds.add(kind.split(' · ')[0] as string);
     await page.getByRole('button', { name: 'Hint' }).click();
     // The route plays on its own clock; let it finish before comparing.
-    await page.clock.runFor(30_000);
+    await playOut(page);
     const board = page.locator('.ex-board');
     const before = await board.innerText();
     await page.getByRole('button', { name: 'Leave this exercise' }).click();
     await page.getByRole('button', { name: 'Leave', exact: true }).click();
     await page.reload();
     await page.getByRole('button', { name: 'Continue the puzzle' }).click();
-    await page.clock.runFor(30_000);
+    await playOut(page);
     // A resumed route has to be shown again, and that is one of its three showings.
     if (before.includes('Route shown 1 of 3'))
       await expect(board).toContainText('Route shown 2 of 3');
