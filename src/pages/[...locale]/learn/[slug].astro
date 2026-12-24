@@ -1,0 +1,255 @@
+---
+import { render } from 'astro:content';
+import '../../../styles/learn.css';
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
+import { localePath, localePaths } from '../../../i18n/config.ts';
+import { useT } from '../../../i18n/server.ts';
+import { loadArticles } from '../../../lib/learn.ts';
+
+export async function getStaticPaths() {
+  const pages = await Promise.all(
+    localePaths().map(async ({ params, props: { locale } }) => {
+      const articles = await loadArticles(locale);
+      return articles.map((current) => ({
+        params: { ...params, slug: current.id },
+        props: { locale, articles, current },
+      }));
+    }),
+  );
+  return pages.flat();
+}
+
+const { locale, articles, current } = Astro.props;
+const { Content } = await render(current.entry);
+const t = useT(locale);
+const next = articles[current.number];
+const href = (id = '') =>
+  localePath(locale, `learn/${id ? `${id}/` : ''}`, import.meta.env.BASE_URL);
+---
+
+<Base locale={locale} title={current.title} description={current.description}>
+  <main id="main" class="wrap page">
+    <div class="lsplit">
+      <nav class="lmenu" aria-label={t('learn.title')}>
+        <a class="lmenu-all" href={href()}>
+          <Icon name="chevron-left" />
+          {t('learn.back')}
+        </a>
+        {articles.map((a) => (
+          <a
+            class="litem"
+            href={href(a.id)}
+            aria-current={a.id === current.id ? 'page' : undefined}
+            style={`view-transition-name: ${a.card}`}
+          >
+            <span class="tile-icon">
+              <Icon name={a.icon} />
+            </span>
+            <span class="litem-text">
+              <strong>{a.title}</strong>
+              <small>{t('learn.minRead', { count: a.minutes })}</small>
+            </span>
+          </a>
+        ))}
+      </nav>
+
+      <article class="lpane">
+        <div class="lpane-in">
+          <a class="lback" href={href()}>
+            <Icon name="chevron-left" />
+            {t('learn.back')}
+          </a>
+          <p class="lmeta">
+            {t('learn.articleOf', { n: current.number, total: articles.length })} ·{' '}
+            {t('learn.minRead', { count: current.minutes })}
+          </p>
+          <h1 class="ltitle" style={`view-transition-name: title-${current.id}`}>
+            {current.title}
+          </h1>
+          <p class="llede">{current.description}</p>
+          <div class="prose">
+            <Content />
+          </div>
+          {next && (
+            <a class="lnext" href={href(next.id)}>
+              <span>
+                <small>{t('learn.next')}</small>
+                <strong>{next.title}</strong>
+              </span>
+              <Icon name="arrow-right" />
+            </a>
+          )}
+        </div>
+      </article>
+    </div>
+  </main>
+</Base>
+
+<style>
+  /* The article list beside the open article, like the You page. Under 64rem the list is hidden
+     and a back link takes its place (a phone gets a plain page). */
+  .lsplit {
+    display: block;
+  }
+  .lmenu {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    .lsplit {
+      display: grid;
+      grid-template-columns: 19rem minmax(0, 1fr);
+      column-gap: 2rem;
+      align-items: start;
+    }
+    .lmenu {
+      position: sticky;
+      top: 6.5rem;
+      display: grid;
+      gap: 0.25rem;
+    }
+  }
+  .lmenu-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 3rem;
+    padding-inline: 0.5rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .lmenu-all:hover {
+    color: var(--ink);
+  }
+  .lmenu-all :global(.icon) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .litem {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 1.125rem;
+    text-decoration: none;
+  }
+  .litem:hover {
+    background: var(--surface-2);
+  }
+  .litem[aria-current='page'] {
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+  .litem[aria-current='page'] strong {
+    color: var(--accent);
+  }
+  .litem strong {
+    display: block;
+    font-size: 1rem;
+    line-height: 1.3;
+    font-weight: 800;
+  }
+  .litem small {
+    display: block;
+    margin-top: 0.125rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  /* The open article: plain on a phone, one surface from 48rem. */
+  .lpane-in {
+    max-width: 42rem;
+    margin-inline: auto;
+  }
+  @media (min-width: 48rem) {
+    .lpane {
+      padding: 2.5rem 3rem 3rem;
+      border-radius: var(--radius-card);
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
+    }
+  }
+  @media (min-width: 64rem) {
+    .lpane {
+      padding: 3rem 4rem 3.5rem;
+    }
+  }
+  .lback {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 3rem;
+    margin-inline-start: -0.25rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .lback :global(.icon) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  @media (min-width: 64rem) {
+    .lback {
+      display: none;
+    }
+  }
+  .lmeta {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .ltitle {
+    margin-top: 0.25rem;
+    font-size: 1.75rem;
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
+  @media (min-width: 48rem) {
+    .ltitle {
+      font-size: 2.25rem;
+    }
+  }
+  .llede {
+    margin-top: 0.875rem;
+    font-size: 1.1875rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .lnext {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    padding: 1rem 1.25rem;
+    border-radius: 1.25rem;
+    background: var(--surface-2);
+    text-decoration: none;
+  }
+  @media (max-width: 47.99rem) {
+    .lnext {
+      background: var(--surface);
+    }
+  }
+  .lnext:hover {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  .lnext small {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .lnext strong {
+    display: block;
+    font-size: 1.125rem;
+    font-weight: 800;
+  }
+  .lnext :global(.icon) {
+    color: var(--accent);
+  }
+</style>

@@ -107,7 +107,7 @@ export function readingSheets(
   );
   for (const first of numbers.slice(0, pool.length)) {
     for (let number = first; ; number = after(number)) {
-      const p = pickPassage(pool, 'en', length, [], `paper:${number}`);
+      const p = pickPassage(pool, pool[0]!.lang, length, [], `paper:${number}`);
       if (!p) return out;
       if (out.some((s) => s.number === number || s.items[0] === p)) continue;
       out.push({ number, items: [p] });

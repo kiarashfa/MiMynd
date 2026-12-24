@@ -1,6 +1,7 @@
 // Daily plan sessions and self-checks in the event log.
 
 import { appendEvent, listEvents, type LogEvent } from './events.ts';
+import type { InLanguage } from './language.ts';
 
 export type SessionMode = 'standard' | 'quick';
 
@@ -14,7 +15,7 @@ export interface SessionPayload {
  * A self-check: counting time (c), Stroop matching and mixed list times (sm, sx), words recalled
  * (r) of the list shown (rl). A part that was skipped is left out.
  */
-export interface SelfCheckPayload {
+export interface SelfCheckPayload extends InLanguage {
   c?: number;
   sm?: number;
   sx?: number;

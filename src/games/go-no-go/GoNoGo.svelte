@@ -31,7 +31,7 @@
   import Result from '../frame/Result.svelte';
   import Run from '../frame/Run.svelte';
   import Setup from '../frame/Setup.svelte';
-  import { useT } from '../../i18n/index.ts';
+  import { formatLocale, num, useT } from '../../i18n/index.ts';
 
   interface Props {
     /** `plan`: one round inside the daily plan, then `onDone`. `quick` makes the round shorter. */
@@ -42,7 +42,7 @@
   let { mode = 'free', quick = false, onDone }: Props = $props();
 
   const t = useT();
-  const locale = document.documentElement.lang || 'en';
+  const locale = formatLocale();
   const percent = new Intl.NumberFormat(locale, { style: 'percent' });
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
 
@@ -58,14 +58,14 @@
         key: 'shapes',
         label: t('opt.shapes'),
         auto: TRIALS,
-        choices: [24, 40, 60].map((n) => ({ value: n, label: String(n) })),
+        choices: [24, 40, 60].map((n) => ({ value: n, label: num(n) })),
         say: (v) => t('opt.shapes.say', { n: String(v) }),
       },
       {
         key: 'stops',
         label: t('opt.stops'),
         auto: STOP_SHARE * 100,
-        choices: [10, 25, 40].map((n) => ({ value: n, label: `${n}%` })),
+        choices: [10, 25, 40].map((n) => ({ value: n, label: percent.format(n / 100) })),
         say: (v) => t('opt.stops.say', { n: String(v) }),
       },
     ],

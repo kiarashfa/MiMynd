@@ -9,7 +9,9 @@
   import { activeNow } from '../../lib/active-clock.ts';
   import { discardable, type Discard } from '../../data/discard.ts';
   import { onMount, tick } from 'svelte';
-  import { words as wordPool } from '../../content/words/en.ts';
+  import { loadWords } from '../../content/bank.ts';
+  import { langOf, langTag } from '../../data/language.ts';
+  import type { Locale } from '../../i18n/config.ts';
   import { requestPersistence } from '../../data/persist.ts';
   import {
     listResults,
@@ -19,7 +21,7 @@
   } from '../../data/results.ts';
   import { readSettings } from '../../data/settings.ts';
   import { recallCounts } from '../../engine/counts.ts';
-  import { formatClock, type Pace } from '../../engine/math/scoring.ts';
+  import { type Pace } from '../../engine/math/scoring.ts';
   import { addWords, pickWords, scoreRecall } from '../../engine/recall.ts';
   import { newSeed } from '../../engine/rng.ts';
   import { SIZES, studyMs, suggestedSize, type ListSize } from '../../engine/wordlist.ts';
@@ -27,7 +29,7 @@
   import Result from '../frame/Result.svelte';
   import Run from '../frame/Run.svelte';
   import Setup from '../frame/Setup.svelte';
-  import { useT } from '../../i18n/index.ts';
+  import { clock, num, useT } from '../../i18n/index.ts';
 
   interface Props {
     /** `plan`: one list inside the daily plan, then `onDone`. `quick` uses the shortest list. */
@@ -89,7 +91,10 @@
   const missed = $derived(list.filter((w) => !found.includes(w)));
 
   onMount(() => {
-    void listResults('word-list').then((r) => (history = r));
+    // Lists are compared only with lists in the same language.
+    void Promise.all([listResults('word-list'), bank]).then(
+      ([r, b]) => (history = r.filter((h) => langOf(h.r.c) === b.lang)),
+    );
     void readSettings().then((s) => (pace = s.pace));
     return () => cancelAnimationFrame(frame);
   });
@@ -109,7 +114,10 @@
     };
   });
 
-  const listFor = (n: number, s: string) => pickWords(wordPool, n, `words:${s}`);
+  const bank = loadWords();
+  /** The language of the words, once a list was made. */
+  let lang: Locale = 'en';
+  const listFor = (words: string[], n: number, s: string) => pickWords(words, n, `words:${s}`);
 
   function bestAt(n: number) {
     const values = history.filter((h) => h.r.ok && h.r.c.n === n && h.r.pace === pace);
@@ -119,18 +127,20 @@
   async function start() {
     // A list is rebuilt from its seed alone, so the seed with the least overlap with the last
     // list is kept rather than steering the pick itself.
+    const { lang: own, texts: words } = await bank;
+    lang = own;
     const last = history.at(-1);
-    const avoid = new Set(last ? listFor(last.r.c.n, last.r.c.s) : []);
+    const avoid = new Set(last ? listFor(words, last.r.c.n, last.r.c.s) : []);
     let overlap = Infinity;
     for (let i = 0; i < 24 && overlap > 0; i++) {
       const candidate = newSeed();
-      const shared = listFor(size, candidate).filter((w) => avoid.has(w)).length;
+      const shared = listFor(words, size, candidate).filter((w) => avoid.has(w)).length;
       if (shared < overlap) {
         overlap = shared;
         seed = candidate;
       }
     }
-    list = listFor(size, seed);
+    list = listFor(words, size, seed);
     entries = [];
     entry = '';
     phase = 'study';
@@ -145,6 +155,7 @@
       }
       frame = requestAnimationFrame(loop);
     };
+    cancelAnimationFrame(frame);
     loop();
     await tick();
     heading?.focus({ preventScroll: true });
@@ -190,7 +201,12 @@
     discard = undefined;
     const result: WordListResult = {
       g: 'word-list',
-      c: { n: list.length, s: seed, ...(practice !== undefined ? { cu: 1 as const } : {}) },
+      c: {
+        n: list.length,
+        s: seed,
+        ...langTag(lang),
+        ...(practice !== undefined ? { cu: 1 as const } : {}),
+      },
       m: { f: found.length, x: score.extra.length },
       pace,
       ok,
@@ -244,7 +260,7 @@
                 class="sr-only"
               />
               <span
-                >{n}{#if n === suggested}<span class="sr-only">, {t('words.suggested')}</span
+                >{num(n)}{#if n === suggested}<span class="sr-only">, {t('words.suggested')}</span
                   >{/if}</span
               >
             </label>
@@ -256,7 +272,7 @@
     <dl class="ex-facts">
       <div>
         <dt>{t('words.studyTime')}</dt>
-        <dd>{formatClock(studyTime())}</dd>
+        <dd>{clock(studyTime())}</dd>
       </div>
       <div data-best hidden={custom.changed}>
         <dt>{t('speed.best')}</dt>
@@ -269,7 +285,7 @@
     icon="word-list"
     title={t('game.wordList')}
     tone="memory"
-    clock={pace === 'standard' ? formatClock(left + 999) : undefined}
+    clock={pace === 'standard' ? clock(left + 999) : undefined}
     layout="center"
     onquit={stop}
   >

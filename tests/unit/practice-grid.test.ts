@@ -44,7 +44,7 @@ test('a new exercise does not break the layout', () => {
 });
 
 test('the page has one container query per band, in order', () => {
-  const page = fs.readFileSync('src/pages/practice/index.astro', 'utf8');
+  const page = fs.readFileSync('src/pages/[...locale]/practice/index.astro', 'utf8');
   const bands = [...page.matchAll(/@container practice \(min-width: ([\d.]+)rem\)/g)].map((m) =>
     Number(m[1]),
   );
@@ -69,7 +69,7 @@ test('the Learn index uses larger tiles with the same rule', () => {
 });
 
 test('the Learn page has one container query per band, in order', () => {
-  const page = fs.readFileSync('src/pages/learn/index.astro', 'utf8');
+  const page = fs.readFileSync('src/pages/[...locale]/learn/index.astro', 'utf8');
   const bands = [...page.matchAll(/@container learn \(min-width: ([\d.]+)rem\)/g)].map((m) =>
     Number(m[1]),
   );

@@ -4,7 +4,9 @@
   import { activeNow } from '../../lib/active-clock.ts';
   import { discardable, type Discard } from '../../data/discard.ts';
   import { onMount, tick } from 'svelte';
-  import { books, passages } from '../../content/passages/en.ts';
+  import { loadPassages } from '../../content/bank.ts';
+  import { langOf, langTag } from '../../data/language.ts';
+  import type { Locale } from '../../i18n/config.ts';
   import { requestPersistence } from '../../data/persist.ts';
   import {
     listResults,
@@ -13,7 +15,6 @@
     type StoredResult,
   } from '../../data/results.ts';
   import { DEFAULTS, readSettings, saveSetting } from '../../data/settings.ts';
-  import { formatClock } from '../../engine/math/scoring.ts';
   import {
     countWords,
     MAX_WPM,
@@ -28,7 +29,7 @@
   import Run from '../frame/Run.svelte';
   import Setup from '../frame/Setup.svelte';
   import PaperRow from '../worksheets/PaperRow.svelte';
-  import { useT, type MessageKey } from '../../i18n/index.ts';
+  import { clock, formatLocale, type MessageKey, num, useT } from '../../i18n/index.ts';
   import { bestWpm, readIds, readInsight, type ReadInsight, type ReadKind } from './history.ts';
 
   interface Props {
@@ -42,7 +43,7 @@
   const t = useT();
   const SIZES = ['1.125rem', '1.375rem', '1.625rem', '1.875rem'];
   const MIN_WORDS = 10;
-  const whole = new Intl.NumberFormat(document.documentElement.lang || 'en', {
+  const whole = new Intl.NumberFormat(formatLocale(), {
     maximumFractionDigits: 0,
   });
 
@@ -60,7 +61,7 @@
         auto: 'any',
         choices: [
           { value: 'any', label: t('opt.any') },
-          ...[1, 2, 3].map((n) => ({ value: n, label: String(n) })),
+          ...[1, 2, 3].map((n) => ({ value: n, label: num(n) })),
         ],
         say: (v) => t('opt.difficulty.say', { n: String(v) }),
       },
@@ -95,6 +96,10 @@
   let segmentStart = 0;
   let frame = 0;
 
+  const bank = loadPassages();
+  /** The language of the passages, once one was picked. */
+  let lang: Locale = 'en';
+
   // Pasted text stays on this device, so a reload does not lose it.
   const OWN_KEY = 'mimynd:own-text';
   function keepOwnText() {
@@ -117,7 +122,10 @@
     } catch {
       // No storage: start empty.
     }
-    void listResults('read-aloud').then((r) => (history = r));
+    // Readings are compared only with readings in the same language.
+    void Promise.all([listResults('read-aloud'), bank]).then(
+      ([r, b]) => (history = r.filter((h) => langOf(h.r.c) === b.lang)),
+    );
     void readSettings().then((s) => (size = s.readSize));
     const onVisibility = () => {
       if (phase !== 'reading') return;
@@ -169,13 +177,18 @@
   async function start() {
     // Your own text has no difficulty to choose.
     practice = choice !== 'own' && custom.changed ? custom.summary : undefined;
+    const {
+      lang: own,
+      texts: { books, passages },
+    } = await bank;
+    lang = own;
     if (choice === 'own') {
       if (ownWords < MIN_WORDS) return;
       text = { id: 'own', title: t('read.own.title'), body: ownText.trim(), len: 'own' };
     } else {
       const seed = `${localDate(new Date())}:${history.length}`;
       const level = custom.value<number>('difficulty') as 1 | 2 | 3 | undefined;
-      const p = pickPassage(passages, 'en', choice, readIds(history), seed, level);
+      const p = pickPassage(passages, lang, choice, readIds(history), seed, level);
       if (!p) return;
       const book = books[p.book];
       text = {
@@ -189,6 +202,7 @@
     phase = 'reading';
     activeMs = 0;
     segmentStart = activeNow();
+    cancelAnimationFrame(frame);
     loop();
     await tick();
     heading?.focus({ preventScroll: true });
@@ -224,6 +238,7 @@
         p: text.id,
         w: words,
         len: text.len,
+        ...langTag(lang),
         ...(practice !== undefined ? { cu: 1 as const } : {}),
       },
       m: { ms, wpm },
@@ -317,7 +332,7 @@
   <Run
     icon="read-aloud"
     title={t('game.readAloud')}
-    clock={formatClock(elapsed)}
+    clock={clock(elapsed)}
     layout="center"
     silent
     fill
@@ -373,7 +388,7 @@
         <span class="ex-biglabel block">{t('read.wpm.long')}</span>
       </h2>
       <p class="ex-detail">
-        {t('read.detail', { words: r.words, time: formatClock(r.ms) })}
+        {t('read.detail', { words: r.words, time: clock(r.ms) })}
       </p>
       {#if r.best}<BestChip />{/if}
     {/snippet}

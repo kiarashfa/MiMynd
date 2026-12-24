@@ -17,7 +17,7 @@
   } from '../../data/results.ts';
   import { readSettings } from '../../data/settings.ts';
   import { recallCounts } from '../../engine/counts.ts';
-  import { formatClock, type Pace } from '../../engine/math/scoring.ts';
+  import { type Pace } from '../../engine/math/scoring.ts';
   import {
     buildPictureRound,
     canLeaveOutLookAlikes,
@@ -34,7 +34,7 @@
   import Quit from '../frame/Quit.svelte';
   import Run from '../frame/Run.svelte';
   import Setup from '../frame/Setup.svelte';
-  import { useT, type MessageKey } from '../../i18n/index.ts';
+  import { clock, type MessageKey, num, useT } from '../../i18n/index.ts';
 
   interface Props {
     /** `plan`: one round inside the daily plan, then `onDone`. `quick` keeps to the first level. */
@@ -78,7 +78,7 @@
           key: 'count',
           label: t('opt.count'),
           auto: autoLevel().k,
-          choices: [4, 6, 8].map((n) => ({ value: n, label: String(n) })),
+          choices: [4, 6, 8].map((n) => ({ value: n, label: num(n) })),
           say: (v) => t('opt.count.say', { n: String(v) }),
         },
         {
@@ -352,7 +352,7 @@
     icon="picture-recall"
     title={t('game.pictureRecall')}
     tone="memory"
-    clock={pace === 'standard' ? formatClock(left + 999) : undefined}
+    clock={pace === 'standard' ? clock(left + 999) : undefined}
     layout="center"
     onquit={stop}
   >

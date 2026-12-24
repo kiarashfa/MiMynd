@@ -2,14 +2,11 @@
   // The quiet row on a start screen that leads to the exercise's worksheets.
   import Icon from '../../components/Icon.svelte';
   import type { PaperId } from '../../engine/paper.ts';
-  import { localePath } from '../../i18n/config.ts';
-  import { useT } from '../../i18n/index.ts';
+  import { pageHref, useT } from '../../i18n/index.ts';
 
   let { exercise }: { exercise: PaperId } = $props();
   const t = useT();
-  const href = $derived(
-    `${localePath('en', 'worksheets/', import.meta.env.BASE_URL)}?exercise=${exercise}`,
-  );
+  const href = $derived(`${pageHref('worksheets/')}?exercise=${exercise}`);
 </script>
 
 <a class="ex-customize paper-row" {href}>

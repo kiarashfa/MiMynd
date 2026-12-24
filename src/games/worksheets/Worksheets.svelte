@@ -27,9 +27,9 @@
     type PaperId,
   } from '../../engine/paper.ts';
   import type { Size } from '../../engine/puzzle/sudoku.ts';
+  import { loadPassages, type PassageBank } from '../../content/bank.ts';
   import type { Passage, PassageLength } from '../../engine/reading.ts';
-  import { localePath } from '../../i18n/config.ts';
-  import { useT, type MessageKey } from '../../i18n/index.ts';
+  import { type MessageKey, num, pageHref, useT } from '../../i18n/index.ts';
   import { levelFor } from '../speed-math/history.ts';
   import PaperLeaf from './PaperLeaf.svelte';
   import type { Print } from './print.ts';
@@ -39,7 +39,7 @@
   // A start screen links here with its exercise; the way back leads there again.
   const asked = PAPER_IDS.find((id) => id === new URLSearchParams(location.search).get('exercise'));
   const home = asked ? HOME[asked] : { path: 'practice/', name: 'practice.title' as const };
-  const back = localePath('en', home.path, import.meta.env.BASE_URL);
+  const back = pageHref(home.path);
   const SIGN: Record<Op, string> = { '+': '+', '-': '−', x: '×', '/': '÷' };
   const NAME: Record<Op, 'plus' | 'minus' | 'times' | 'divided'> = {
     '+': 'plus',
@@ -75,11 +75,9 @@
   let touched = false;
 
   // The passages are a large file, so they only load when Read Aloud is chosen.
-  type Bank = typeof import('../../content/passages/en.ts');
-  let bank = $state.raw<Bank>();
+  let bank = $state.raw<PassageBank>();
   $effect(() => {
-    if (id === 'read-aloud' && !bank)
-      void import('../../content/passages/en.ts').then((m) => (bank = m));
+    if (id === 'read-aloud' && !bank) void loadPassages().then(({ texts }) => (bank = texts));
   });
 
   const noTeens = $derived(!teensMatter(options.ops));
@@ -236,7 +234,7 @@
       {@render choice(
         'radio',
         'ws-sheets',
-        String(n),
+        num(n),
         n === options.sheets,
         () => (options.sheets = n),
       )}
@@ -296,7 +294,7 @@
             {@render choice(
               'radio',
               'ws-problems',
-              String(n),
+              num(n),
               on,
               () => (options.problems = n),
               undefined,
@@ -371,7 +369,7 @@
             {@render choice(
               'radio',
               'ws-difficulty',
-              d ? String(d) : t('opt.any'),
+              d ? num(d) : t('opt.any'),
               d === difficulty,
               () => (difficulty = d),
             )}

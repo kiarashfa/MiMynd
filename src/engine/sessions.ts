@@ -41,6 +41,9 @@ export function checkDue(sessionTimes: readonly number[], checkTimes: readonly n
 }
 
 /** The first day of the week for a locale: from Intl when the browser knows it, else Monday. */
+/** For browsers that do not say: languages whose week does not start on Monday. */
+const WEEK_START: Record<string, Weekday> = { fa: 6 };
+
 export function localeWeekStart(locale: string): Weekday {
   try {
     const info = new Intl.Locale(locale) as Intl.Locale & {
@@ -50,7 +53,7 @@ export function localeWeekStart(locale: string): Weekday {
     const first = info.getWeekInfo?.().firstDay ?? info.weekInfo?.firstDay;
     if (first) return (first % 7) as Weekday;
   } catch {
-    // Fall through to Monday.
+    // Fall through to what is known here.
   }
-  return 1;
+  return WEEK_START[locale.split('-')[0] ?? ''] ?? 1;
 }

@@ -20,7 +20,6 @@
     type Problem,
   } from '../../engine/math/problems.ts';
   import {
-    formatClock,
     medalFor,
     summarizeRun,
     targetsFor,
@@ -33,7 +32,14 @@
   } from '../../engine/math/scoring.ts';
   import { newSeed } from '../../engine/rng.ts';
   import { readSettings } from '../../data/settings.ts';
-  import { useT, type MessageKey } from '../../i18n/index.ts';
+  import {
+    clock,
+    formatLocale,
+    latinDigits,
+    type MessageKey,
+    num,
+    useT,
+  } from '../../i18n/index.ts';
   import BestChip from '../frame/BestChip.svelte';
   import Countdown from '../frame/Countdown.svelte';
   import Paused from '../frame/Paused.svelte';
@@ -59,7 +65,7 @@
   let { mode = 'free', planCount = 20, onDone }: Props = $props();
 
   const t = useT();
-  const locale = document.documentElement.lang || 'en';
+  const locale = formatLocale();
   const decimal = new Intl.NumberFormat(locale, {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
@@ -390,7 +396,7 @@
     }
     const next = levelFor(history);
     levelChange = next > runLevel ? 'up' : next < runLevel ? 'down' : null;
-    announce = `${medalText(medal)}. ${formatClock(run.activeMs)}.`;
+    announce = `${medalText(medal)}. ${clock(run.activeMs)}.`;
     await tick();
     resultHeading?.focus({ preventScroll: true });
   }
@@ -410,9 +416,10 @@
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (phase !== 'running') return;
     const onButton = (event.target as HTMLElement | null)?.closest('button');
-    if (/^\d$/.test(event.key)) {
+    const key = latinDigits(event.key);
+    if (/^\d$/.test(key)) {
       event.preventDefault();
-      press(event.key, 'keyboard');
+      press(key, 'keyboard');
     } else if (event.key === 'Backspace') {
       event.preventDefault();
       press('back', 'keyboard');
@@ -457,7 +464,7 @@
           {#each LENGTHS as n (n)}
             <label class="choice">
               <input type="radio" name="sm-length" value={n} bind:group={count} class="sr-only" />
-              <span>{n}</span>
+              <span>{num(n)}</span>
             </label>
           {/each}
         </div>
@@ -472,12 +479,12 @@
         </div>
         <div data-best>
           <dt>{t('speed.best')}</dt>
-          <dd>{best === undefined ? t('speed.none') : formatClock(best)}</dd>
+          <dd>{best === undefined ? t('speed.none') : clock(best)}</dd>
         </div>
         {#if goal !== undefined && best !== undefined && goal > best}
           <div data-best>
             <dt>{t('speed.goal')}</dt>
-            <dd>{formatClock(goal)}</dd>
+            <dd>{clock(goal)}</dd>
           </div>
         {/if}
       </dl>
@@ -494,7 +501,7 @@
   <Run
     icon="speed-math"
     title={t('game.speedMath')}
-    clock={pace === 'standard' ? formatClock(elapsed) : undefined}
+    clock={pace === 'standard' ? clock(elapsed) : undefined}
     count={t('speed.progress', { n: Math.min(index + 1, sheet.length), total: sheet.length })}
     progress={index / sheet.length}
     onpause={phase === 'running' ? pause : resume}
@@ -519,8 +526,8 @@
               class:later={i > index}
               aria-current={i === index ? 'step' : undefined}
             >
-              <span>{p.a} {SYMBOL[p.op]} {p.b}</span>
-              {#if i < index}<b>{p.answer}</b>{/if}
+              <span>{num(p.a)} {SYMBOL[p.op]} {num(p.b)}</span>
+              {#if i < index}<b>{num(p.answer)}</b>{/if}
             </li>
           {/each}
         </ol>
@@ -537,9 +544,9 @@
           data-b={current.b}
           data-op={current.op}
         >
-          <span>{current.a} {SYMBOL[current.op]} {current.b} =</span>
+          <span>{num(current.a)} {SYMBOL[current.op]} {num(current.b)} =</span>
           <span class="answer" class:text-memory={wrongFlash}
-            >{typed}<span class="caret" aria-hidden="true"></span></span
+            >{num(typed)}<span class="caret" aria-hidden="true"></span></span
           >
         </div>
       {/if}
@@ -551,7 +558,7 @@
               type="button"
               class="ex-key"
               onpointerdown={holdFocus}
-              onclick={() => press(k, 'touch')}>{k}</button
+              onclick={() => press(k, 'touch')}>{num(k)}</button
             >
           {/each}
           <button
@@ -594,7 +601,7 @@
         {medalText(medal)}
       </p>
       <h2 id="sm-result" bind:this={resultHeading} tabindex="-1" class="ex-big">
-        <span class="sr-only">{t('speed.result')}: </span>{formatClock(run.activeMs)}
+        <span class="sr-only">{t('speed.result')}: </span>{clock(run.activeMs)}
       </h2>
       <p class="ex-detail">
         {t('speed.pace', { seconds: decimal.format(run.secondsPerProblem) })} ·
@@ -612,9 +619,9 @@
     {/if}
     <p class="ex-small">
       {t('speed.targets', {
-        gold: formatClock(resultTargets.gold),
-        silver: formatClock(resultTargets.silver),
-        bronze: formatClock(resultTargets.bronze),
+        gold: clock(resultTargets.gold),
+        silver: clock(resultTargets.silver),
+        bronze: clock(resultTargets.bronze),
       })}
     </p>
   </Result>

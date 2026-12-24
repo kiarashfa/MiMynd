@@ -6,7 +6,8 @@
   import WordEntry from '../frame/WordEntry.svelte';
   import { activeNow, holdClock } from '../../lib/active-clock.ts';
   import { onMount, tick } from 'svelte';
-  import { words as wordPool } from '../../content/words/en.ts';
+  import { loadWords } from '../../content/bank.ts';
+  import { langOf, langTag } from '../../data/language.ts';
   import { requestPersistence } from '../../data/persist.ts';
   import {
     listActivity,
@@ -15,15 +16,13 @@
     type Stored,
   } from '../../data/sessions.ts';
   import { STROOP_MIN_MS_PER_ITEM, stroopCounts } from '../../engine/counts.ts';
-  import { formatClock } from '../../engine/math/scoring.ts';
   import { addWords, pickWords, scoreRecall } from '../../engine/recall.ts';
   import { newSeed } from '../../engine/rng.ts';
   import { STROOP_INK, stroopList, type StroopItem } from '../../engine/stroop.ts';
-  import { localePath } from '../../i18n/config.ts';
   import Result from '../frame/Result.svelte';
   import Run from '../frame/Run.svelte';
   import Setup from '../frame/Setup.svelte';
-  import { useT, type MessageKey } from '../../i18n/index.ts';
+  import { clock, formatLocale, type MessageKey, num, pageHref, useT } from '../../i18n/index.ts';
 
   const t = useT();
   const RECALL_WORDS = 30;
@@ -31,10 +30,10 @@
   const STROOP_ITEMS = 24;
   /** Counting to 120 aloud in less time than this is not a real count. */
   const MIN_COUNT_MS = 10_000;
-  const decimal = new Intl.NumberFormat(document.documentElement.lang || 'en', {
+  const decimal = new Intl.NumberFormat(formatLocale(), {
     maximumFractionDigits: 1,
   });
-  const home = localePath('en', '', import.meta.env.BASE_URL);
+  const home = pageHref('');
 
   type Step =
     | 'intro'
@@ -72,8 +71,15 @@
 
   const last = $derived(earlier.at(-1)?.p);
 
+  const bank = loadWords();
+  /** Earlier checks in the same language: only those can be compared. */
+  async function listEarlier() {
+    const [{ checks }, { lang }] = await Promise.all([listActivity(), bank]);
+    earlier = checks.filter((c) => langOf(c.p) === lang);
+  }
+
   onMount(() => {
-    void listActivity().then((a) => (earlier = a.checks));
+    void listEarlier();
     return () => cancelAnimationFrame(frame);
   });
 
@@ -106,13 +112,14 @@
     };
   });
 
-  function begin() {
+  async function begin() {
+    const { lang, texts: words } = await bank;
     const seed = newSeed();
     matching = stroopList('matching', STROOP_ITEMS, seed);
     mixed = stroopList('mixed', STROOP_ITEMS, seed);
     const avoid = earlier.at(-1)?.p.rl ?? [];
-    list = pickWords(wordPool, RECALL_WORDS, seed, avoid);
-    result = {};
+    list = pickWords(words, RECALL_WORDS, seed, avoid);
+    result = langTag(lang);
     entries = [];
     void go('count-ready');
   }
@@ -169,7 +176,7 @@
     entry = '';
     await save();
     result = {};
-    earlier = (await listActivity()).checks;
+    await listEarlier();
   }
 
   async function finish(skipRecall = false) {
@@ -230,9 +237,9 @@
     onstart={begin}
   >
     <ol class="ex-parts">
-      <li><span>1</span>{t('check.count.name')}</li>
-      <li><span>2</span>{t('check.stroop.name')}</li>
-      <li><span>3</span>{t('check.recall.name')}</li>
+      <li><span>{num(1)}</span>{t('check.count.name')}</li>
+      <li><span>{num(2)}</span>{t('check.stroop.name')}</li>
+      <li><span>{num(3)}</span>{t('check.recall.name')}</li>
     </ol>
     <p class="ex-note">{t('check.private')}</p>
   </Setup>
@@ -241,7 +248,7 @@
     icon="self-check"
     title={t('check.title')}
     label={t('check.part', { n: 1, total: 3 })}
-    clock={step === 'count-run' ? formatClock(elapsed) : undefined}
+    clock={step === 'count-run' ? clock(elapsed) : undefined}
     layout="center"
     silent
     onquit={leave}
@@ -323,7 +330,7 @@
     title={t('check.title')}
     tone="memory"
     label={t('check.part', { n: 3, total: 3 })}
-    clock={formatClock(left + 999)}
+    clock={clock(left + 999)}
     layout="center"
     silent
     onquit={leave}
@@ -378,7 +385,7 @@
           <dt>{t('check.count.name')}</dt>
           <dd>
             {#if result.c !== undefined}
-              <span class="sc-big">{formatClock(result.c)}</span>
+              <span class="sc-big">{clock(result.c)}</span>
               <span class="ex-small">{timeChange(result.c, last?.c)}</span>
             {:else}<span class="ex-small">{t('check.skipped')}</span>{/if}
           </dd>
@@ -387,7 +394,7 @@
           <dt>{t('check.stroop.name')}</dt>
           <dd>
             {#if result.sm !== undefined && result.sx !== undefined}
-              <span class="sc-big">{formatClock(result.sx)}</span>
+              <span class="sc-big">{clock(result.sx)}</span>
               <span class="ex-small">
                 {t(
                   Math.abs(result.sx - result.sm) < 500 ? 'check.stroop.level' : 'check.stroop.gap',

@@ -11,13 +11,11 @@
     type StoredPuzzle,
     solves,
   } from '../../data/puzzles.ts';
-  import { formatClock } from '../../engine/math/scoring.ts';
   import { puzzleFor, recentDays, type DailyPuzzle } from '../../engine/puzzle/daily.ts';
   import { HINTS_THAT_COUNT, puzzleRun, solvedOnTheDay } from '../../engine/puzzle/streak.ts';
   import { localDate } from '../../engine/time.ts';
-  import { useT, type MessageKey } from '../../i18n/index.ts';
+  import { clock, formatLocale, type MessageKey, pageHref, useT } from '../../i18n/index.ts';
   import Icon from '../../components/Icon.svelte';
-  import { localePath } from '../../i18n/config.ts';
   import Result from '../frame/Result.svelte';
   import Run from '../frame/Run.svelte';
   import PathGame from './PathGame.svelte';
@@ -28,7 +26,7 @@
   import { forPuzzle } from '../worksheets/titles.ts';
 
   const t = useT();
-  const locale = document.documentElement.lang || 'en';
+  const locale = formatLocale();
   const today = localDate(new Date());
   const days = recentDays(today, 7);
   const asked = new URLSearchParams(location.search).get('day');
@@ -49,7 +47,7 @@
     timeZone: 'UTC',
   });
   const asDate = (d: string) => dateLabel.format(new Date(`${d}T00:00:00Z`));
-  const backHref = localePath('en', 'practice/', import.meta.env.BASE_URL);
+  const backHref = pageHref('practice/');
   const href = (d: string) => (d === today ? '?' : `?day=${d}`);
 
   type Phase = 'ready' | 'playing' | 'done';
@@ -221,7 +219,7 @@
   const shareText = $derived(
     t(hints ? 'puzzle.share.hints' : 'puzzle.share', {
       day,
-      time: formatClock(elapsed),
+      time: clock(elapsed),
       count: hints,
     }),
   );
@@ -258,7 +256,7 @@
           {#if earlier}
             <p class="pz-earlier" data-earlier>
               {earlier.p.ok
-                ? t('puzzle.solvedIn', { time: formatClock(earlier.p.ms) })
+                ? t('puzzle.solvedIn', { time: clock(earlier.p.ms) })
                 : t('puzzle.shownAnswer')}
             </p>
           {/if}
@@ -292,7 +290,7 @@
                   </span>
                   <span class={['pz-status', f?.p.ok && 'ok']}>
                     {#if f}
-                      {#if f.p.ok}<Icon name="check" />{formatClock(f.p.ms)}{:else}{t(
+                      {#if f.p.ok}<Icon name="check" />{clock(f.p.ms)}{:else}{t(
                           'puzzle.shown.short',
                         )}{/if}
                     {:else}{t('puzzle.notYet')}{/if}
@@ -312,7 +310,7 @@
       title={t('puzzle.title')}
       tone="memory"
       label={kindName(puzzle)}
-      clock={formatClock(elapsed)}
+      clock={clock(elapsed)}
       fill
     >
       {#snippet head()}
@@ -361,7 +359,7 @@
           {solvedNow ? t('puzzle.solved') : t('puzzle.answer')}
         </h2>
         {#if solvedNow}
-          <p class="ex-big" aria-hidden="true">{formatClock(elapsed)}</p>
+          <p class="ex-big" aria-hidden="true">{clock(elapsed)}</p>
         {/if}
         <p class="ex-detail">{t('puzzle.stats', { hints, mistakes })}</p>
       {/snippet}

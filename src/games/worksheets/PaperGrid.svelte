@@ -1,6 +1,7 @@
 <script lang="ts">
   // One Mini Sudoku on paper: thick lines around the boxes, thin lines inside. Drawn as lines, so
   // it prints the same whether or not the browser prints backgrounds.
+  import { num } from '../../i18n/index.ts';
   import type { Size } from '../../engine/puzzle/sudoku.ts';
 
   interface Props {
@@ -47,7 +48,7 @@
         <text
           x={((i % size) + 0.5) * cell}
           y={(Math.floor(i / size) + 0.5) * cell + digit * 0.355}
-          font-weight={!given || given[i] ? 900 : 600}>{v}</text
+          font-weight={!given || given[i] ? 900 : 600}>{num(v)}</text
         >
       {/if}
     {/each}

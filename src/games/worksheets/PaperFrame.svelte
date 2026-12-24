@@ -2,7 +2,7 @@
   // The frame of every printed page: header, the fields to fill in, footer. Black on white in every
   // theme, and measured in millimeters and points, because it is made for paper.
   import type { Snippet } from 'svelte';
-  import { useT } from '../../i18n/index.ts';
+  import { num, useT } from '../../i18n/index.ts';
   import PaperMark from './PaperMark.svelte';
 
   type Field = 'date' | 'time' | 'right' | 'wpm';
@@ -60,7 +60,7 @@
         {#each fields as f (f)}
           <div class="field">
             <span class="field-label">{t(`paper.${f}`)}</span>
-            {#if f === 'right'}<span class="of">/ {count}</span>{/if}
+            {#if f === 'right'}<span class="of">/ {num(count)}</span>{/if}
           </div>
         {/each}
       </div>

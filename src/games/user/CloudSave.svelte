@@ -14,7 +14,7 @@
     type Provider,
   } from '../../lib/cloud/state.ts';
   import type { SyncResult, SyncStatus } from '../../lib/cloud/types.ts';
-  import { useT } from '../../i18n/index.ts';
+  import { formatLocale, useT } from '../../i18n/index.ts';
 
   interface Props {
     /** Called when entries came in from the cloud, so the page can show them. */
@@ -24,7 +24,7 @@
 
   type Cloud = typeof import('../../lib/cloud/index.ts');
   const t = useT();
-  const time = new Intl.DateTimeFormat(document.documentElement.lang || 'en', {
+  const time = new Intl.DateTimeFormat(formatLocale(), {
     dateStyle: 'medium',
     timeStyle: 'short',
   });

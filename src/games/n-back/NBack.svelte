@@ -33,7 +33,7 @@
   import Result from '../frame/Result.svelte';
   import Run from '../frame/Run.svelte';
   import Setup from '../frame/Setup.svelte';
-  import { useT, type MessageKey } from '../../i18n/index.ts';
+  import { formatLocale, type MessageKey, num, useT } from '../../i18n/index.ts';
   import { bestFor, levelFor } from './history.ts';
 
   interface Props {
@@ -45,7 +45,7 @@
   let { mode = 'free', quick = false, onDone }: Props = $props();
 
   const t = useT();
-  const locale = document.documentElement.lang || 'en';
+  const locale = formatLocale();
   const percent = new Intl.NumberFormat(locale, { style: 'percent' });
   const PLACES: MessageKey[] = [
     'nback.cell.0',
@@ -71,14 +71,14 @@
         key: 'level',
         label: t('opt.level'),
         auto: level,
-        choices: [1, 2, 3, 4].map((n) => ({ value: n, label: String(n) })),
+        choices: [1, 2, 3, 4].map((n) => ({ value: n, label: num(n) })),
         say: (v) => t('opt.nback.say', { n: String(v) }),
       },
       {
         key: 'length',
         label: t('opt.length'),
         auto: SCORED_TRIALS,
-        choices: [12, 20, 30].map((n) => ({ value: n, label: String(n) })),
+        choices: [12, 20, 30].map((n) => ({ value: n, label: num(n) })),
         say: (v) => t('opt.trials.say', { n: String(v) }),
       },
     ],

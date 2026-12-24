@@ -8,7 +8,9 @@ import type {
   RuleSwitchResult,
   SpeedMathResult,
   StoredResult,
+  WordListResult,
 } from '../../data/results.ts';
+import { langKey } from '../../data/language.ts';
 import type { SelfCheckPayload, Stored } from '../../data/sessions.ts';
 import type { BadgeFacts } from '../../engine/badges.ts';
 import { medalFor, targetsFor, type Medal } from '../../engine/math/scoring.ts';
@@ -37,10 +39,13 @@ export function speedMathMedal(r: SpeedMathResult): Medal | null {
 }
 
 const nameFaceSeries = (r: NameFaceResult) =>
-  r.c.m === 'recall' ? `name-face:recall:${r.c.tr ?? 1}:${r.pace}` : `name-face:${r.c.n}:${r.pace}`;
+  (r.c.m === 'recall'
+    ? `name-face:recall:${r.c.tr ?? 1}:${r.pace}`
+    : `name-face:${r.c.n}:${r.pace}`) + langKey(r.c);
 const smKey = (r: SpeedMathResult) => `speed-math:${r.c.f}:${r.c.n}:${r.im}:${r.pace}`;
 const rsKey = (r: RuleSwitchResult) => `rule-switch:${r.c.w}:${r.c.l}:${r.im}:${r.pace}`;
-const raKey = (r: ReadAloudResult) => `read-aloud:${r.c.len}`;
+const wlKey = (r: WordListResult) => `word-list:${r.c.n}:${r.pace}${langKey(r.c)}`;
+const raKey = (r: ReadAloudResult) => `read-aloud:${r.c.len}${langKey(r.c)}`;
 
 export interface BestEntry {
   /** The series, for example `speed-math:sheet:20:touch:standard` or `spatial-span:b:standard`. */
@@ -64,7 +69,7 @@ export function bestEntries(r: GameResult): BestEntry[] {
         return span ? [{ key: `spatial-span:${d}:${r.pace}`, value: span }] : [];
       });
     case 'word-list':
-      return [{ key: `word-list:${r.c.n}:${r.pace}`, value: r.m.f }];
+      return [{ key: wlKey(r), value: r.m.f }];
     case 'name-face':
       return [{ key: nameFaceSeries(r), value: r.m.f }];
     case 'picture-recall':
@@ -211,7 +216,7 @@ export function points(
       out.push({
         axis: 'recall',
         group: 'word-list',
-        series: `word-list:${r.c.n}:${r.pace}`,
+        series: wlKey(r),
         better: 'higher',
         value: r.m.f,
         ts,
@@ -219,11 +224,12 @@ export function points(
     }
   }
   for (const { p, ts } of checks) {
+    const language = langKey(p);
     if (p.c !== undefined)
       out.push({
         axis: 'speed',
         group: 'counting',
-        series: 'counting',
+        series: `counting${language}`,
         better: 'lower',
         value: p.c,
         ts,
@@ -232,7 +238,7 @@ export function points(
       out.push({
         axis: 'speed',
         group: 'stroop-reading',
-        series: 'stroop-reading',
+        series: `stroop-reading${language}`,
         better: 'lower',
         value: p.sm,
         ts,
@@ -241,7 +247,7 @@ export function points(
       out.push({
         axis: 'attention',
         group: 'stroop-interference',
-        series: 'stroop-interference',
+        series: `stroop-interference${language}`,
         better: 'lower',
         value: p.sx / p.sm,
         ts,
@@ -251,7 +257,7 @@ export function points(
       out.push({
         axis: 'recall',
         group: 'word-recall',
-        series: 'word-recall',
+        series: `word-recall${language}`,
         better: 'higher',
         value: p.r,
         ts,

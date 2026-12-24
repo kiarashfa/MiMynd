@@ -8,19 +8,21 @@ import Wordmark from '../components/Wordmark.astro';
 import { MARK_SVGS } from '../lib/avatar.ts';
 import { mainNav, moreNav, phoneNav } from '../config/nav.ts';
 import { TEXT_SCALES } from '../lib/prefs.ts';
-import { defaultLocale, dirOf, localePath, type Locale } from '../i18n/config.ts';
-import { useT } from '../i18n/index.ts';
+import { dirOf, localePath, type Locale } from '../i18n/config.ts';
+import { digits } from '../i18n/digits.ts';
+import { messagesFile, useT } from '../i18n/server.ts';
 
 interface Props {
   /** The page part of the title; omit on the home page. */
   title?: string;
   description: string;
   noindex?: boolean;
-  locale?: Locale;
+  locale: Locale;
 }
-const { title, description, noindex = false, locale = defaultLocale } = Astro.props;
+const { title, description, noindex = false, locale } = Astro.props;
 const t = useT(locale);
 const name = t('app.name');
+const messages = messagesFile(locale);
 const fullTitle = title ? `${title} · ${name}` : name;
 const base = (import.meta.env.BASE_URL + '/').replace('//', '/');
 const site = Astro.site ?? new URL('https://kiarashfa.github.io');
@@ -66,6 +68,7 @@ const isCurrent = (path: string) => {
     <link rel="manifest" href={`${base}site.webmanifest`} />
     <meta name="theme-color" content="#121810" />
     <script is:inline src={`${base}boot.js`}></script>
+    {messages && <script is:inline src={`${base}messages/${messages.name}.js`} />}
   </head>
   <body>
     <a class="skip-link" href="#main">
@@ -137,7 +140,7 @@ const isCurrent = (path: string) => {
                     <span aria-hidden="true" style={`font-size: ${0.875 + i * 0.1875}rem`}>
                       A
                     </span>
-                    <span class="sr-only">{scale}</span>
+                    <span class="sr-only">{digits(scale, locale)}</span>
                   </label>
                 ))}
               </div>

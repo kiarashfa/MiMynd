@@ -26,7 +26,7 @@
     type Direction,
     type SpanState,
   } from '../../engine/span.ts';
-  import { useT } from '../../i18n/index.ts';
+  import { num, useT } from '../../i18n/index.ts';
   import BestChip from '../frame/BestChip.svelte';
   import Interlude from '../frame/Interlude.svelte';
   import Result from '../frame/Result.svelte';
@@ -69,7 +69,7 @@
         auto: 0,
         choices: [
           { value: 0, label: t('opt.auto') },
-          ...[2, 3, 4, 5, 6, 7].map((n) => ({ value: n, label: String(n) })),
+          ...[2, 3, 4, 5, 6, 7].map((n) => ({ value: n, label: num(n) })),
         ],
         say: (v) => t('opt.start.say', { n: String(v) }),
       },
@@ -352,7 +352,7 @@
         {#each directions as d (d)}
           <div>
             <dt>{t(d === 'f' ? 'span.forward' : 'span.backward')}</dt>
-            <dd class="ex-big">{spans[d] ?? 0}</dd>
+            <dd class="ex-big">{num(spans[d] ?? 0)}</dd>
             {#if newBest.includes(d)}
               <dd><BestChip /></dd>
             {/if}

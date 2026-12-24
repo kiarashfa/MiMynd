@@ -1,9 +1,8 @@
 <script lang="ts">
   // The time table of Read Aloud: one page that fits every passage, so it is printed once and kept.
-  import { formatClock } from '../../engine/math/scoring.ts';
   import { tableValue, TIMES } from '../../engine/paper.ts';
   import type { PassageLength } from '../../engine/reading.ts';
-  import { useT } from '../../i18n/index.ts';
+  import { clock, num, useT } from '../../i18n/index.ts';
   import PaperHow from './PaperHow.svelte';
 
   const t = useT();
@@ -19,14 +18,14 @@
       <thead>
         <tr>
           <th scope="col">{t('paper.table.words')}</th>
-          {#each seconds as s (s)}<th scope="col">{formatClock(s * 1000)}</th>{/each}
+          {#each seconds as s (s)}<th scope="col">{clock(s * 1000)}</th>{/each}
         </tr>
       </thead>
       <tbody>
         {#each words as w (w)}
           <tr>
-            <th scope="row">{w}</th>
-            {#each seconds as s (s)}<td>{tableValue(w, s)}</td>{/each}
+            <th scope="row">{num(w)}</th>
+            {#each seconds as s (s)}<td>{num(tableValue(w, s))}</td>{/each}
           </tr>
         {/each}
       </tbody>

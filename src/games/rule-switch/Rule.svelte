@@ -4,7 +4,7 @@
   import Icon from '../../components/Icon.svelte';
   import { DARK_INK, isColorRule, type Card, type Rule } from '../../engine/ruleswitch.ts';
   import { STROOP_COLORS, STROOP_INK } from '../../engine/stroop.ts';
-  import { useT, type MessageKey } from '../../i18n/index.ts';
+  import { type MessageKey, num, useT } from '../../i18n/index.ts';
   import type { IconName } from '../../lib/icons.ts';
   import { colorAt, questionText } from './question.ts';
 
@@ -49,7 +49,7 @@
         </span>
       </span>
     {:else}
-      <span class="number">{card.n}</span>
+      <span class="number">{num(card.n ?? 0)}</span>
     {/if}
   </div>
   {#if answer !== undefined}<p class="answer">{answer}</p>{/if}

@@ -1,10 +1,11 @@
 <script lang="ts">
   // The number of a problem on paper. Size and gap come from the sheet: --badge, --badge-type,
   // --badge-gap.
+  import { num } from '../../i18n/index.ts';
   let { n }: { n: number } = $props();
 </script>
 
-<span class="badge"><b>{n}</b></span>
+<span class="badge"><b>{num(n)}</b></span>
 
 <style>
   /* The number of a problem is a label, so it cannot be read as part of the problem. The dark

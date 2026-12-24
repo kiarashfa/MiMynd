@@ -1,0 +1,24 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import VisualSearch from '../../../../games/visual-search/VisualSearch.svelte';
+import { localePaths, type Locale } from '../../../../i18n/config.ts';
+import { useT } from '../../../../i18n/server.ts';
+
+export const getStaticPaths = localePaths;
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useT(locale);
+---
+
+<Base
+  locale={locale}
+  title={t('game.visualSearch')}
+  description={t('game.visualSearch.description')}
+>
+  <main id="main" class="wrap page ex-page">
+    <VisualSearch client:only="svelte" />
+  </main>
+</Base>

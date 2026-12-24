@@ -2,7 +2,7 @@
   import { play } from '../../lib/sound/play.ts';
   import type { DailyPuzzle } from '../../engine/puzzle/daily.ts';
   import { boxOf, conflicts, makeSudoku, solved, type Size } from '../../engine/puzzle/sudoku.ts';
-  import { useT } from '../../i18n/index.ts';
+  import { latinDigits, num, useT } from '../../i18n/index.ts';
 
   interface Props {
     puzzle: DailyPuzzle;
@@ -43,14 +43,14 @@
   }
 
   function onKey(event: KeyboardEvent, cell: number) {
-    const n = Number(event.key);
+    const n = Number(latinDigits(event.key));
     if (n >= 1 && n <= size) {
       event.preventDefault();
       selected = cell;
       put(n);
       return;
     }
-    if (event.key === 'Backspace' || event.key === 'Delete' || event.key === '0') {
+    if (event.key === 'Backspace' || event.key === 'Delete' || latinDigits(event.key) === '0') {
       event.preventDefault();
       put(0);
       return;
@@ -74,7 +74,7 @@
   // Number keys work wherever focus is; the cell handler takes the keys pressed on a cell.
   function onWindowKey(event: KeyboardEvent) {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-    const n = Number(event.key);
+    const n = Number(latinDigits(event.key));
     if (n >= 1 && n <= size) put(n);
     else if (event.key === 'Backspace' || event.key === 'Delete') put(0);
   }
@@ -129,7 +129,7 @@
         })}
         onclick={() => (selected = i)}
         onkeydown={(e) => onKey(e, i)}
-        >{v || ''}{#if clash.has(i) && !reveal}<span class="sr-only"
+        >{v ? num(v) : ''}{#if clash.has(i) && !reveal}<span class="sr-only"
             >, {t('puzzle.sudoku.clash')}</span
           >{/if}</button
       >
@@ -143,7 +143,7 @@
       aria-label={t('speed.keypad')}
     >
       {#each Array.from({ length: size }, (_, k) => k + 1) as n (n)}
-        <button type="button" class="key" onclick={() => put(n)}>{n}</button>
+        <button type="button" class="key" onclick={() => put(n)}>{num(n)}</button>
       {/each}
       <button type="button" class="key fn" aria-label={t('speed.delete')} onclick={() => put(0)}
         >⌫</button

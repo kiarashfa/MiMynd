@@ -2,7 +2,7 @@
   // One page of Speed Math on paper: a sheet of problems, or the answers to all sheets.
   import { columns, kindOf, type PaperOptions, type PaperSheet } from '../../engine/math/paper.ts';
   import type { Op } from '../../engine/math/problems.ts';
-  import { useT } from '../../i18n/index.ts';
+  import { num, useT } from '../../i18n/index.ts';
   import PaperBadge from './PaperBadge.svelte';
   import PaperFrame from './PaperFrame.svelte';
 
@@ -47,8 +47,8 @@
               <div class="row" data-problem={n}>
                 <PaperBadge {n} />
                 <span class="sum">
-                  <span class="a">{problem.a}</span><span class="sign">{SIGN[problem.op]}</span
-                  ><span class="b">{problem.b}</span><span class="sign equals">=</span>
+                  <span class="a">{num(problem.a)}</span><span class="sign">{SIGN[problem.op]}</span
+                  ><span class="b">{num(problem.b)}</span><span class="sign equals">=</span>
                 </span>
                 <span class="box"></span>
               </div>
@@ -66,7 +66,7 @@
                 <div>
                   {#each column as { n, problem } (n)}
                     <div class="answer" data-answer={n}>
-                      <span class="n">{n}</span><em>{problem.answer}</em>
+                      <span class="n">{num(n)}</span><em>{num(problem.answer)}</em>
                     </div>
                   {/each}
                 </div>

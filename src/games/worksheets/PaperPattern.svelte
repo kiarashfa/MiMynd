@@ -3,7 +3,7 @@
   // answers also say the rule.
   import type { Numbered } from '../../engine/paper.ts';
   import type { Sequence } from '../../engine/puzzle/pattern.ts';
-  import { useT, type MessageKey } from '../../i18n/index.ts';
+  import { type MessageKey, num, useT } from '../../i18n/index.ts';
   import PaperBadge from './PaperBadge.svelte';
   import PaperHow from './PaperHow.svelte';
   import PaperKeys from './PaperKeys.svelte';
@@ -23,7 +23,7 @@
     {#each sheet.items as s, i (i)}
       <div class="chain" data-item={i + 1}>
         <PaperBadge n={i + 1} />
-        {#each s.shown as v, k (k)}<span class="node">{v}</span><i></i>{/each}
+        {#each s.shown as v, k (k)}<span class="node">{num(v)}</span><i></i>{/each}
         <span class="end"></span>
       </div>
     {/each}
@@ -34,10 +34,10 @@
       <span class={['answer', wide && 'wide', large && 'large']}>
         {#if wide}
           <span class="shown"
-            >{#each s.shown as v, k (k)}<span>{v}</span>{/each}</span
+            >{#each s.shown as v, k (k)}<span>{num(v)}</span>{/each}</span
           >
         {/if}
-        <em>{s.next}</em>
+        <em>{num(s.next)}</em>
         <span class="rule">{t(`puzzle.pattern.rule.${s.rule}` as MessageKey)}</span>
       </span>
     {/snippet}

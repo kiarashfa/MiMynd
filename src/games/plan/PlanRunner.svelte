@@ -17,8 +17,7 @@
   import type { PlanSlot } from '../../engine/plan.ts';
   import { checkDue, localeWeekStart, weekOf } from '../../engine/sessions.ts';
   import { localDate } from '../../engine/time.ts';
-  import { localePath } from '../../i18n/config.ts';
-  import { useT } from '../../i18n/index.ts';
+  import { formatLocale, pageHref, useT } from '../../i18n/index.ts';
   import { PLAN_KEY, type PlanInfo } from '../frame/plan.ts';
   import { buildPlan, clearProgress, loadProgress, saveProgress } from './today.ts';
 
@@ -58,8 +57,8 @@
   }
 
   const t = useT();
-  const locale = document.documentElement.lang || 'en';
-  const href = (path: string) => localePath(locale, path, import.meta.env.BASE_URL);
+  const locale = formatLocale();
+  const href = pageHref;
   const mode: SessionMode =
     new URLSearchParams(location.search).get('mode') === 'quick' ? 'quick' : 'standard';
   const today = localDate(new Date());

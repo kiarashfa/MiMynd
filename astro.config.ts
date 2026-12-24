@@ -3,6 +3,7 @@ import mdx from '@astrojs/mdx';
 import svelte from '@astrojs/svelte';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
+import { defaultLocale, locales } from './src/i18n/config.ts';
 
 // The Pages path lives here and only here. Code reads it from import.meta.env.BASE_URL.
 export default defineConfig({
@@ -55,8 +56,8 @@ export default defineConfig({
   },
   integrations: [sitemap(), svelte(), mdx()],
   i18n: {
-    locales: ['en'],
-    defaultLocale: 'en',
+    locales: [...locales],
+    defaultLocale,
     routing: { prefixDefaultLocale: false },
   },
   vite: {

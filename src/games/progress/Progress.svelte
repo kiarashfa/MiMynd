@@ -17,13 +17,11 @@
     type VacationPayload,
   } from '../../data/sessions.ts';
   import { badges as computeBadges, type Badge } from '../../engine/badges.ts';
-  import { formatClock } from '../../engine/math/scoring.ts';
   import { clampIndex, profile, type Axis } from '../../engine/profile.ts';
   import { localeWeekStart, weekOf } from '../../engine/sessions.ts';
   import { DEFAULT_THRESHOLD, streakTimeline } from '../../engine/streak.ts';
   import { localDate } from '../../engine/time.ts';
-  import { localePath } from '../../i18n/config.ts';
-  import { useT, type MessageKey } from '../../i18n/index.ts';
+  import { clock, formatLocale, type MessageKey, num, pageHref, useT } from '../../i18n/index.ts';
   import {
     bestEvents,
     FED_AXES,
@@ -38,8 +36,8 @@
   import { resultFormat } from './format.ts';
 
   const t = useT();
-  const locale = document.documentElement.lang || 'en';
-  const href = (path: string) => localePath(locale, path, import.meta.env.BASE_URL);
+  const locale = formatLocale();
+  const href = pageHref;
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
   const shortDate = new Intl.DateTimeFormat(locale, {
     month: 'short',
@@ -117,7 +115,7 @@
     shown.map((a) => `${axisName(a.axis)} ${shownIndex(a.index ?? 100)}`).join(', '),
   );
 
-  const { resultLabel, resultFigure } = resultFormat(t, locale);
+  const { resultLabel, resultFigure, language } = resultFormat(t, locale);
 
   function badgeName(b: Badge) {
     return t(`badge.${b.id}` as MessageKey);
@@ -207,7 +205,7 @@
       <ul class="mt-3 flex gap-5 text-xl font-bold tabular-nums">
         {#each ['gold', 'silver', 'bronze'] as const as m (m)}
           <li class="flex items-center gap-2">
-            <span class="medal {m}" aria-hidden="true"></span>{tally[m]}<span class="sr-only">
+            <span class="medal {m}" aria-hidden="true"></span>{num(tally[m])}<span class="sr-only">
               {t(`speed.medal.${m}`)}</span
             >
           </li>
@@ -285,15 +283,17 @@
             <tbody>
               {#each [...checks].reverse() as c (c.id)}
                 <tr class="border-t border-line">
-                  <th scope="row" class="py-2 text-start font-normal">{asDate(c.day)}</th>
-                  <td class="py-2 text-end"
-                    >{c.p.c !== undefined ? formatClock(c.p.c) : t('check.skipped')}</td
+                  <th scope="row" class="py-2 text-start font-normal"
+                    >{asDate(c.day)}{language(c.p)}</th
                   >
                   <td class="py-2 text-end"
-                    >{c.p.sx !== undefined ? formatClock(c.p.sx) : t('check.skipped')}</td
+                    >{c.p.c !== undefined ? clock(c.p.c) : t('check.skipped')}</td
                   >
                   <td class="py-2 text-end"
-                    >{c.p.r !== undefined ? `${c.p.r}/30` : t('check.skipped')}</td
+                    >{c.p.sx !== undefined ? clock(c.p.sx) : t('check.skipped')}</td
+                  >
+                  <td class="py-2 text-end"
+                    >{c.p.r !== undefined ? num(`${c.p.r}/30`) : t('check.skipped')}</td
                   >
                 </tr>
               {/each}

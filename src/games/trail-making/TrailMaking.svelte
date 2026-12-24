@@ -14,7 +14,7 @@
   import { readSettings } from '../../data/settings.ts';
   import { moveOnBoard } from '../../lib/board-keys.ts';
   import { trailCounts } from '../../engine/counts.ts';
-  import { formatClock, type Pace } from '../../engine/math/scoring.ts';
+  import { type Pace } from '../../engine/math/scoring.ts';
   import { newSeed } from '../../engine/rng.ts';
   import {
     A_COUNT,
@@ -32,7 +32,7 @@
   import Run from '../frame/Run.svelte';
   import Setup from '../frame/Setup.svelte';
   import PaperRow from '../worksheets/PaperRow.svelte';
-  import { useT } from '../../i18n/index.ts';
+  import { clock, num, useT } from '../../i18n/index.ts';
 
   interface Props {
     /** `plan`: one run inside the daily plan, then `onDone`. `quick` plays part A only. */
@@ -261,7 +261,7 @@
   <ol class="trail-example" aria-hidden="true">
     {#each part === 'A' ? [1, 2, 3, 4] : [1, 1, 2, 2, 3] as n, i (i)}
       {@const shape = part === 'A' || i % 2 === 0 ? 'circle' : 'square'}
-      <li class={['chip', shape]}>{n}</li>
+      <li class={['chip', shape]}>{num(n)}</li>
       <li class="text-muted">→</li>
     {/each}
     <li class="text-muted">…</li>
@@ -300,7 +300,7 @@
         {@const b = bestOf(p === 'A' ? 'a' : 'b')}
         <div data-best>
           <dt>{t(p === 'A' ? 'trail.best.a' : 'trail.best.b')}</dt>
-          <dd>{b === undefined ? t('speed.none') : formatClock(b)}</dd>
+          <dd>{b === undefined ? t('speed.none') : clock(b)}</dd>
         </div>
       {/each}
     </dl>
@@ -331,7 +331,7 @@
     icon="trail-making"
     title={t('game.trailMaking')}
     label={t(trail.part === 'A' ? 'trail.partA' : 'trail.partB')}
-    clock={pace === 'standard' ? formatClock(elapsed) : undefined}
+    clock={pace === 'standard' ? clock(elapsed) : undefined}
     count={t('speed.progress', { n: step, total: trail.order.length })}
     progress={step / trail.order.length}
     onquit={stop}
@@ -385,7 +385,7 @@
           {@const key = p === 'A' ? 'a' : 'b'}
           <div>
             <dt>{t(p === 'A' ? 'trail.partA' : 'trail.partB')}</dt>
-            <dd class="ex-big mid">{formatClock(times[key] ?? 0)}</dd>
+            <dd class="ex-big mid">{clock(times[key] ?? 0)}</dd>
             <dd class="ex-small">{t('trail.errors', { count: errors[key] })}</dd>
             {#if newBest.includes(p)}
               <dd><BestChip /></dd>

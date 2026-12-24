@@ -1,8 +1,7 @@
 <script lang="ts">
   import { onMount, type Snippet } from 'svelte';
   import Icon from '../../components/Icon.svelte';
-  import { localePath } from '../../i18n/config.ts';
-  import { useT } from '../../i18n/index.ts';
+  import { pageHref, useT } from '../../i18n/index.ts';
   import type { IconName } from '../../lib/icons.ts';
   import { useMedia } from '../../lib/media.svelte.ts';
   import Customize from './Customize.svelte';
@@ -47,7 +46,7 @@
 
   const t = useT();
   const plan = usePlan();
-  const href = localePath('en', 'practice/', import.meta.env.BASE_URL);
+  const href = pageHref('practice/');
 
   // The tips sit in the left column on a wide screen and in a closed disclosure below the card on
   // a narrower one; only one of them is in the page.

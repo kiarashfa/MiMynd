@@ -1,0 +1,20 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import SpatialSpan from '../../../../games/spatial-span/SpatialSpan.svelte';
+import { localePaths, type Locale } from '../../../../i18n/config.ts';
+import { useT } from '../../../../i18n/server.ts';
+
+export const getStaticPaths = localePaths;
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useT(locale);
+---
+
+<Base locale={locale} title={t('game.spatialSpan')} description={t('game.spatialSpan.description')}>
+  <main id="main" class="wrap page ex-page">
+    <SpatialSpan client:only="svelte" />
+  </main>
+</Base>

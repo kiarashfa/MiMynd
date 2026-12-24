@@ -3,7 +3,7 @@
   // a thin line, as on the answers page of Speed Math.
   import type { Snippet } from 'svelte';
   import type { Numbered } from '../../engine/paper.ts';
-  import { useT } from '../../i18n/index.ts';
+  import { num, useT } from '../../i18n/index.ts';
 
   interface Props {
     sheets: Numbered<T>[];
@@ -25,7 +25,7 @@
       <div class="key-name">{t('paper.sheet', { number: s.number })}</div>
       {#each s.items as item, i (i)}
         <div class="line" data-answer={i + 1}>
-          <span class="n">{i + 1}</span>
+          <span class="n">{num(i + 1)}</span>
           {@render answer(item, wide)}
         </div>
       {/each}

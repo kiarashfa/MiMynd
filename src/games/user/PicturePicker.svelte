@@ -17,7 +17,7 @@
     type MonoColor,
     type Picture,
   } from '../../data/profile.ts';
-  import { useT, type MessageKey } from '../../i18n/index.ts';
+  import { type MessageKey, num, useT } from '../../i18n/index.ts';
 
   interface Props {
     picture: Picture;
@@ -387,7 +387,8 @@
           <div class="flex items-center gap-3">
             <Avatar picture={preview} size={40} />
             <Avatar picture={preview} size={28} />
-            {#if tab === 'photo' && bytes}<span class="text-sm text-muted">{bytes} KB</span>{/if}
+            {#if tab === 'photo' && bytes}<span class="text-sm text-muted">{num(bytes)} KB</span
+              >{/if}
           </div>
         {/if}
       </div>

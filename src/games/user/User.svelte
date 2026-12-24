@@ -27,15 +27,14 @@
   import { solvedOnTheDay } from '../../engine/puzzle/streak.ts';
   import { DEFAULTS, readSettings, saveSetting, type Settings } from '../../data/settings.ts';
   import { localDate } from '../../engine/time.ts';
-  import { localePath } from '../../i18n/config.ts';
-  import { useT, type MessageKey } from '../../i18n/index.ts';
+  import { formatLocale, type MessageKey, num, pageHref, useT } from '../../i18n/index.ts';
   import { prefsFrom, storePrefs, TEXT_SCALES } from '../../lib/prefs.ts';
   import { weekStartFrom } from '../../lib/week.ts';
   import { summarize, type Activity } from '../progress/summary.ts';
 
   const t = useT();
-  const locale = document.documentElement.lang || 'en';
-  const href = (path: string) => localePath(locale, path, import.meta.env.BASE_URL);
+  const locale = formatLocale();
+  const href = pageHref;
   const today = localDate(new Date());
   const longDate = new Intl.DateTimeFormat(locale, {
     year: 'numeric',
@@ -337,7 +336,7 @@
             class="sr-only"
           />
           <span style:font-size={`${0.875 + i * 0.1875}rem`} aria-hidden="true">A</span><span
-            class="sr-only">{scale}</span
+            class="sr-only">{num(scale)}</span
           >
         </label>
       {/each}

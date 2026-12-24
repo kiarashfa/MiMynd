@@ -30,7 +30,7 @@
   import Quit from '../frame/Quit.svelte';
   import Run from '../frame/Run.svelte';
   import Setup from '../frame/Setup.svelte';
-  import { useT } from '../../i18n/index.ts';
+  import { num, useT } from '../../i18n/index.ts';
 
   interface Props {
     /** Back to new (generated) people. */
@@ -59,7 +59,7 @@
         key: 'tier',
         label: t('opt.fame'),
         auto: suggested,
-        choices: [1, 2, 3].map((n) => ({ value: n, label: String(n) })),
+        choices: [1, 2, 3].map((n) => ({ value: n, label: num(n) })),
         say: (v) => t('opt.fame.say', { n: String(v) }),
       },
       {
@@ -379,7 +379,7 @@
       <div class="ex-picks" role="group" aria-label={t('nf.choices')}>
         {#each r.choices[index] ?? [] as name, i (name)}
           <button type="button" class="ex-pick" onclick={() => pick(name)}>
-            <span class="sr-only">{i + 1}. </span>{name}
+            <span class="sr-only">{num(i + 1)}. </span>{name}
           </button>
         {/each}
         <button type="button" class="ex-pick quiet" onclick={typeInstead}>{t('nf.type')}</button>

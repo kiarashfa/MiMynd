@@ -1,0 +1,24 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import PictureRecall from '../../../../games/picture-recall/PictureRecall.svelte';
+import { localePaths, type Locale } from '../../../../i18n/config.ts';
+import { useT } from '../../../../i18n/server.ts';
+
+export const getStaticPaths = localePaths;
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useT(locale);
+---
+
+<Base
+  locale={locale}
+  title={t('game.pictureRecall')}
+  description={t('game.pictureRecall.description')}
+>
+  <main id="main" class="wrap page ex-page">
+    <PictureRecall client:only="svelte" />
+  </main>
+</Base>

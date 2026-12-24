@@ -5,7 +5,9 @@
   import { later, type Later } from '../../lib/active-clock.ts';
   import { discardable, type Discard } from '../../data/discard.ts';
   import { onMount, tick } from 'svelte';
-  import { names as namePool } from '../../content/names/en.ts';
+  import { loadNames } from '../../content/bank.ts';
+  import { langOf, langTag } from '../../data/language.ts';
+  import type { Locale } from '../../i18n/config.ts';
   import { requestPersistence } from '../../data/persist.ts';
   import {
     listResults,
@@ -29,7 +31,7 @@
     type SetSize,
   } from '../../engine/namefaces.ts';
   import { newSeed } from '../../engine/rng.ts';
-  import { useT, type MessageKey } from '../../i18n/index.ts';
+  import { latinDigits, type MessageKey, num, useT } from '../../i18n/index.ts';
   import people from '../../content/people/tmdb.json';
   import { isFresh } from '../../engine/famous.ts';
   import BestChip from '../frame/BestChip.svelte';
@@ -101,6 +103,9 @@
   let isBest = $state(false);
   let announce = $state('');
   let seed = '';
+  const bank = loadNames();
+  /** The language of the names, once a round was made. */
+  let lang: Locale = 'en';
   let timer: Later | undefined;
   let heading: HTMLElement | undefined = $state();
   let nextButton: HTMLButtonElement | undefined = $state();
@@ -114,7 +119,10 @@
   const asked = $derived(round ? round.pairs[round.order[index] as number] : undefined);
 
   onMount(() => {
-    void listResults('name-face').then((r) => (history = r));
+    // Rounds are compared only with rounds in the same language.
+    void Promise.all([listResults('name-face'), bank]).then(
+      ([r, b]) => (history = r.filter((h) => langOf(h.r.c) === b.lang)),
+    );
     void readSettings().then((s) => (pace = s.pace));
     const onVisibility = () => {
       // Study time only runs while the page is in view.
@@ -168,6 +176,8 @@
   }
 
   async function start() {
+    const { lang: own, texts: namePool } = await bank;
+    lang = own;
     // New names where possible: the seed whose names overlap least with the last few rounds.
     seed = freshestSeed(
       Array.from({ length: 12 }, () => newSeed()),
@@ -256,6 +266,7 @@
         n: round.pairs.length,
         s: seed,
         m: 'learn',
+        ...langTag(lang),
         ...(practice !== undefined ? { cu: 1 as const } : {}),
       },
       m: { f: found, ty: foundTyped },
@@ -296,7 +307,7 @@
 
   function onKey(event: KeyboardEvent) {
     if (phase !== 'quiz' || typing || event.altKey || event.ctrlKey || event.metaKey) return;
-    const n = Number(event.key);
+    const n = Number(latinDigits(event.key));
     const choices = round?.choices[index];
     if (choices && n >= 1 && n <= choices.length) {
       event.preventDefault();
@@ -489,7 +500,7 @@
         <div class="ex-picks" role="group" aria-label={t('nf.choices')}>
           {#each r.choices[index] ?? [] as name, i (name)}
             <button type="button" class="ex-pick" onclick={() => answer(name, false)}>
-              <span class="sr-only">{i + 1}. </span>{name}
+              <span class="sr-only">{num(i + 1)}. </span>{name}
             </button>
           {/each}
           <button type="button" class="ex-pick quiet" onclick={typeInstead}>{t('nf.type')}</button>

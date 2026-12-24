@@ -33,7 +33,7 @@
   import Quit from '../frame/Quit.svelte';
   import Run from '../frame/Run.svelte';
   import Setup from '../frame/Setup.svelte';
-  import { useT, type MessageKey } from '../../i18n/index.ts';
+  import { formatLocale, type MessageKey, num, useT } from '../../i18n/index.ts';
 
   interface Props {
     /** `plan`: one round inside the daily plan, then `onDone`. `quick` makes the round shorter. */
@@ -44,7 +44,7 @@
   let { mode = 'free', quick = false, onDone }: Props = $props();
 
   const t = useT();
-  const locale = document.documentElement.lang || 'en';
+  const locale = formatLocale();
   const seconds = new Intl.NumberFormat(locale, {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
@@ -64,14 +64,14 @@
         key: 'level',
         label: t('opt.level'),
         auto: suggested,
-        choices: [1, 2, 3].map((n) => ({ value: n, label: String(n) })),
+        choices: [1, 2, 3].map((n) => ({ value: n, label: num(n) })),
         say: (v) => t('opt.level.say', { n: String(v) }),
       },
       {
         key: 'boards',
         label: t('opt.boards'),
         auto: TRIALS,
-        choices: [8, 12, 20].map((n) => ({ value: n, label: String(n) })),
+        choices: [8, 12, 20].map((n) => ({ value: n, label: num(n) })),
         say: (v) => t('opt.boards.say', { n: String(v) }),
       },
     ],
@@ -285,7 +285,7 @@
     <div aria-live="assertive">
       <p>{t('search.target')}</p>
       <span class="gapring target countdown-ring">{@render ring('up', '3rem')}</span>
-      <p class="ex-countdown-n">{countdown}</p>
+      <p class="ex-countdown-n">{num(countdown)}</p>
     </div>
   </section>
 {:else if phase === 'running' && trial}

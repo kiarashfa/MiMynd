@@ -1,14 +1,15 @@
 ---
 // 404 page: a memory game of 404 with the middle card missing.
 import Base from '../layouts/Base.astro';
-import { localePath } from '../i18n/config.ts';
-import { useT } from '../i18n/index.ts';
+import { defaultLocale, localePath } from '../i18n/config.ts';
+import { useT } from '../i18n/server.ts';
 
-const t = useT();
-const href = (path: string) => localePath('en', path, import.meta.env.BASE_URL);
+const locale = defaultLocale;
+const t = useT(locale);
+const href = (path: string) => localePath(locale, path, import.meta.env.BASE_URL);
 ---
 
-<Base title={t('notfound.title')} description={t('notfound.description')} noindex>
+<Base locale={locale} title={t('notfound.title')} description={t('notfound.description')} noindex>
   <main id="main" class="wrap page nf">
     <div class="nf-text">
       <p class="label">{t('notfound.eyebrow')}</p>

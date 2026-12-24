@@ -1,0 +1,20 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import GoNoGo from '../../../../games/go-no-go/GoNoGo.svelte';
+import { localePaths, type Locale } from '../../../../i18n/config.ts';
+import { useT } from '../../../../i18n/server.ts';
+
+export const getStaticPaths = localePaths;
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useT(locale);
+---
+
+<Base locale={locale} title={t('game.goNoGo')} description={t('game.goNoGo.description')}>
+  <main id="main" class="wrap page ex-page">
+    <GoNoGo client:only="svelte" />
+  </main>
+</Base>

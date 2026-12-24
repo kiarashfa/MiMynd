@@ -4,9 +4,11 @@
 import type { Format, InputMethod, Pace } from '../engine/math/scoring.ts';
 import type { PassageLength } from '../engine/reading.ts';
 import { appendEvent, listEvents, type LogEvent } from './events.ts';
+import type { InLanguage } from './language.ts';
 
 /* `c.cu` marks a practice round set up by hand: it is stored with `ok: false`, so it never counts
-   toward bests, medals, levels or the Brain Profile. */
+   toward bests, medals, levels or the Brain Profile. `c.lg` is the language of an exercise made of
+   words (see language.ts). */
 
 /** Payload of a Speed Math result. Keys are short because the whole log is one save file. */
 export interface SpeedMathResult {
@@ -23,7 +25,7 @@ export interface SpeedMathResult {
 /** Payload of a Read Aloud result: passage id (or 'own' for pasted text), words, length; ms and words per minute. */
 export interface ReadAloudResult {
   g: 'read-aloud';
-  c: { p: string; w: number; len: PassageLength | 'own'; cu?: 1 };
+  c: { p: string; w: number; len: PassageLength | 'own'; cu?: 1 } & InLanguage;
   m: { ms: number; wpm: number };
   ok: boolean;
 }
@@ -51,7 +53,7 @@ export interface SpatialSpanResult {
 /** Payload of a Word-List Recall run: list size and seed; words found and entries that matched none. */
 export interface WordListResult {
   g: 'word-list';
-  c: { n: number; s: string; cu?: 1 };
+  c: { n: number; s: string; cu?: 1 } & InLanguage;
   m: { f: number; x: number };
   pace: Pace;
   ok: boolean;
@@ -64,7 +66,14 @@ export interface WordListResult {
  */
 export interface NameFaceResult {
   g: 'name-face';
-  c: { n: number; s: string; m: 'learn' | 'recall'; tr?: 1 | 2 | 3; p?: number[]; cu?: 1 };
+  c: {
+    n: number;
+    s: string;
+    m: 'learn' | 'recall';
+    tr?: 1 | 2 | 3;
+    p?: number[];
+    cu?: 1;
+  } & InLanguage;
   m: { f: number; ty: number; u?: number };
   pace: Pace;
   ok: boolean;

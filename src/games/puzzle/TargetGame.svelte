@@ -2,7 +2,7 @@
   import { play } from '../../lib/sound/play.ts';
   import type { DailyPuzzle } from '../../engine/puzzle/daily.ts';
   import { apply, combine, makeTarget, solveTarget, type Op } from '../../engine/puzzle/target.ts';
-  import { useT } from '../../i18n/index.ts';
+  import { num, useT } from '../../i18n/index.ts';
 
   interface Props {
     puzzle: DailyPuzzle;
@@ -122,12 +122,16 @@
   <div class="card px-5 py-5 text-center">
     <p class="text-sm font-bold text-muted">{t('puzzle.target.goal')}</p>
     <p class="text-[3.25rem] leading-none font-extrabold tabular-nums" data-target={p.target}>
-      {p.target}
+      {num(p.target)}
     </p>
   </div>
   {#if reveal}
     <ol class="card space-y-1 px-5 py-4 text-lg tabular-nums">
-      {#each solution as s, i (i)}<li>{s.a} {SYMBOL[s.op]} {s.b} = {s.result}</li>{/each}
+      {#each solution as s, i (i)}<li>
+          {num(s.a)}
+          {SYMBOL[s.op]}
+          {num(s.b)} = {num(s.result)}
+        </li>{/each}
     </ol>
   {:else}
     <div
@@ -142,7 +146,7 @@
           class={['tile', first === i && 'chosen', n === p.target && 'hit']}
           aria-pressed={first === i}
           data-tile={n}
-          onclick={() => pickTile(i)}>{n}</button
+          onclick={() => pickTile(i)}>{num(n)}</button
         >
       {/each}
     </div>

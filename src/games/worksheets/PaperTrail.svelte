@@ -3,7 +3,7 @@
   // own time; in large print each has a page.
   import { trailMarks } from '../../engine/paper.ts';
   import type { Shape, Trail } from '../../engine/trails.ts';
-  import { useT } from '../../i18n/index.ts';
+  import { num, useT } from '../../i18n/index.ts';
   import PaperHow from './PaperHow.svelte';
 
   let { trails, large }: { trails: Trail[]; large: boolean } = $props();
@@ -33,7 +33,7 @@
         <span class="aside">
           <span class="example">
             {#each EXAMPLE[trail.part] as [shape, n], i (i)}
-              {#if i}<i></i>{/if}<span class={['small', shape]}>{n}</span>
+              {#if i}<i></i>{/if}<span class={['small', shape]}>{num(n)}</span>
             {/each}
           </span>
           {#if trails.length > 1}

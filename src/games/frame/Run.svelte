@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
   import { onMount } from 'svelte';
   import Icon from '../../components/Icon.svelte';
-  import { useT } from '../../i18n/index.ts';
+  import { num, useT } from '../../i18n/index.ts';
   import type { IconName } from '../../lib/icons.ts';
   import { useMedia } from '../../lib/media.svelte.ts';
   import { usePlan } from './plan.ts';
@@ -102,7 +102,8 @@
       <h1>{title}</h1>
       {#if label}<span class="ex-sep">{label}</span>{/if}
       {#if plan}
-        <span class="ex-sep">{t('plan.title')} {plan.step + 1} / {plan.names.length}</span>
+        <span class="ex-sep">{t('plan.title')} {num(plan.step + 1)} / {num(plan.names.length)}</span
+        >
       {/if}
     </span>
     <div class="ex-tools">

@@ -4,7 +4,7 @@
   import { onMount } from 'svelte';
   import type { DailyPuzzle } from '../../engine/puzzle/daily.ts';
   import { GRID, makePath, SHOWS } from '../../engine/puzzle/path.ts';
-  import { useT } from '../../i18n/index.ts';
+  import { num, useT } from '../../i18n/index.ts';
 
   interface Props {
     puzzle: DailyPuzzle;
@@ -134,7 +134,7 @@
         })}
         aria-disabled={showing}
         onclick={() => tap(cell)}
-        >{#if step >= 0}{step + 1}{:else if answer >= 0}{answer + 1}{/if}</button
+        >{#if step >= 0}{num(step + 1)}{:else if answer >= 0}{num(answer + 1)}{/if}</button
       >
     {/each}
   </div>

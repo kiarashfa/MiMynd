@@ -43,7 +43,7 @@
   import Result from '../frame/Result.svelte';
   import Run from '../frame/Run.svelte';
   import Setup from '../frame/Setup.svelte';
-  import { useT, type MessageKey } from '../../i18n/index.ts';
+  import { formatLocale, type MessageKey, useT } from '../../i18n/index.ts';
   import { spoken } from './question.ts';
   import Rule from './Rule.svelte';
 
@@ -56,7 +56,7 @@
   let { mode = 'free', quick = false, onDone }: Props = $props();
 
   const t = useT();
-  const locale = document.documentElement.lang || 'en';
+  const locale = formatLocale();
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
   const percent = new Intl.NumberFormat(locale, { style: 'percent' });
   const dark = useDark();

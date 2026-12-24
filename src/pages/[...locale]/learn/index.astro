@@ -1,0 +1,218 @@
+---
+import '../../../styles/learn.css';
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
+import { localePath, localePaths, type Locale } from '../../../i18n/config.ts';
+import { useT } from '../../../i18n/server.ts';
+import { loadArticles } from '../../../lib/learn.ts';
+import { columnPlan, LEARN_TILES } from '../../../lib/practice-grid.ts';
+
+export const getStaticPaths = localePaths;
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useT(locale);
+const articles = await loadArticles(locale);
+const plan = columnPlan(articles.length, LEARN_TILES);
+const vars = plan.map((cols, i) => `--c${i}: ${cols}`).join('; ');
+---
+
+<Base locale={locale} title={t('learn.title')} description={t('learn.description')}>
+  <main id="main" class="wrap page">
+    <h1 class="page-title">{t('learn.title')}</h1>
+    <p class="page-lede">{t('learn.lede')}</p>
+
+    <div class="lgrid-box">
+      <ul class="lgrid" style={vars}>
+        {articles.map((a, i) => (
+          <li>
+            <a
+              class="ltile"
+              href={localePath(locale, `learn/${a.id}/`, import.meta.env.BASE_URL)}
+              style={`view-transition-name: ${a.card}`}
+            >
+              <span class="ltile-top">
+                <span class="tile-icon">
+                  <Icon name={a.icon} />
+                </span>
+                {i === 0 && <span class="ltile-start">{t('learn.start')}</span>}
+              </span>
+              <span class="ltile-text">
+                <strong class="ltile-name" style={`view-transition-name: title-${a.id}`}>
+                  {a.title}
+                </strong>
+                <span class="ltile-num">{t('learn.article', { n: a.number })}</span>
+                <span class="ltile-detail">{a.description}</span>
+              </span>
+              <span class="ltile-foot">
+                <span class="ltile-min">{t('learn.minRead', { count: a.minutes })}</span>
+                <Icon name="arrow-right" class="ltile-go" />
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .lgrid-box {
+    margin-top: 1.5rem;
+    container: learn / inline-size;
+  }
+  /* Equal tiles, never stretched. The column count per width band comes from
+     src/lib/practice-grid.ts through --c0 to --c5; the bands below are bandStarts(LEARN_TILES). */
+  .lgrid {
+    --cols: var(--c0);
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+  @container learn (min-width: 35.5rem) {
+    .lgrid {
+      --cols: var(--c1);
+    }
+  }
+  @container learn (min-width: 41.5rem) {
+    .lgrid {
+      --cols: var(--c2);
+    }
+  }
+  @container learn (min-width: 54rem) {
+    .lgrid {
+      --cols: var(--c3);
+    }
+  }
+  @container learn (min-width: 63rem) {
+    .lgrid {
+      --cols: var(--c4);
+    }
+  }
+  @container learn (min-width: 72.5rem) {
+    .lgrid {
+      --cols: var(--c5);
+    }
+  }
+  .ltile {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    text-decoration: none;
+  }
+  .ltile:hover {
+    background: var(--surface-2);
+  }
+  .ltile-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .ltile-start {
+    padding: 0.125rem 0.625rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+    color: var(--accent);
+    font-size: 0.8125rem;
+    font-weight: 800;
+  }
+  .ltile-text {
+    display: grid;
+    gap: 0.25rem;
+  }
+  /* Above the title on screen, after it for screen readers (the link reads as its title first). */
+  .ltile-num {
+    order: -1;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .ltile-name {
+    font-size: 1.25rem;
+    line-height: 1.3;
+    font-weight: 800;
+  }
+  .ltile-detail {
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .ltile-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: auto;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .ltile-go {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .ltile:hover .ltile-go {
+    color: var(--accent);
+  }
+
+  /* Phone: one surface with rows, like Practice. */
+  @media (max-width: 47.99rem) {
+    .lgrid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      overflow: hidden;
+      border-radius: var(--radius-card);
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
+    }
+    .lgrid li + li .ltile {
+      border-top: 1px solid var(--line);
+    }
+    .ltile {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 1rem;
+      row-gap: 0;
+      padding: 1rem;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .ltile-top {
+      grid-row: span 2;
+    }
+    .ltile-start,
+    .ltile-detail {
+      display: none;
+    }
+    .ltile-text {
+      grid-column: 2;
+    }
+    .ltile-num {
+      order: 2;
+      font-size: 0.875rem;
+    }
+    .ltile-name {
+      font-size: 1.0625rem;
+    }
+    .ltile-foot {
+      display: contents;
+    }
+    .ltile-min {
+      display: none;
+    }
+    .ltile-go {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+    }
+  }
+</style>

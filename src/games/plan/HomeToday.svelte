@@ -13,16 +13,14 @@
   import { DEFAULT_THRESHOLD, streak as weekStreak } from '../../engine/streak.ts';
   import type { VacationPayload } from '../../data/sessions.ts';
   import { localDate } from '../../engine/time.ts';
-  import { localePath } from '../../i18n/config.ts';
-  import { useT, type MessageKey } from '../../i18n/index.ts';
+  import { clock, formatLocale, type MessageKey, num, pageHref, useT } from '../../i18n/index.ts';
   import { buildPlan, loadProgress } from './today.ts';
   import { firstFinishes, listPuzzles } from '../../data/puzzles.ts';
   import { puzzleFor } from '../../engine/puzzle/daily.ts';
-  import { formatClock } from '../../engine/math/scoring.ts';
 
   const t = useT();
-  const locale = document.documentElement.lang || 'en';
-  const href = (path: string) => localePath(locale, path, import.meta.env.BASE_URL);
+  const locale = formatLocale();
+  const href = pageHref;
   const today = localDate(new Date());
   const todayPuzzle = puzzleFor(today);
   /** Today's puzzle: undefined while open, the time when solved, '' when the answer was shown. */
@@ -97,7 +95,7 @@
     const activity = await listActivity();
     void listPuzzles().then((l) => {
       const f = firstFinishes(l).get(today);
-      puzzleDone = f ? (f.p.ok ? formatClock(f.p.ms) : '') : undefined;
+      puzzleDone = f ? (f.p.ok ? clock(f.p.ms) : '') : undefined;
     });
     sessions = activity.sessions;
     checks = activity.checks.map((c) => c.ts);
@@ -175,7 +173,7 @@
             {/each}
           </svg>
           <div class="plan-ring-text" aria-hidden="true">
-            <b>{done}</b><span>{t('home.plan.of', { total: rows.length })}</span>
+            <b>{num(done)}</b><span>{t('home.plan.of', { total: rows.length })}</span>
           </div>
         </div>
         <div>

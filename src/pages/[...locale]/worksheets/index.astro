@@ -1,0 +1,50 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Worksheets from '../../../games/worksheets/Worksheets.svelte';
+import { localePaths, type Locale } from '../../../i18n/config.ts';
+import { useT } from '../../../i18n/server.ts';
+
+export const getStaticPaths = localePaths;
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useT(locale);
+---
+
+<Base locale={locale} title={t('paper.title')} description={t('paper.description')}>
+  <main id="main" class="wrap page">
+    <Worksheets client:only="svelte" />
+  </main>
+</Base>
+
+<style is:global>
+  /* On paper there are only the sheets: no page around them, white in every theme. */
+  @page {
+    margin: 10mm;
+  }
+  @media print {
+    html,
+    body {
+      background: #fff !important;
+    }
+    .skip-link,
+    .topbar,
+    .site-foot,
+    .bottom-tabs,
+    [data-update],
+    [data-consent] {
+      display: none !important;
+    }
+    body,
+    body > div,
+    main.page {
+      display: block !important;
+      max-width: none !important;
+      min-height: 0 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+  }
+</style>

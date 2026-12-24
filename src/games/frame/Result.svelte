@@ -3,8 +3,7 @@
   import { onMount, tick, type Snippet } from 'svelte';
   import Icon from '../../components/Icon.svelte';
   import type { Discard } from '../../data/discard.ts';
-  import { localePath } from '../../i18n/config.ts';
-  import { useT } from '../../i18n/index.ts';
+  import { pageHref, useT } from '../../i18n/index.ts';
   import type { IconName } from '../../lib/icons.ts';
   import PlanSteps from './PlanSteps.svelte';
   import { usePlan } from './plan.ts';
@@ -58,7 +57,7 @@
   const t = useT();
   const plan = usePlan();
   const next = $derived(plan ? plan.names[plan.step + 1] : undefined);
-  const exercises = localePath('en', 'practice/', import.meta.env.BASE_URL);
+  const exercises = pageHref('practice/');
 
   let discarded = $state(false);
   let busy = $state(false);

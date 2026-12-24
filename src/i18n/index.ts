@@ -1,44 +1,41 @@
-// Messages and formatting. Components never hold user-facing strings: they call t('key').
-// A message is a string or a set of plural forms, with {name} placeholders filled from params.
+// The language of the open page, for everything that runs in the browser. Components never hold
+// user-facing strings: they call t('key'). English is part of the scripts; a page in another
+// language brings its messages in a file of its own (see server.ts), so English pages never load
+// them. Pages under src/pages use server.ts instead.
 
-import { defaultLocale, type Locale } from './config.ts';
+import { formatClock } from '../engine/math/scoring.ts';
+import { defaultLocale, isLocale, localePath, type Locale } from './config.ts';
+import { createT, type Translation } from './create.ts';
+import { digits } from './digits.ts';
 import en from './en.ts';
 
-export type MessageKey = keyof typeof en;
-export type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
-export type Message = string | PluralForms;
-export type Params = Record<string, string | number>;
+export type { Message, MessageKey, Params, PluralForms } from './create.ts';
+export { createT } from './create.ts';
+export { latinDigits } from './digits.ts';
 
-const catalogs: Record<Locale, Record<MessageKey, Message>> = { en };
-
-export function createT<K extends string>(messages: Record<K, Message>, locale: string) {
-  const plurals = new Intl.PluralRules(locale);
-  const numbers = new Intl.NumberFormat(locale);
-  return (key: K, params: Params = {}): string => {
-    const message = messages[key];
-    const text =
-      typeof message === 'string'
-        ? message
-        : // A form for none is used when given; English plural rules never ask for it.
-          ((Number(params['count'] ?? 0) === 0 ? message.zero : undefined) ??
-          message[plurals.select(Number(params['count'] ?? 0))] ??
-          message.other);
-    return text.replace(/\{(\w+)\}/g, (whole, name: string) => {
-      const value = params[name];
-      if (value === undefined) return whole;
-      return typeof value === 'number' ? numbers.format(value) : value;
-    });
-  };
+declare global {
+  var mimyndMessages: Translation | undefined;
 }
 
-export function useT(locale: Locale = defaultLocale) {
-  return createT(catalogs[locale], locale);
+/** The language of the open page. */
+export function pageLocale(): Locale {
+  const lang = typeof document === 'undefined' ? '' : document.documentElement.lang;
+  return isLocale(lang) ? lang : defaultLocale;
 }
 
-export function formatNumber(locale: string, value: number, options?: Intl.NumberFormatOptions) {
-  return new Intl.NumberFormat(locale, options).format(value);
+/** The language tag for Intl: numbers, dates and lists. */
+export const formatLocale = (): string => pageLocale();
+
+/** The address of `path` in the language of the page. */
+export const pageHref = (path: string): string =>
+  localePath(pageLocale(), path, import.meta.env.BASE_URL);
+
+export function useT() {
+  return createT({ ...en, ...globalThis.mimyndMessages }, formatLocale());
 }
 
-export function formatDate(locale: string, date: Date, options?: Intl.DateTimeFormatOptions) {
-  return new Intl.DateTimeFormat(locale, options).format(date);
-}
+/** A number, or text with numbers in it, in the digits of the page. */
+export const num = (value: string | number): string => digits(value, formatLocale());
+
+/** A time as minutes and seconds, in the digits of the page. */
+export const clock = (ms: number): string => num(formatClock(ms));
