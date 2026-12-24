@@ -61,7 +61,8 @@ const href = (id = '') =>
             {t('learn.back')}
           </a>
           <p class="lmeta">
-            {t('learn.articleOf', { n: current.number, total: articles.length })} ·{' '}
+            {t('learn.articleOf', { n: current.number, total: articles.length })}
+            {t('app.dot')}
             {t('learn.minRead', { count: current.minutes })}
           </p>
           <h1 class="ltitle" style={`view-transition-name: title-${current.id}`}>

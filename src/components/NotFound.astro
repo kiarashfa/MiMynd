@@ -1,0 +1,140 @@
+---
+// What the 404 page says and shows, in every language: a memory game of 404 with the middle card
+// missing. The page around it is a <main class="nf">.
+import { localePath, type Locale } from '../i18n/config.ts';
+import { digits } from '../i18n/digits.ts';
+import { useT } from '../i18n/server.ts';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const four = digits(4, locale);
+const t = useT(locale);
+const href = (path: string) => localePath(locale, path, import.meta.env.BASE_URL);
+---
+
+<div class="nf-text">
+  <p class="label">{t('notfound.eyebrow')}</p>
+  <h1>{t('notfound.heading')}</h1>
+  <p class="nf-body">{t('notfound.body')}</p>
+  <nav class="nf-ways" aria-label={t('notfound.ways')}>
+    <a class="btn-primary" href={href('')}>
+      {t('notfound.home')}
+    </a>
+    <a class="nf-link" href={href('practice/')}>
+      {t('nav.practice')}
+    </a>
+    <a class="nf-link" href={href('learn/')}>
+      {t('nav.learn')}
+    </a>
+  </nav>
+</div>
+<div class="nf-art" aria-hidden="true">
+  <svg class="nf-svg" viewBox="0 0 320 260" width="320" height="260">
+    <ellipse class="nf-shade" cx="160" cy="214" rx="120" ry="9" />
+    <g transform="rotate(-6 62 132)">
+      <rect class="nf-card" x="20" y="72" width="84" height="116" rx="15" />
+      <text class="nf-num" x="62" y="151" text-anchor="middle">
+        {four}
+      </text>
+    </g>
+    <rect class="nf-slot" x="118" y="66" width="84" height="116" rx="15" />
+    <text class="nf-q" x="160" y="143" text-anchor="middle">
+      {locale === 'fa' ? '؟' : '?'}
+    </text>
+    <g transform="rotate(6 258 132)">
+      <rect class="nf-card" x="216" y="72" width="84" height="116" rx="15" />
+      <text class="nf-num" x="258" y="151" text-anchor="middle">
+        {four}
+      </text>
+    </g>
+  </svg>
+</div>
+
+<style is:global>
+  /* Text on the left, the approved 4 ? 4 picture on the right; on a phone the picture comes first. */
+  .nf {
+    display: grid;
+    align-items: center;
+    gap: 2rem;
+    min-height: calc(100dvh - 12rem);
+    padding-block: 2rem 3rem;
+  }
+  @media (min-width: 48rem) {
+    .nf {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 4rem;
+      padding-block: 4rem;
+    }
+  }
+  .nf-text h1 {
+    margin-top: 0.5rem;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .nf-body {
+    margin-top: 0.875rem;
+    max-width: 28rem;
+    color: var(--muted);
+    font-size: 1.1875rem;
+  }
+  .nf-ways {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    margin-top: 2rem;
+  }
+  .nf-link {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    color: var(--accent);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  .nf-art {
+    display: grid;
+    place-items: center;
+  }
+  .nf-svg {
+    width: 100%;
+    max-width: 24rem;
+    height: auto;
+  }
+  .nf-shade {
+    fill: var(--surface);
+  }
+  .nf-card {
+    fill: var(--surface-2);
+  }
+  .nf-num {
+    fill: var(--accent);
+    font-size: 64px;
+    font-weight: 800;
+  }
+  .nf-slot {
+    fill: none;
+    stroke: var(--memory);
+    stroke-width: 3;
+    stroke-dasharray: 8 8;
+  }
+  .nf-q {
+    fill: var(--memory);
+    font-size: 54px;
+    font-weight: 800;
+  }
+  @media (max-width: 47.99rem) {
+    .nf-art {
+      order: -1;
+    }
+    .nf-svg {
+      max-width: 15rem;
+    }
+  }
+</style>

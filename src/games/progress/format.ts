@@ -15,11 +15,12 @@ export function resultFormat(t: T, locale: string) {
     maximumFractionDigits: 1,
   });
   const percent = new Intl.NumberFormat(locale, { style: 'percent' });
+  const dot = t('app.dot');
   const relaxed = (r: GameResult) =>
-    'pace' in r && r.pace === 'relaxed' ? ` · ${t('progress.relaxed')}` : '';
+    'pace' in r && r.pace === 'relaxed' ? `${dot}${t('progress.relaxed')}` : '';
   /** Results in another language than the page say which one. */
   const language = (x: InLanguage) =>
-    langOf(x) === pageLocale() ? '' : ` · ${LANGUAGE_NAMES[langOf(x)]}`;
+    langOf(x) === pageLocale() ? '' : `${dot}${LANGUAGE_NAMES[langOf(x)]}`;
   /** The span direction a personal-best key is about, if any. */
   const keyDirection = (key?: string) =>
     key?.match(/^spatial-span:([fb]):/)?.[1] as 'f' | 'b' | undefined;
@@ -29,34 +30,34 @@ export function resultFormat(t: T, locale: string) {
       case 'speed-math': {
         const format = t(r.c.f === 'sheet' ? 'speed.format.sheet' : 'speed.format.cards');
         const input = t(r.im === 'touch' ? 'progress.input.touch' : 'progress.input.keyboard');
-        return `${t('game.speedMath')} · ${format} · ${num(r.c.n)} · ${input}${relaxed(r)}`;
+        return `${t('game.speedMath')}${dot}${format}${dot}${num(r.c.n)}${dot}${input}${relaxed(r)}`;
       }
       case 'read-aloud':
-        return `${t('game.readAloud')} · ${t(`read.length.${r.c.len}` as MessageKey)}${language(r.c)}`;
+        return `${t('game.readAloud')}${dot}${t(`read.length.${r.c.len}` as MessageKey)}${language(r.c)}`;
       case 'n-back':
         return `${t('game.nBack')}${relaxed(r)}`;
       case 'spatial-span': {
         const d = keyDirection(key);
-        return `${t('game.spatialSpan')}${d ? ` · ${t(d === 'f' ? 'span.forward' : 'span.backward')}` : ''}${relaxed(r)}`;
+        return `${t('game.spatialSpan')}${d ? `${dot}${t(d === 'f' ? 'span.forward' : 'span.backward')}` : ''}${relaxed(r)}`;
       }
       case 'word-list':
-        return `${t('game.wordList')} · ${t('words.size', { count: r.c.n })}${language(r.c)}${relaxed(r)}`;
+        return `${t('game.wordList')}${dot}${t('words.size', { count: r.c.n })}${language(r.c)}${relaxed(r)}`;
       case 'name-face':
         return r.c.m === 'recall'
-          ? `${t('game.nameFace')} · ${t('nf.famous.tier', { n: r.c.tr ?? 1 })}${language(r.c)}${relaxed(r)}`
-          : `${t('game.nameFace')} · ${t('nf.pairs', { count: r.c.n })}${language(r.c)}${relaxed(r)}`;
+          ? `${t('game.nameFace')}${dot}${t('nf.famous.tier', { n: r.c.tr ?? 1 })}${language(r.c)}${relaxed(r)}`
+          : `${t('game.nameFace')}${dot}${t('nf.pairs', { count: r.c.n })}${language(r.c)}${relaxed(r)}`;
       case 'picture-recall':
-        return `${t('game.pictureRecall')} · ${t('pics.levelName', { n: r.c.l, count: r.m.k })}${relaxed(r)}`;
+        return `${t('game.pictureRecall')}${dot}${t('pics.levelName', { n: r.c.l, count: r.m.k })}${relaxed(r)}`;
       case 'go-no-go':
-        return `${t('game.goNoGo')} · ${t(r.im === 'touch' ? 'progress.input.touch' : 'progress.input.keyboard')}${relaxed(r)}`;
+        return `${t('game.goNoGo')}${dot}${t(r.im === 'touch' ? 'progress.input.touch' : 'progress.input.keyboard')}${relaxed(r)}`;
       case 'trail-making': {
         const p = key?.match(/^trail-making:([ab]):/)?.[1];
-        return `${t('game.trailMaking')}${p ? ` · ${t(p === 'a' ? 'trail.partA' : 'trail.partB')}` : ''}${relaxed(r)}`;
+        return `${t('game.trailMaking')}${p ? `${dot}${t(p === 'a' ? 'trail.partA' : 'trail.partB')}` : ''}${relaxed(r)}`;
       }
       case 'visual-search':
-        return `${t('game.visualSearch')} · ${t('nback.level')} ${num(r.c.l)}${relaxed(r)}`;
+        return `${t('game.visualSearch')}${dot}${t('nback.level')} ${num(r.c.l)}${relaxed(r)}`;
       case 'rule-switch':
-        return `${t('game.ruleSwitch')} · ${t(`rs.with.${r.c.w}` as MessageKey)} · ${t('nback.level')} ${num(r.c.l)}${relaxed(r)}`;
+        return `${t('game.ruleSwitch')}${dot}${t(`rs.with.${r.c.w}` as MessageKey)}${dot}${t('nback.level')} ${num(r.c.l)}${relaxed(r)}`;
     }
   }
 
@@ -76,7 +77,7 @@ export function resultFormat(t: T, locale: string) {
           r.m.b ? `${t('span.backward')} ${num(r.m.b)}` : '',
         ]
           .filter(Boolean)
-          .join(' · ');
+          .join(dot);
       }
       case 'word-list':
       case 'name-face':
@@ -91,7 +92,7 @@ export function resultFormat(t: T, locale: string) {
         return [r.m.a, r.m.b]
           .filter((v): v is number => !!v)
           .map(clock)
-          .join(' · ');
+          .join(dot);
       }
       case 'rule-switch':
         return t('gng.ms', { ms: whole.format(r.m.ms) });

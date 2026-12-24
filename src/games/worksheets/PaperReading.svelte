@@ -12,7 +12,7 @@
   <div class="column">
     <h2>{passage.title}</h2>
     <p class="by">
-      {book.title} · {book.translator
+      {book.title}{t('app.dot')}{book.translator
         ? t('read.by.translated', { author: book.author, translator: book.translator })
         : book.author}
     </p>

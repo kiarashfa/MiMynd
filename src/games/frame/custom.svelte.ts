@@ -3,6 +3,7 @@
 // change lasts only while the visitor stays on that exercise.
 
 import { readSettings } from '../../data/settings.ts';
+import { useT } from '../../i18n/index.ts';
 
 export type CustomValue = string | number | string[];
 
@@ -68,7 +69,7 @@ export function createCustom(inPlan: () => boolean, options: () => CustomOption[
     get summary() {
       return overrides()
         .map(({ option, value }) => option.say?.(value) ?? label(option, value))
-        .join(', ');
+        .join(useT()('app.comma'));
     },
     /** A hand-set value, or undefined while automatic. */
     value<T extends CustomValue>(key: string): T | undefined {

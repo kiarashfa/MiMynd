@@ -3,6 +3,7 @@
   // save now, disconnect. The cloud code loads only when it is needed.
   import { onMount } from 'svelte';
   import Icon from '../../components/Icon.svelte';
+  import { cloudErrorText } from '../../lib/cloud-text.ts';
   import { cloudConfig } from '../../lib/cloud/config.ts';
   import {
     cloudDot,
@@ -57,7 +58,7 @@
   }
 
   function fail(error: unknown) {
-    message = error instanceof Error ? error.message : t('cloud.failed');
+    message = cloudErrorText(t, error);
   }
 
   onMount(() => {

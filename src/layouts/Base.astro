@@ -67,6 +67,7 @@ const isCurrent = (path: string) => {
     <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
     <link rel="manifest" href={`${base}site.webmanifest`} />
     <meta name="theme-color" content="#121810" />
+    <slot name="head" />
     <script is:inline src={`${base}boot.js`}></script>
     {messages && <script is:inline src={`${base}messages/${messages.name}.js`} />}
   </head>
@@ -138,7 +139,7 @@ const isCurrent = (path: string) => {
                   <label>
                     <input type="radio" name="menu-text" value={i} class="sr-only" />
                     <span aria-hidden="true" style={`font-size: ${0.875 + i * 0.1875}rem`}>
-                      A
+                      {t('user.textSize.sample')}
                     </span>
                     <span class="sr-only">{digits(scale, locale)}</span>
                   </label>

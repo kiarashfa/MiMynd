@@ -7,6 +7,7 @@
   import { importText } from '../../data/backup.ts';
   import { MARKS, MAX_NAME, type MarkId, type Picture } from '../../data/profile.ts';
   import { useT, type MessageKey } from '../../i18n/index.ts';
+  import { cloudErrorText } from '../../lib/cloud-text.ts';
   import { cloudConfig } from '../../lib/cloud/config.ts';
   import { markChanged, PROVIDERS, type Provider } from '../../lib/cloud/state.ts';
   import type { SyncResult } from '../../lib/cloud/types.ts';
@@ -58,10 +59,12 @@
   let stats = $state<Stats>({ sessions: 0, days: 0, medals: 0 });
   let fileInput: HTMLInputElement | undefined = $state();
 
-  const names = providers.map((p) => PROVIDERS[p]).join(' or ');
+  const names = providers
+    .map((p) => PROVIDERS[p])
+    .reduce<string>((a, b) => (a ? t('app.or', { a, b }) : b), '');
 
   function fail(error: unknown) {
-    message = error instanceof Error ? error.message : t('cloud.failed');
+    message = cloudErrorText(t, error);
   }
 
   async function begin(event: Event) {

@@ -131,7 +131,7 @@
         onclick={() => (selected = i)}
         onkeydown={(e) => onKey(e, i)}
         >{v ? num(v) : ''}{#if clash.has(i) && !reveal}<span class="sr-only"
-            >, {t('puzzle.sudoku.clash')}</span
+            >{t('app.comma')}{t('puzzle.sudoku.clash')}</span
           >{/if}</button
       >
     {/each}

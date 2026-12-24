@@ -3,6 +3,7 @@ import { expect } from '@playwright/test';
 import { dirOf, localePath, localePaths } from '../../src/i18n/config.ts';
 import { digits, latinDigits } from '../../src/i18n/digits.ts';
 import en from '../../src/i18n/en.ts';
+import { CLOUD_MESSAGES } from '../../src/lib/cloud/errors.ts';
 import { createT, useT } from '../../src/i18n/index.ts';
 import { messagesFile, translationOf, useT as serverT } from '../../src/i18n/server.ts';
 
@@ -55,10 +56,14 @@ test('numbers in a message get the digits of the language, other text stays as i
   expect(t('b', { id: '4F2A' })).toBe('4F2A');
 });
 
-test('a message without a translation shows in English', () => {
-  const t = serverT('fa');
-  expect(t('nav.today')).toBe('امروز');
-  expect(t('app.name')).toBeTruthy();
+test('every message is translated, and nothing else', () => {
+  expect(serverT('fa')('nav.today')).toBe('امروز');
+  expect(Object.keys(translationOf('fa')).sort()).toEqual(Object.keys(en).sort());
+});
+
+test('the cloud errors are the words of the shared core', () => {
+  for (const [code, text] of Object.entries(CLOUD_MESSAGES))
+    expect(en[`cloud.error.${code}` as keyof typeof en]).toBe(text);
 });
 
 test('translations keep the placeholders of the English message', () => {
@@ -80,8 +85,12 @@ test('the messages of a language are a script of their own; English has none', (
 
 test('Persian spelling: no hamza above a final he, no Arabic ye or kaf, no Latin digits', () => {
   for (const [key, message] of Object.entries(translationOf('fa'))) {
-    const text = JSON.stringify(message).replace(/\{\w+\}/g, '');
-    expect(text, key).not.toMatch(/ه\u0654|\u06c0|[يك]|[0-9]/);
+    // A4 is the name of a paper size.
+    const text = [message]
+      .flatMap((m) => (typeof m === 'string' ? m : Object.values(m)))
+      .join(' ')
+      .replace(/\{\w+\}|A4/g, '');
+    expect(text, key).not.toMatch(/ه\u0654|\u06c0|[يك]|[0-9]| · /);
   }
 });
 

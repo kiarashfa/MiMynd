@@ -341,7 +341,8 @@
     {#snippet tools()}
       <div class="ex-sizes" role="group" aria-label={t('read.size')}>
         <button type="button" class="ex-tool" onclick={() => resize(-1)} disabled={size === 0}
-          ><span aria-hidden="true">A−</span><span class="sr-only">{t('read.size.down')}</span
+          ><span aria-hidden="true" dir="ltr">{t('user.textSize.sample')}−</span><span
+            class="sr-only">{t('read.size.down')}</span
           ></button
         >
         <button
@@ -349,7 +350,8 @@
           class="ex-tool"
           onclick={() => resize(1)}
           disabled={size === SIZES.length - 1}
-          ><span aria-hidden="true">A+</span><span class="sr-only">{t('read.size.up')}</span
+          ><span aria-hidden="true" dir="ltr">{t('user.textSize.sample')}+</span><span
+            class="sr-only">{t('read.size.up')}</span
           ></button
         >
       </div>
@@ -357,7 +359,7 @@
     <article class="card passage" aria-labelledby="ra-title">
       <h2 id="ra-title" bind:this={heading} tabindex="-1" class="outline-none">{text.title}</h2>
       {#if text.source}
-        <p class="by">{text.source.by} · {text.source.chapter}</p>
+        <p class="by">{text.source.by}{t('app.dot')}{text.source.chapter}</p>
       {/if}
       <p class="body" style:font-size={SIZES[size]}>{text.body}</p>
     </article>

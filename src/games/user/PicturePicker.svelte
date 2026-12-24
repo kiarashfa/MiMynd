@@ -387,7 +387,8 @@
           <div class="flex items-center gap-3">
             <Avatar picture={preview} size={40} />
             <Avatar picture={preview} size={28} />
-            {#if tab === 'photo' && bytes}<span class="text-sm text-muted">{num(bytes)} KB</span
+            {#if tab === 'photo' && bytes}<span class="text-sm text-muted"
+                >{t('picture.bytes', { count: bytes })}</span
               >{/if}
           </div>
         {/if}

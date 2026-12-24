@@ -606,8 +606,10 @@
         <span class="sr-only">{t('speed.result')}: </span>{clock(run.activeMs)}
       </h2>
       <p class="ex-detail">
-        {t('speed.pace', { seconds: decimal.format(run.secondsPerProblem) })} ·
-        {t('speed.accuracy', { percent: percent.format(run.firstTry) })}
+        {t('speed.pace', { seconds: decimal.format(run.secondsPerProblem) })}{t('app.dot')}{t(
+          'speed.accuracy',
+          { percent: percent.format(run.firstTry) },
+        )}
       </p>
       {#if isBest}<BestChip />{/if}
     {/snippet}

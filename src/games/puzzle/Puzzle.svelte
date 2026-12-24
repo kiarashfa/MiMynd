@@ -121,7 +121,8 @@
   const earlier = $derived(finishes.get(day));
   const run = $derived(puzzleRun(solvedOnTheDay(solves(list)), today));
   const kindName = (k: DailyPuzzle) =>
-    t(`puzzle.kind.${k.kind}` as MessageKey) + (k.hard ? ` · ${t('puzzle.harder')}` : '');
+    t(`puzzle.kind.${k.kind}` as MessageKey) +
+    (k.hard ? `${t('app.dot')}${t('puzzle.harder')}` : '');
 
   onMount(() => {
     void listPuzzles().then((l) => {

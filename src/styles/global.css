@@ -188,6 +188,10 @@
 html:lang(fa) {
   font-family: 'Estedad Variable', 'Nunito Sans Variable', ui-sans-serif, system-ui, sans-serif;
 }
+/* Persian letters reach further below the line than Latin ones. */
+html:lang(fa) .page-lede {
+  margin-top: 0.75rem;
+}
 /* Persian letters are joined: spacing would pull them apart. There are no capitals and no italics. */
 :lang(fa) {
   letter-spacing: 0 !important;

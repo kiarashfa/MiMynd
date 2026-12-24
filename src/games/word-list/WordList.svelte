@@ -260,7 +260,8 @@
                 class="sr-only"
               />
               <span
-                >{num(n)}{#if n === suggested}<span class="sr-only">, {t('words.suggested')}</span
+                >{num(n)}{#if n === suggested}<span class="sr-only"
+                    >{t('app.comma')}{t('words.suggested')}</span
                   >{/if}</span
               >
             </label>

@@ -161,3 +161,115 @@ test('Number Pattern is solved with Persian digits', async ({ page }) => {
     .poll(() => callSource<{ p: { ok: boolean } }[]>(page, 'data/puzzles.ts', 'listPuzzles'))
     .toMatchObject([{ p: { ok: true } }]);
 });
+
+const SCREENS = [
+  '',
+  'practice/',
+  'progress/',
+  ...['', 'profile', 'appearance', 'practice', 'sound', 'data', 'account'].map(
+    (s) => `user/${s && `?section=${s}`}`,
+  ),
+  'learn/',
+  'learn/how-it-works/',
+  'learn/the-idea/',
+  'learn/three-pillars/',
+  'learn/habit-tips/',
+  'learn/faq/',
+  'learn/glossary/',
+  'about/',
+  'puzzle/',
+  'worksheets/',
+  '404/',
+  ...['speed-math', 'read-aloud', 'n-back', 'spatial-span', 'word-list', 'name-face'].map(
+    (g) => `games/${g}/`,
+  ),
+  ...['picture-recall', 'go-no-go', 'trail-making', 'visual-search', 'rule-switch'].map(
+    (g) => `games/${g}/`,
+  ),
+  'games/self-check/',
+];
+/** Names and keys that stay in Latin letters. */
+const LATIN =
+  /Google Drive|Google Analytics|Dropbox|TMDB|image\.tmdb\.org|Xefy|eXir|Markey|PayPal|kiarashfa[\w.@/]*|github\.com\S*|THIRD_PARTY\.md|Train Your Brain: 60 Days to a Better Brain|API|Enter|Tab|Backspace|Esc|PDF|A4|Letter|JPEG|PNG|WebP|MiMynd|\b[MNY]\b/g;
+
+/** English words, Latin digits and dots between facts that a screen still shows. */
+async function leftovers(page: Page): Promise<string[]> {
+  const text = await page.locator('body').evaluate((body) => {
+    const copy = body.cloneNode(true) as HTMLElement;
+    // The cookie bar is English on purpose, the paper comes later, and the digits setting shows 123.
+    for (const el of copy.querySelectorAll(
+      'script, style, template, [data-consent], .paper, label:has([name="u-digits"])',
+    ))
+      el.remove();
+    const labels = [...copy.querySelectorAll('[aria-label], [placeholder], [alt]')].map((el) =>
+      ['aria-label', 'placeholder', 'alt'].map((a) => el.getAttribute(a) ?? '').join(' '),
+    );
+    return `${copy.textContent} ${labels.join(' ')}`;
+  });
+  return text.replace(LATIN, '').match(/[A-Za-z][A-Za-z ]+|[0-9]+| · /g) ?? [];
+}
+
+test('no English and no Latin digits are left on any Persian page', async ({ page }) => {
+  test.slow();
+  await serveSource(page);
+  const found: Record<string, string[]> = {};
+  const look = async (path: string) => {
+    await page.goto(`fa/${path}`);
+    await expect(page.locator('main')).toHaveText(/[\u0600-\u06ff]/);
+    await page.waitForLoadState('networkidle');
+    const left = await leftovers(page);
+    if (left.length) found[path] = left;
+    expect(await page.title(), path).toMatch(/ذهن من/);
+  };
+  await look('user/');
+  await seedProfile(page);
+  for (const path of SCREENS) await look(path);
+  expect(found).toEqual({});
+});
+
+test('results, bests and the self-check read in Persian on Progress', async ({ page }) => {
+  await serveSource(page);
+  await page.goto('fa/');
+  const base = { im: 'touch', pace: 'relaxed', ok: true };
+  const results = [
+    {
+      g: 'speed-math',
+      c: { f: 'sheet', n: 20, l: 1, s: 'a' },
+      m: { ms: 41_000, ft: 1, w: 0, pz: 0 },
+    },
+    { g: 'read-aloud', c: { p: 'x', w: 60, len: 'short', lg: 'fa' }, m: { ms: 30_000, wpm: 120 } },
+    { g: 'n-back', c: { n: 2, t: 20, s: 'a' }, m: { h: 5, mi: 1, fa: 1, acc: 0.9, d: 2 } },
+    { g: 'spatial-span', c: { s: 'a', d: 'fb' }, m: { f: 5, b: 4 } },
+    { g: 'word-list', c: { n: 10, s: 'a', lg: 'fa' }, m: { f: 7, x: 0 } },
+    { g: 'name-face', c: { n: 4, s: 'a', m: 'learn', lg: 'fa' }, m: { f: 3, ty: 0 } },
+    { g: 'picture-recall', c: { t: 'food', l: 1, s: 'a' }, m: { h: 4, fa: 0, k: 4 } },
+    { g: 'go-no-go', c: { n: 40, s: 'a' }, m: { h: 30, mi: 0, fa: 1, rt: 420, acc: 0.95 } },
+    { g: 'trail-making', c: { s: 'a', p: 'AB' }, m: { a: 9000, b: 15_000, ea: 0, eb: 1 } },
+    { g: 'visual-search', c: { l: 1, n: 12, s: 'a' }, m: { ms: 1500, ft: 1, w: 0 } },
+    { g: 'rule-switch', c: { w: 'num', l: 1, n: 32, s: 'a' }, m: { ms: 900, sm: 700, acc: 0.95 } },
+  ];
+  for (const r of results)
+    await callSource(page, 'data/results.ts', 'recordResult', { ...base, ...r });
+  await callSource(page, 'data/sessions.ts', 'recordSelfCheck', {
+    c: 60_000,
+    sx: 30_000,
+    r: 12,
+    lg: 'fa',
+  });
+  await page.goto('fa/progress/');
+  await expect(page.locator('#pr-bests')).toBeVisible();
+  expect(await leftovers(page)).toEqual([]);
+  await page.goto('fa/practice/');
+  await expect(page.locator('[data-status="speed-math"]')).toHaveText(/۰:۴۱/);
+  expect(await leftovers(page)).toEqual([]);
+});
+
+test('a missing address under /fa/ shows the Persian page', async ({ page }) => {
+  await page.goto('fa/nothing-here/');
+  await expect(page).toHaveURL(/\/MiMynd\/fa\/404\/$/);
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.locator('h1')).toHaveText('این صفحه از ذهنمان پرید.');
+  await page.goto('nothing-here/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page).toHaveURL(/nothing-here\/$/);
+});

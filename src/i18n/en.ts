@@ -3,6 +3,10 @@ export default {
   'app.description':
     'A short daily practice of simple math, reading aloud, and memory and attention games that works offline.',
   'app.promise': 'Free, without ads, and no signup.',
+  // Between two facts on one line, and between the parts of a list.
+  'app.dot': ' · ',
+  'app.comma': ', ',
+  'app.or': '{a} or {b}',
   'a11y.skip': 'Skip to content',
   'update.ready': 'A new version of MiMynd is ready.',
   'update.apply': 'Update now',
@@ -43,6 +47,7 @@ export default {
     'It is cut to a circle and shrunk to {size} px, so it stays small in your saved copy. It never leaves this browser unless you save a copy or use cloud save.',
   'picture.crop': 'Picture position: drag, or use the arrow keys; + and - zoom',
   'picture.zoom': 'Zoom',
+  'picture.bytes': '{count} KB',
   'picture.letters': 'Letters',
   'picture.color': 'Color',
   'picture.color.accent': 'Lime',
@@ -91,6 +96,7 @@ export default {
   'user.back': 'You',
   'user.progress': 'See your progress',
   'user.textSize': 'Text size',
+  'user.textSize.sample': 'A',
   'user.contrast': 'High contrast',
   'user.theme': 'Theme',
   'user.theme.auto': 'Auto',
@@ -202,6 +208,35 @@ export default {
   },
   'cloud.nothingNew': 'Saved.',
   'cloud.failed': 'Cloud save did not work this time. Try again in a moment.',
+  'cloud.error.gisLoad':
+    'Google sign-in could not load. Check the connection (or a blocker) and try again.',
+  'cloud.error.gisStart': 'Google sign-in did not start. Reload the page and try again.',
+  'cloud.error.googleUnfinished': 'Google sign-in did not finish.',
+  'cloud.error.googleScope':
+    'Google Drive access was not allowed, so nothing can be saved there. Connect again and tick the Drive box.',
+  'cloud.error.popupClosed': 'The Google window closed before it finished.',
+  'cloud.error.popupBlocked':
+    'The Google sign-in window could not open. Allow pop-ups for this site and try again.',
+  'cloud.error.googleAgain': 'Google needs you to sign in again.',
+  'cloud.error.googleClick': 'Google needs a click to save again.',
+  'cloud.error.dropboxAgain': 'Dropbox needs you to connect again.',
+  'cloud.error.wrongAccount': 'This save belongs to {account}. Please sign in with that account.',
+  'cloud.error.http': '{where} answered with an error ({status}). Try again later.',
+  'cloud.error.offline':
+    'No connection to {where}. Your changes stay here and are saved when you are back online.',
+  'cloud.error.conflict': 'Another device saved at the same moment. Try again.',
+  'cloud.error.storage': 'This browser blocks site storage, so Dropbox cannot be connected here.',
+  'cloud.error.denied': 'Dropbox access was not allowed, so nothing was connected.',
+  'cloud.error.dropboxUnfinished': 'Dropbox did not finish connecting.',
+  'cloud.error.foreign':
+    'That Dropbox answer does not belong to this browser. Connect again from here.',
+  'cloud.error.expired': 'That Dropbox sign-in took too long. Connect again.',
+  'cloud.error.unreadable':
+    'The save in your {where} is damaged. Remove {file} there to start a new one.',
+  'cloud.error.tooBig':
+    'Your save is too large for the cloud ({size}). Remove some of it and try again.',
+  'cloud.error.missing': 'That save is no longer in your {where}.',
+  'cloud.error.failed': 'Saving to the cloud failed. Try again.',
   'user.signout': 'Sign out of this browser',
   'user.signout.help':
     'Takes your progress off this browser, for example on a shared computer. A copy in your cloud stays, and you can open it again here.',

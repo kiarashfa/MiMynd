@@ -21,6 +21,7 @@
   import CloudSave from './CloudSave.svelte';
   import Welcome, { type Stats } from './Welcome.svelte';
   import { cloudState, markChanged, PROVIDERS, unsaved } from '../../lib/cloud/state.ts';
+  import { cloudErrorText } from '../../lib/cloud-text.ts';
   import { listAllResults } from '../../data/results.ts';
   import { listActivity, recordVacation } from '../../data/sessions.ts';
   import { listPuzzles, solves } from '../../data/puzzles.ts';
@@ -261,7 +262,7 @@
         } catch (error) {
           outMessage = t('user.signout.failed', {
             provider: PROVIDERS[s.provider],
-            reason: error instanceof Error ? error.message : '',
+            reason: cloudErrorText(t, error),
           });
           return;
         }
@@ -348,9 +349,9 @@
             onchange={() => change('textSize', i)}
             class="sr-only"
           />
-          <span style:font-size={`${0.875 + i * 0.1875}rem`} aria-hidden="true">A</span><span
-            class="sr-only">{num(scale)}</span
-          >
+          <span style:font-size={`${0.875 + i * 0.1875}rem`} aria-hidden="true"
+            >{t('user.textSize.sample')}</span
+          ><span class="sr-only">{num(scale)}</span>
         </label>
       {/each}
     </div>

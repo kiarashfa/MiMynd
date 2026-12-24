@@ -112,7 +112,7 @@
   const axisName = (a: Axis) => t(`profile.axis.${a}` as MessageKey);
   const shownIndex = (v: number) => whole.format(clampIndex(v));
   const summary = $derived(
-    shown.map((a) => `${axisName(a.axis)} ${shownIndex(a.index ?? 100)}`).join(', '),
+    shown.map((a) => `${axisName(a.axis)} ${shownIndex(a.index ?? 100)}`).join(t('app.comma')),
   );
 
   const { resultLabel, resultFigure, language } = resultFormat(t, locale);
@@ -181,8 +181,10 @@
       <div class="mb-3 flex items-baseline justify-between gap-4">
         <h2 id="pr-streak" class="section-title">{t('home.week')}</h2>
         <p class="text-sm text-muted">
-          {t('progress.week.days', { count: streak.thisWeek })},
-          {t('progress.week.results', { count: weekResults })}
+          {t('progress.week.days', { count: streak.thisWeek })}{t('app.comma')}{t(
+            'progress.week.results',
+            { count: weekResults },
+          )}
         </p>
       </div>
       <WeekRow days={week} practiced={days} {today} {locale} />
