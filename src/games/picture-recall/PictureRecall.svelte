@@ -4,7 +4,7 @@
   import Review from '../frame/Review.svelte';
   import Icon from '../../components/Icon.svelte';
   import Ask from '../frame/Ask.svelte';
-  import { activeNow } from '../../lib/active-clock.ts';
+  import { activeNow, untilAnswered } from '../../lib/active-clock.ts';
   import { discardable, type Discard } from '../../data/discard.ts';
   import { onMount, tick } from 'svelte';
   import poolData from '../../content/pictures/pool.json';
@@ -183,7 +183,11 @@
     });
   }
 
+  /** Counts the starts: a round that was left while it loaded must not begin. */
+  let starts = 0;
+
   async function start() {
+    const mine = ++starts;
     seed = newSeed();
     level = quick ? 1 : suggested;
     practice = custom.changed ? custom.summary : undefined;
@@ -209,6 +213,8 @@
       );
       await preload(round.grid.map(srcOf));
     }
+    await untilAnswered();
+    if (mine !== starts || phase !== 'loading') return;
     picked = [];
     score = null;
     phase = 'study';
@@ -593,7 +599,7 @@
     display: none;
   }
   .ex-credits[open] summary :global(.icon) {
-    rotate: 90deg;
+    rotate: calc(var(--turn, 1) * 90deg);
   }
   .ex-credits p {
     margin-top: 0.5rem;

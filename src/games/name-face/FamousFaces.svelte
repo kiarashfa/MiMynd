@@ -1,5 +1,6 @@
 <script lang="ts">
   import { play } from '../../lib/sound/play.ts';
+  import { untilAnswered } from '../../lib/active-clock.ts';
   import { createCustom } from '../frame/custom.svelte.ts';
   import Review from '../frame/Review.svelte';
   import { discardable, type Discard } from '../../data/discard.ts';
@@ -149,7 +150,11 @@
     });
   }
 
+  /** Counts the starts: a round that was left while it loaded must not begin. */
+  let starts = 0;
+
   async function start() {
+    const mine = ++starts;
     seed = newSeed();
     practice = custom.changed ? custom.summary : undefined;
     tier = (custom.value<number>('tier') as Tier | undefined) ?? suggested;
@@ -161,7 +166,10 @@
     said = {};
     noConnection = false;
     phase = 'loading';
-    if (!(await preload(round.people.map((p) => `${PHOTO}${p.path}`)))) {
+    const loaded = await preload(round.people.map((p) => `${PHOTO}${p.path}`));
+    await untilAnswered();
+    if (mine !== starts || phase !== 'loading') return;
+    if (!loaded) {
       noConnection = true;
       phase = 'intro';
       return;

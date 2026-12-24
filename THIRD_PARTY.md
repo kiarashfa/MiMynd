@@ -23,6 +23,8 @@ This website uses TMDB and the TMDB APIs but is not endorsed, certified, or othe
 | Font | License | Source |
 | --- | --- | --- |
 | Nunito Sans | OFL-1.1 | Self-hosted through [Fontsource](https://fontsource.org/fonts/nunito-sans) (`@fontsource-variable/nunito-sans`); also used, as `scripts/brand/fonts/`, to draw the social banner |
+| Estedad | OFL-1.1 | Self-hosted through [Fontsource](https://fontsource.org/fonts/estedad) (`@fontsource-variable/estedad`); Persian text |
+| Lalezar | OFL-1.1 | Self-hosted through [Fontsource](https://fontsource.org/fonts/lalezar) (`@fontsource/lalezar`); the name in Persian |
 
 ## Data and services
 
@@ -231,10 +233,12 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 <details>
 <summary>SIL Open Font License 1.1</summary>
 
-Packages: Nunito Sans (@fontsource-variable/nunito-sans)
+Packages: Nunito Sans (@fontsource-variable/nunito-sans), Estedad (@fontsource-variable/estedad), Lalezar (@fontsource/lalezar)
 
 ```
 Copyright 2016 The Nunito Sans Project Authors (https://github.com/Fonthausen/NunitoSans) NunitoSans-Italic[YTLC,opsz,wdth,wght].ttf: Copyright 2016 The Nunito Sans Project Authors (https://github.com/Fonthausen/NunitoSans)
+Copyright 2026 The Estedad Project Authors (https://github.com/aminabedi68/Estedad)
+Copyright 2015 The Lalezar Project Authors (https://github.com/BornaIz/Lalezar)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

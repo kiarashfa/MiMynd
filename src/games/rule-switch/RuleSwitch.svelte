@@ -482,7 +482,7 @@
         {second}
         {mark}
       />
-      <div class="answers">
+      <div class="answers" dir="ltr">
         {#each [false, true] as yes (yes)}
           <button
             type="button"

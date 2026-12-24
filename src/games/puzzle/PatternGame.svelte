@@ -39,7 +39,9 @@
     if (empty) return;
     let missed = false;
     const solved = right.filter(Boolean).length;
-    right = seqs.map((s, i) => right[i] || Number(answers[i]?.trim()) === s.next);
+    right = seqs.map(
+      (s, i) => right[i] || Number(latinDigits(answers[i]?.trim() ?? '')) === s.next,
+    );
     wrong = seqs.map((s, i) => {
       const a = answers[i]?.trim() ?? '';
       const bad = a !== '' && !right[i];
@@ -80,18 +82,22 @@
     <div class="card px-5 py-4">
       <label for="pt-{i}" class="block text-[1.625rem] font-extrabold tabular-nums">
         <span class="sr-only">{t('puzzle.pattern.label', { n: i + 1 })}</span>
-        {num(s.shown.join(', '))},
-        {#if reveal || right[i]}
-          <span class="text-accent" data-answer={i}>{num(s.next)}</span>
-        {:else}
-          <span class="text-muted" aria-hidden="true">?</span>
-        {/if}
+        <!-- A row of numbers runs from left to right in every language. -->
+        <span dir="ltr" class="inline-block">
+          {num(s.shown.join(', '))},
+          {#if reveal || right[i]}
+            <span class="text-accent" data-answer={i}>{num(s.next)}</span>
+          {:else}
+            <span class="text-muted" aria-hidden="true">?</span>
+          {/if}
+        </span>
       </label>
       {#if !reveal && !right[i]}
         <input
           id="pt-{i}"
           bind:value={answers[i]}
-          oninput={(e) => (answers[i] = latinDigits(e.currentTarget.value).replace(/[^\d-]/g, ''))}
+          oninput={(e) =>
+            (answers[i] = num(latinDigits(e.currentTarget.value).replace(/[^\d-]/g, '')))}
           inputmode="numeric"
           autocomplete="off"
           aria-invalid={wrong[i]}

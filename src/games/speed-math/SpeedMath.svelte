@@ -521,6 +521,7 @@
         >
           {#each sheet as p, i (i)}
             <li
+              dir="ltr"
               class:done={i < index}
               class:now={i === index}
               class:later={i > index}
@@ -539,6 +540,7 @@
       {#if current}
         <div
           class={['problem', format === 'cards' && 'big']}
+          dir="ltr"
           data-current
           data-a={current.a}
           data-b={current.b}
@@ -552,7 +554,7 @@
       {/if}
 
       {#if showKeypad}
-        <div class="keypad" role="group" aria-label={t('speed.keypad')}>
+        <div class="keypad" dir="ltr" role="group" aria-label={t('speed.keypad')}>
           {#each ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as k (k)}
             <button
               type="button"
@@ -571,7 +573,7 @@
             type="button"
             class="ex-key"
             onpointerdown={holdFocus}
-            onclick={() => press('0', 'touch')}>0</button
+            onclick={() => press('0', 'touch')}>{num(0)}</button
           >
           <button
             type="button"

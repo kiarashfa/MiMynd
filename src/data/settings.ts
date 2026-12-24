@@ -25,6 +25,8 @@ export interface Settings {
   /** Sound effects in exercises, and which theme. */
   sound: 'on' | 'off';
   soundTheme: ThemeId;
+  /** Digits: those of the language, or 0 to 9. Only for languages with digits of their own. */
+  digits: 'own' | 'latin';
 }
 
 export const DEFAULTS: Settings = {
@@ -40,6 +42,7 @@ export const DEFAULTS: Settings = {
   advanced: 'off',
   sound: 'on',
   soundTheme: 'soft-wood',
+  digits: 'own',
 };
 
 /** Allowed values; a stored value outside them is ignored. */
@@ -54,6 +57,7 @@ export const CHOICES: { [K in keyof Settings]?: readonly Settings[K][] } = {
   advanced: ['off', 'on'],
   sound: ['on', 'off'],
   soundTheme: THEME_IDS,
+  digits: ['own', 'latin'],
 };
 
 const RANGES: { [K in keyof Settings]?: [number, number] } = { readSize: [0, 3], textSize: [0, 3] };

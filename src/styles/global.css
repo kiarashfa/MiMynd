@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/nunito-sans';
+/* Persian: Estedad for text, Lalezar for the name. A browser fetches them only where they are used. */
+@import '@fontsource-variable/estedad';
+@import '@fontsource/lalezar/arabic-400.css';
 
 /* Colors. Dark is the default ground (the same value as theme-color and the manifest). Light
    follows the system setting, or a choice saved on <html data-theme>. Action colors mark what to
@@ -172,6 +175,23 @@
   a {
     color: inherit;
   }
+}
+
+/* Text from right to left. Arrows along the line of reading turn around; `--turn` does the same
+   for one that rotates when it opens. */
+[dir='rtl'] {
+  --turn: -1;
+}
+[dir='rtl'] .turns {
+  transform: scaleX(-1);
+}
+html:lang(fa) {
+  font-family: 'Estedad Variable', 'Nunito Sans Variable', ui-sans-serif, system-ui, sans-serif;
+}
+/* Persian letters are joined: spacing would pull them apart. There are no capitals and no italics. */
+:lang(fa) {
+  letter-spacing: 0 !important;
+  font-style: normal !important;
 }
 
 @layer components {

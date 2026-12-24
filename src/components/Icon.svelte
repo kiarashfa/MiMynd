@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { ICONS, type IconName } from '../lib/icons.ts';
+  import { DIRECTIONAL, ICONS, type IconName } from '../lib/icons.ts';
 
   let { name, class: className = '' }: { name: IconName; class?: string } = $props();
 </script>
 
 <svg
-  class={['icon', className]}
+  class={['icon', DIRECTIONAL.has(name) && 'turns', className]}
   viewBox="0 0 24 24"
   width="24"
   height="24"

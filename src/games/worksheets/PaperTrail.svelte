@@ -43,7 +43,8 @@
       </PaperHow>
       <div class="board">
         {#each trail.nodes as n (n.id)}
-          <span class={['dot', n.shape]} style:left="{n.x}%" style:top="{n.y}%">{n.label}</span>
+          <span class={['dot', n.shape]} style:left="{n.x}%" style:top="{n.y}%">{num(n.label)}</span
+          >
         {/each}
         {#each trailMarks(trail, 189, height, d) as m (m.end)}
           <span class={['mark', m.side]} style:left="{m.x}%" style:top="{m.y}%"

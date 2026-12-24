@@ -295,7 +295,7 @@
 <svelte:window onkeydown={onKey} />
 
 {#snippet board(cells: number, on: number, size: 'big' | 'small')}
-  <div class={['board', size]} aria-hidden="true">
+  <div class={['board', size]} dir="ltr" aria-hidden="true">
     {#each Array.from({ length: cells }, (_, i) => i) as i (i)}
       <span class={['cell', i === on && 'on']}></span>
     {/each}

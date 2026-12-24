@@ -382,7 +382,7 @@
                   class="sr-only"
                 />
                 <span
-                  >{n}{#if n === suggested}<span class="sr-only">, {t('words.suggested')}</span
+                  >{num(n)}{#if n === suggested}<span class="sr-only">, {t('words.suggested')}</span
                     >{/if}</span
                 >
               </label>

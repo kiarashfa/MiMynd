@@ -33,6 +33,11 @@ export function holdClock(on: boolean) {
   update();
 }
 
+/** Waits until nothing is asked, for a step that does not follow the clock, such as loading. */
+export async function untilAnswered(): Promise<void> {
+  while (held) await new Promise((resolve) => setTimeout(resolve, 50));
+}
+
 export interface Later {
   cancel: () => void;
 }

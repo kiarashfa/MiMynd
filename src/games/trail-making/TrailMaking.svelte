@@ -258,7 +258,7 @@
 </script>
 
 {#snippet example(part: Part)}
-  <ol class="trail-example" aria-hidden="true">
+  <ol class="trail-example" dir="ltr" aria-hidden="true">
     {#each part === 'A' ? [1, 2, 3, 4] : [1, 1, 2, 2, 3] as n, i (i)}
       {@const shape = part === 'A' || i % 2 === 0 ? 'circle' : 'square'}
       <li class={['chip', shape]}>{num(n)}</li>
@@ -360,7 +360,7 @@
           data-node={n.id}
           aria-label={nodeLabel(n)}
           aria-pressed={done.has(n.id)}
-          onclick={(e) => tap(n, e)}>{n.label}</button
+          onclick={(e) => tap(n, e)}>{num(n.label)}</button
         >
       {/each}
     </div>
@@ -407,6 +407,7 @@
     margin-bottom: 0.5rem;
   }
   .trail-example {
+    width: fit-content;
     display: flex;
     flex-wrap: wrap;
     align-items: center;

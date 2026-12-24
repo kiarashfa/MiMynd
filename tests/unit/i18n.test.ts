@@ -77,3 +77,15 @@ test('the messages of a language are a script of their own; English has none', (
   expect(messagesFile('fa')?.name).toMatch(/^fa\.[0-9a-f]{8}$/);
   expect(messagesFile('fa')?.body).toMatch(/^globalThis\.mimyndMessages=\{/);
 });
+
+test('Persian spelling: no hamza above a final he, no Arabic ye or kaf, no Latin digits', () => {
+  for (const [key, message] of Object.entries(translationOf('fa'))) {
+    const text = JSON.stringify(message).replace(/\{\w+\}/g, '');
+    expect(text, key).not.toMatch(/ه\u0654|\u06c0|[يك]|[0-9]/);
+  }
+});
+
+test('with Latin digits, those written in a Persian message change too', () => {
+  const t = createT({ a: 'از ۱ تا {n}' }, 'fa-u-nu-latn');
+  expect(t('a', { n: 120 })).toBe('از 1 تا 120');
+});

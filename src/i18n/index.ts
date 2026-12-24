@@ -11,7 +11,7 @@ import en from './en.ts';
 
 export type { Message, MessageKey, Params, PluralForms } from './create.ts';
 export { createT } from './create.ts';
-export { latinDigits } from './digits.ts';
+export { digits, latinDigits } from './digits.ts';
 
 declare global {
   var mimyndMessages: Translation | undefined;
@@ -23,8 +23,12 @@ export function pageLocale(): Locale {
   return isLocale(lang) ? lang : defaultLocale;
 }
 
-/** The language tag for Intl: numbers, dates and lists. */
-export const formatLocale = (): string => pageLocale();
+/** The language tag for Intl: numbers, dates and lists. It carries the digits setting. */
+export function formatLocale(): string {
+  const latin =
+    typeof document !== 'undefined' && document.documentElement.dataset['digits'] === 'latin';
+  return latin ? `${pageLocale()}-u-nu-latn` : pageLocale();
+}
 
 /** The address of `path` in the language of the page. */
 export const pageHref = (path: string): string =>

@@ -109,6 +109,7 @@
   </p>
   <div
     class="board"
+    dir="ltr"
     style:grid-template-columns="repeat({GRID}, minmax(0, 1fr))"
     role="group"
     aria-label={t('puzzle.path.grid')}

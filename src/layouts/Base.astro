@@ -8,7 +8,7 @@ import Wordmark from '../components/Wordmark.astro';
 import { MARK_SVGS } from '../lib/avatar.ts';
 import { mainNav, moreNav, phoneNav } from '../config/nav.ts';
 import { TEXT_SCALES } from '../lib/prefs.ts';
-import { dirOf, localePath, type Locale } from '../i18n/config.ts';
+import { defaultLocale, dirOf, localePath, type Locale } from '../i18n/config.ts';
 import { digits } from '../i18n/digits.ts';
 import { messagesFile, useT } from '../i18n/server.ts';
 
@@ -226,14 +226,23 @@ const isCurrent = (path: string) => {
       import '../lib/cloud-hook.ts';
       import { initMenu } from '../lib/menu.ts';
       import { initPwa } from '../lib/pwa.ts';
+      import { applyDigits } from '../lib/static-digits.ts';
 
       initMenu();
+      applyDigits();
 
       // Installable app and offline use. A new version waits until the visitor chooses to update
       // (the [data-update] note above); the note is hidden while an exercise runs, so nothing
       // reloads in the middle of one.
       initPwa({ base: import.meta.env.BASE_URL, enabled: import.meta.env.PROD });
     </script>
-    <ConsentBar />
+    {/* The cookie bar is the same English one on every site of its owner. */}
+    {locale === defaultLocale ? (
+      <ConsentBar />
+    ) : (
+      <div lang="en" dir="ltr">
+        <ConsentBar />
+      </div>
+    )}
   </body>
 </html>

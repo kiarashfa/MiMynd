@@ -163,3 +163,29 @@ test('a double tap on "I am ready" does not hand in an empty answer', async ({ p
   await expect(page.locator('[data-pick]')).toHaveCount(8);
   await expect(page.getByRole('heading', { name: /Pictures found/ })).toHaveCount(0);
 });
+
+test('leaving while the pictures load: the question stays, and the round does not begin', async ({
+  page,
+}) => {
+  await page.route(/\.webp$/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue().catch(() => {});
+  });
+  await page.goto('games/picture-recall/');
+  await page.getByRole('button', { name: 'Show the pictures' }).click();
+  await page.getByRole('button', { name: 'Leave this exercise' }).click();
+  const question = page.getByRole('dialog', { name: 'Leave this exercise?' });
+  await expect(question).toBeVisible();
+  await page.waitForTimeout(4500);
+  await expect(question).toBeVisible();
+  await question.getByRole('button', { name: 'Keep going' }).click();
+  await expect(page.getByText(/^Remember these/)).toBeVisible();
+
+  // Left for good while it loads: the start screen stays.
+  await page.reload();
+  await page.getByRole('button', { name: 'Show the pictures' }).click();
+  await page.getByRole('button', { name: 'Leave this exercise' }).click();
+  await question.getByRole('button', { name: 'Leave', exact: true }).click();
+  await page.waitForTimeout(4500);
+  await expect(page.getByRole('button', { name: 'Show the pictures' })).toBeVisible();
+});

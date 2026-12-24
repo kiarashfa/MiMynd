@@ -14,6 +14,7 @@ export interface Prefs {
   motion: Settings['motion'];
   textSize: number;
   bests: Settings['bests'];
+  digits: Settings['digits'];
   name: string;
   picture: Picture;
 }
@@ -29,6 +30,8 @@ export function applyPrefs(p: Partial<Prefs>) {
   root.style.fontSize = TEXT_SCALES[p.textSize ?? 0] ?? '';
   if (p.bests === 'hide') root.dataset['bests'] = 'hide';
   else delete root.dataset['bests'];
+  if (p.digits === 'latin') root.dataset['digits'] = 'latin';
+  else delete root.dataset['digits'];
 }
 
 export function readPrefs(): Partial<Prefs> {
@@ -57,6 +60,7 @@ export function prefsFrom(s: Settings, name: string, picture: Picture): Prefs {
     motion: s.motion,
     textSize: s.textSize,
     bests: s.bests,
+    digits: s.digits,
     name,
     picture,
   };

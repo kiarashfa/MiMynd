@@ -99,6 +99,7 @@ export default {
   'user.motion': 'Motion',
   'user.motion.auto': 'Auto',
   'user.motion.reduce': 'Reduced',
+  'user.digits': 'Digits',
   'user.pace': 'Pace',
   'user.pace.standard': 'Standard',
   'user.pace.relaxed': 'Relaxed',

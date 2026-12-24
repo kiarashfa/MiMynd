@@ -27,7 +27,15 @@
   import { solvedOnTheDay } from '../../engine/puzzle/streak.ts';
   import { DEFAULTS, readSettings, saveSetting, type Settings } from '../../data/settings.ts';
   import { localDate } from '../../engine/time.ts';
-  import { formatLocale, type MessageKey, num, pageHref, useT } from '../../i18n/index.ts';
+  import {
+    digits,
+    pageLocale,
+    formatLocale,
+    type MessageKey,
+    num,
+    pageHref,
+    useT,
+  } from '../../i18n/index.ts';
   import { prefsFrom, storePrefs, TEXT_SCALES } from '../../lib/prefs.ts';
   import { weekStartFrom } from '../../lib/week.ts';
   import { summarize, type Activity } from '../progress/summary.ts';
@@ -195,6 +203,8 @@
     await saveSetting(k, v);
     storePrefs(prefsFrom(settings, profile.name, profile.picture));
     savedMessage = t('user.saved');
+    // Every number on the page changes, also the ones that came with it.
+    if (k === 'digits') location.reload();
   }
 
   async function toggleVacation() {
@@ -276,6 +286,9 @@
     label: (v: Settings[K]) => string;
   };
   const label = (prefix: string) => (v: unknown) => t(`${prefix}.${String(v)}` as MessageKey);
+  /** A language with digits of its own can show 0 to 9 instead. */
+  const ownDigits = digits('123', pageLocale());
+  const hasOwnDigits = ownDigits !== '123';
   const look = [
     { key: 'theme', options: ['auto', 'light', 'dark'], label: label('user.theme') },
     { key: 'motion', options: ['auto', 'reduce'], label: label('user.motion') },
@@ -353,6 +366,13 @@
     />
   </label>
   {@render choiceRow(look[1]!)}
+  {#if hasOwnDigits}
+    {@render choiceRow({
+      key: 'digits',
+      options: ['own', 'latin'],
+      label: (v) => (v === 'own' ? ownDigits : '123'),
+    })}
+  {/if}
 {/snippet}
 
 {#snippet practiceSettings()}
@@ -472,7 +492,7 @@
               >
                 <Avatar picture={profile.picture} size={88} />
                 <span
-                  class="absolute -right-0.5 -bottom-0.5 grid size-8 place-items-center rounded-full bg-accent text-on-accent ring-[3px] ring-surface"
+                  class="absolute -end-0.5 -bottom-0.5 grid size-8 place-items-center rounded-full bg-accent text-on-accent ring-[3px] ring-surface"
                   aria-hidden="true"
                   ><svg viewBox="0 0 24 24" class="size-4" fill="currentColor"
                     ><path

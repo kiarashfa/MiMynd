@@ -87,7 +87,7 @@
     padding: 0 0.3mm;
     background: #fff;
     color: #000;
-    font-family: 'Nunito Sans Variable', system-ui, sans-serif;
+    font-family: inherit;
     font-size: 11pt;
     font-variant-numeric: tabular-nums lining-nums;
     line-height: 1.3;

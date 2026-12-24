@@ -3,6 +3,7 @@
 import type { Translation } from './create.ts';
 
 export default {
+  'app.name': 'ذهن من',
   'a11y.skip': 'رفتن به محتوا',
   'nav.today': 'امروز',
   'nav.practice': 'تمرین',
@@ -10,4 +11,5 @@ export default {
   'nav.learn': 'یادگیری',
   'nav.about': 'درباره',
   'nav.you': 'شما',
+  'user.digits': 'رقم‌ها',
 } satisfies Translation;

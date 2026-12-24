@@ -105,6 +105,7 @@
   <p class="text-muted">{t('puzzle.sudoku.how', { n: size })}</p>
   <div
     class="grid gap-1"
+    dir="ltr"
     style:grid-template-columns="repeat({size}, minmax(0, 1fr))"
     role="group"
     aria-label={t('puzzle.sudoku.grid')}
@@ -138,6 +139,7 @@
   {#if !reveal}
     <div
       class="grid gap-2"
+      dir="ltr"
       style:grid-template-columns="repeat({size + 1}, minmax(0, 1fr))"
       role="group"
       aria-label={t('speed.keypad')}

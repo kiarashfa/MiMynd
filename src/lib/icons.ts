@@ -1,6 +1,15 @@
 // The line icon set: 24 grid, stroke 1.7, round caps and joins, drawn in currentColor.
 // Icon.astro and Icon.svelte both read these paths, so every screen uses the same drawings.
 
+/** Icons that point forward or back: they turn around where text runs from right to left. */
+export const DIRECTIONAL: ReadonlySet<string> = new Set([
+  'chevron-left',
+  'chevron-right',
+  'arrow-right',
+  'logout',
+  'external',
+]);
+
 export const ICONS = {
   today:
     '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',

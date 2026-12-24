@@ -18,6 +18,7 @@
   const size = ['100%', '112.5%', '125%', '150%'][p.textSize];
   if (size) root.style.fontSize = size;
   if (p.bests === 'hide') root.dataset.bests = 'hide';
+  if (p.digits === 'latin') root.dataset.digits = 'latin';
 
   window.__paintAvatars = () => {
     let marks = {};

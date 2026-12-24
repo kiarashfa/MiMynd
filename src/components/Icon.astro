@@ -1,5 +1,5 @@
 ---
-import { ICONS, type IconName } from '../lib/icons.ts';
+import { DIRECTIONAL, ICONS, type IconName } from '../lib/icons.ts';
 
 interface Props {
   name: IconName;
@@ -9,7 +9,7 @@ const { name, class: className } = Astro.props;
 ---
 
 <svg
-  class:list={['icon', className]}
+  class:list={['icon', DIRECTIONAL.has(name) && 'turns', className]}
   viewBox="0 0 24 24"
   width="24"
   height="24"

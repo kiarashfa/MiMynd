@@ -127,7 +127,7 @@
   </div>
   {#if reveal}
     <ol class="card space-y-1 px-5 py-4 text-lg tabular-nums">
-      {#each solution as s, i (i)}<li>
+      {#each solution as s, i (i)}<li dir="ltr">
           {num(s.a)}
           {SYMBOL[s.op]}
           {num(s.b)} = {num(s.result)}
