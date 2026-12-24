@@ -14,7 +14,13 @@
 
   // Long words need wider tiles, and four of those sit two by two.
   const tile = (choices: { label: string }[]) =>
-    !choices.some((c) => c.label.length > 5) ? '3.5rem' : choices.length === 4 ? '7rem' : '6rem';
+    choices.some((c) => c.label.length > 12)
+      ? '9rem'
+      : !choices.some((c) => c.label.length > 5)
+        ? '3.5rem'
+        : choices.length === 4
+          ? '7rem'
+          : '6rem';
 </script>
 
 <button type="button" class="ex-customize" onclick={() => dialog?.showModal()}>

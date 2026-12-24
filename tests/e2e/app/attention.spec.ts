@@ -126,7 +126,7 @@ test('Practice lists the attention games, and Progress shows their bests', async
   await page.goto('practice/');
   await page.getByRole('button', { name: 'Attention', exact: true }).click();
   await expect(page.getByText(/^\d+ exercises?$/)).toBeVisible();
-  for (const name of ['Go / No-Go', 'Trail Making', 'Visual Search'])
+  for (const name of ['Go / No-Go', 'Trail Making', 'Visual Search', 'Rule Switch'])
     await expect(page.getByRole('link', { name: new RegExp(`^${name}`) })).toBeVisible();
   await callSource(page, 'data/results.ts', 'recordResult', {
     g: 'trail-making',

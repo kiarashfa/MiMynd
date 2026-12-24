@@ -77,10 +77,24 @@ export const ICONS = {
     '<circle cx="5.5" cy="17" r="2.2"/><circle cx="12" cy="7" r="2.2"/><circle cx="18.5" cy="16" r="2.2"/><path d="M6.8 15l4-6.2M13.6 8.7l3.8 5.4"/>',
   'visual-search':
     '<circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2l5.3 5.3"/><path d="M8 10.5A2.5 2.5 0 0 1 10.5 8"/>',
+  'rule-switch': '<path d="M4 8h15M15.5 4.5L19 8l-3.5 3.5M20 16H5M8.5 12.5L5 16l3.5 3.5"/>',
   'self-check':
     '<rect x="5" y="4.5" width="14" height="16" rx="3"/><path d="M9 4.5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v.5"/><path d="M8.7 13l2.4 2.4 4.2-4.8"/>',
   puzzle:
     '<path d="M7 6h3V5a2 2 0 1 1 4 0v1h4a1 1 0 0 1 1 1v3.5h-1a2 2 0 1 0 0 4h1V19a1 1 0 0 1-1 1h-3.5v-1a2 2 0 1 0-4 0v1H7a1 1 0 0 1-1-1v-4h1a2 2 0 1 0 0-4H6V7a1 1 0 0 1 1-1z"/>',
+  // The questions of Rule Switch: one size, about 17 wide and 12 high (the drop is taller).
+  'rule-bigger':
+    '<circle cx="5.7" cy="15.4" r="2.2"/><circle cx="14.9" cy="12" r="5" fill="currentColor"/>',
+  'rule-smaller':
+    '<circle cx="9.1" cy="12" r="5.6"/><circle cx="18.6" cy="15.4" r="1.9" fill="currentColor"/>',
+  'rule-even': '<rect x="3.5" y="6.5" width="17" height="11" rx="2.2"/><path d="M12 6.5v11"/>',
+  'rule-odd':
+    '<rect x="3.5" y="6.5" width="11" height="11" rx="2.2"/><path d="M9 6.5v11"/><rect x="17.6" y="6.5" width="2.9" height="11" rx="1.2" fill="currentColor"/>',
+  'rule-ink':
+    '<path fill="currentColor" d="M12 5c3 3.6 5.2 6.2 5.2 8.8a5.2 5.2 0 0 1-10.4 0C6.8 11.2 9 8.6 12 5z"/>',
+  'rule-word':
+    '<path d="M12 7.4C10.2 6 7.4 5.8 3.5 6.5v10.6c3.9-.7 6.7-.4 8.5 1 1.8-1.4 4.6-1.7 8.5-1V6.5c-3.9-.7-6.7-.5-8.5.9z"/><path d="M12 7.4v10.7"/>',
+  'rule-match': '<circle cx="9.1" cy="12" r="5.6"/><circle cx="14.9" cy="12" r="5.6"/>',
 } as const;
 
 export type IconName = keyof typeof ICONS;

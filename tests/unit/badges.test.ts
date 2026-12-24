@@ -98,6 +98,20 @@ test('the every-exercise badge counts each exercise once and is earned on the la
       { id: 'n-back', day: '2027-01-09' },
     ]),
   ).toMatchObject({ have: 3, earned: '2027-01-05' });
+  // An exercise added later: a badge earned before that day stays, and after it all are needed.
+  const later = { games: [...games, 'rule-switch'], gamesFrom: { 'rule-switch': '2027-02-01' } };
+  const three = (last: string) => [
+    { id: 'speed-math', day: '2027-01-01' },
+    { id: 'read-aloud', day: '2027-01-03' },
+    { id: 'n-back', day: last },
+  ];
+  const withLater = (played: { id: string; day: string }[]) =>
+    badges({ ...base, ...later, played }).find((b) => b.id === 'all-games');
+  expect(withLater(three('2027-01-05'))).toMatchObject({ have: 4, need: 4, earned: '2027-01-05' });
+  expect(withLater(three('2027-02-05'))).toMatchObject({ have: 3, need: 4, earned: undefined });
+  expect(
+    withLater([...three('2027-02-05'), { id: 'rule-switch', day: '2027-02-08' }]),
+  ).toMatchObject({ have: 4, earned: '2027-02-08' });
   expect(badges(base).some((b) => b.id === 'all-games')).toBe(true);
   expect(badges({ ...base, games: undefined }).some((b) => b.id === 'all-games')).toBe(false);
 });

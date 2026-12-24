@@ -47,6 +47,8 @@ export function resultFormat(t: T, locale: string) {
       }
       case 'visual-search':
         return `${t('game.visualSearch')} · ${t('nback.level')} ${r.c.l}${relaxed(r)}`;
+      case 'rule-switch':
+        return `${t('game.ruleSwitch')} · ${t(`rs.with.${r.c.w}` as MessageKey)} · ${t('nback.level')} ${r.c.l}${relaxed(r)}`;
     }
   }
 
@@ -83,6 +85,8 @@ export function resultFormat(t: T, locale: string) {
           .map(formatClock)
           .join(' · ');
       }
+      case 'rule-switch':
+        return t('gng.ms', { ms: whole.format(r.m.ms) });
       case 'visual-search':
         return t('search.seconds', { s: (r.m.ms / 1000).toFixed(1) });
     }

@@ -17,3 +17,26 @@ export function useMedia(query: string) {
     },
   };
 }
+
+/** Whether the page shows its dark theme now: the system's setting, or the visitor's choice. */
+export function useDark() {
+  const read = () => getComputedStyle(document.documentElement).colorScheme === 'dark';
+  let dark = $state(read());
+  onMount(() => {
+    const update = () => (dark = read());
+    update();
+    const list = matchMedia('(prefers-color-scheme: light)');
+    list.addEventListener('change', update);
+    const choice = new MutationObserver(update);
+    choice.observe(document.documentElement, { attributeFilter: ['data-theme'] });
+    return () => {
+      list.removeEventListener('change', update);
+      choice.disconnect();
+    };
+  });
+  return {
+    get matches() {
+      return dark;
+    },
+  };
+}

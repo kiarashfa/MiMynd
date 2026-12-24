@@ -29,6 +29,8 @@ export interface BadgeFacts {
   played?: { id: string; day: string }[];
   /** Every exercise there is, for the badge that asks for all of them. */
   games?: readonly string[];
+  /** Exercises added later, with the day from which the badge asks for them too. */
+  gamesFrom?: Readonly<Record<string, string>>;
   /** Days whose daily puzzle was solved on that same day. */
   puzzleDays?: readonly string[];
 }
@@ -110,11 +112,20 @@ export function badges(f: BadgeFacts): Badge[] {
     const first = new Map<string, string>();
     for (const p of f.played ?? []) if (!first.has(p.id)) first.set(p.id, p.day);
     const have = f.games.filter((g) => first.has(g));
-    const days = have.map((g) => first.get(g) as string).sort();
+    // On each day a new exercise was tried: were all of those asked for on that day done by then?
+    // So a badge earned before another exercise was added stays earned.
+    const earned = have
+      .map((g) => first.get(g) as string)
+      .sort()
+      .find((day) =>
+        (f.games ?? []).every(
+          (g) => (f.gamesFrom?.[g] ?? '') > day || (first.get(g) ?? '9999') <= day,
+        ),
+      );
     list.push({
       id: 'all-games',
-      earned: have.length === f.games.length ? days.at(-1) : undefined,
-      have: have.length,
+      earned,
+      have: earned ? f.games.length : have.length,
       need: f.games.length,
     });
   }

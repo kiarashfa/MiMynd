@@ -78,7 +78,7 @@ test('automatic comes back with one tap, and nothing is remembered', async ({ pa
 test('every exercise has a sheet, and each starts a practice round without errors', async ({
   page,
 }) => {
-  // Ten exercises, each opened, started and left.
+  // Eleven exercises, each opened, started and left.
   test.slow();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -95,6 +95,7 @@ test('every exercise has a sheet, and each starts a practice round without error
     ['go-no-go', '60'],
     ['trail-making', 'Part B'],
     ['visual-search', '20'],
+    ['rule-switch', '50%'],
   ];
   for (const [game, pick] of picks) {
     await page.goto(`games/${game}/`);

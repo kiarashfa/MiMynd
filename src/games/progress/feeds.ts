@@ -5,6 +5,7 @@ import type {
   GameResult,
   NameFaceResult,
   ReadAloudResult,
+  RuleSwitchResult,
   SpeedMathResult,
   StoredResult,
 } from '../../data/results.ts';
@@ -38,6 +39,7 @@ export function speedMathMedal(r: SpeedMathResult): Medal | null {
 const nameFaceSeries = (r: NameFaceResult) =>
   r.c.m === 'recall' ? `name-face:recall:${r.c.tr ?? 1}:${r.pace}` : `name-face:${r.c.n}:${r.pace}`;
 const smKey = (r: SpeedMathResult) => `speed-math:${r.c.f}:${r.c.n}:${r.im}:${r.pace}`;
+const rsKey = (r: RuleSwitchResult) => `rule-switch:${r.c.w}:${r.c.l}:${r.im}:${r.pace}`;
 const raKey = (r: ReadAloudResult) => `read-aloud:${r.c.len}`;
 
 export interface BestEntry {
@@ -76,6 +78,8 @@ export function bestEntries(r: GameResult): BestEntry[] {
       });
     case 'visual-search':
       return [{ key: `visual-search:${r.c.l}:${r.im}:${r.pace}`, value: -r.m.ms }];
+    case 'rule-switch':
+      return [{ key: rsKey(r), value: -r.m.ms }];
   }
 }
 
@@ -172,6 +176,15 @@ export function points(
         axis: 'attention',
         group: 'visual-search',
         series: `visual-search:${r.c.l}:${r.im}:${r.pace}`,
+        better: 'lower',
+        value: r.m.ms,
+        ts,
+      });
+    } else if (r.g === 'rule-switch') {
+      out.push({
+        axis: 'attention',
+        group: 'rule-switch',
+        series: rsKey(r),
         better: 'lower',
         value: r.m.ms,
         ts,

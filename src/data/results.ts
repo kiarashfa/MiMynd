@@ -109,6 +109,19 @@ export interface SearchResult {
   ok: boolean;
 }
 
+/**
+ * Payload of a Rule Switch round: numbers, colors or both, level, questions and seed; median ms of
+ * right answers just after a rule change and with the rule unchanged, share right.
+ */
+export interface RuleSwitchResult {
+  g: 'rule-switch';
+  c: { w: 'num' | 'color' | 'both'; l: number; n: number; s: string; cu?: 1 };
+  m: { ms: number; sm?: number; acc: number };
+  im: InputMethod;
+  pace: Pace;
+  ok: boolean;
+}
+
 export type GameResult =
   | SpeedMathResult
   | ReadAloudResult
@@ -119,7 +132,8 @@ export type GameResult =
   | PictureRecallResult
   | GoNoGoResult
   | TrailResult
-  | SearchResult;
+  | SearchResult
+  | RuleSwitchResult;
 
 export interface StoredResult<R extends GameResult = GameResult> {
   id: string;

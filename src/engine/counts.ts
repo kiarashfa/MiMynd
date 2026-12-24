@@ -42,3 +42,10 @@ export const STROOP_MIN_MS_PER_ITEM = 250;
 
 export const stroopCounts = (ms: number, items: number): boolean =>
   ms >= items * STROOP_MIN_MS_PER_ITEM;
+
+/** Rule Switch: No or Yes is right half of the time by luck, and nobody reads and answers faster. */
+export const SWITCH_MIN_ACCURACY = 0.65;
+export const SWITCH_MIN_MS = 300;
+
+export const switchCounts = (accuracy: number, ms: number | undefined): boolean =>
+  accuracy >= SWITCH_MIN_ACCURACY && ms !== undefined && ms >= SWITCH_MIN_MS;

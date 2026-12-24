@@ -36,6 +36,7 @@
     'go-no-go': () => import('../go-no-go/GoNoGo.svelte'),
     'trail-making': () => import('../trail-making/TrailMaking.svelte'),
     'visual-search': () => import('../visual-search/VisualSearch.svelte'),
+    'rule-switch': () => import('../rule-switch/RuleSwitch.svelte'),
   };
 
   async function load(id: string | undefined): Promise<Game | undefined> {

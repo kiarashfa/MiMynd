@@ -5,7 +5,7 @@
   import Radar from '../../components/Radar.svelte';
   import Sparkline from '../../components/Sparkline.svelte';
   import WeekRow from '../../components/WeekRow.svelte';
-  import { games } from '../../config/games.ts';
+  import { badgeFrom, games } from '../../config/games.ts';
   import { listPuzzles, solves } from '../../data/puzzles.ts';
   import { solvedOnTheDay } from '../../engine/puzzle/streak.ts';
   import { listAllResults, type GameResult, type StoredResult } from '../../data/results.ts';
@@ -82,6 +82,7 @@
       streak: timeline.steps,
       played: playedFacts(results, checks),
       games: games.map((g) => g.id),
+      gamesFrom: badgeFrom,
       puzzleDays,
     }),
   );

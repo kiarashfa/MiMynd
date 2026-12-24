@@ -12,6 +12,8 @@ export interface GameEntry {
   path: string;
   /** A recently added exercise: its Practice tile says "New". */
   isNew?: boolean;
+  /** Added later: from this day on it is needed for "Tried every exercise". Earlier badges stay. */
+  badgeFrom?: string;
 }
 
 export const games: GameEntry[] = [
@@ -86,6 +88,15 @@ export const games: GameEntry[] = [
     path: 'games/visual-search/',
   },
   {
+    id: 'rule-switch',
+    name: 'game.ruleSwitch',
+    detail: 'game.ruleSwitch.detail',
+    area: 'attention',
+    path: 'games/rule-switch/',
+    isNew: true,
+    badgeFrom: '2027-01-01',
+  },
+  {
     id: 'self-check',
     name: 'game.selfCheck',
     detail: 'game.selfCheck.detail',
@@ -104,7 +115,13 @@ export const gymGames: GymGame[] = [
   { id: 'go-no-go', domain: 'attention' },
   { id: 'trail-making', domain: 'attention' },
   { id: 'visual-search', domain: 'attention' },
+  { id: 'rule-switch', domain: 'attention' },
 ];
+
+/** For the badge "Tried every exercise": the exercises that were added after others had earned it. */
+export const badgeFrom: Record<string, string> = Object.fromEntries(
+  games.flatMap((g) => (g.badgeFrom ? [[g.id, g.badgeFrom]] : [])),
+);
 
 export const gameName = (id: string): MessageKey | undefined =>
   games.find((g) => g.id === id)?.name;

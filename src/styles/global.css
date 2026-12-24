@@ -20,6 +20,8 @@
   --tint-memory: color-mix(in srgb, var(--memory) 16%, transparent);
   --danger: #f0907f;
   --tint-danger: color-mix(in srgb, var(--danger) 12%, transparent);
+  --turned: #b3c29c;
+  --on-turned: #1a2412;
   --pop: #1f2a1b;
   --pop-shadow: 0 18px 48px #0009, 0 2px 8px #0006;
   --shadow: none;
@@ -42,6 +44,8 @@
     --tint-memory: color-mix(in srgb, var(--memory) 11%, transparent);
     --danger: #b3261e;
     --tint-danger: color-mix(in srgb, var(--danger) 9%, transparent);
+    --turned: #51634a;
+    --on-turned: #ffffff;
     --pop: #ffffff;
     --pop-shadow: 0 18px 48px #1a271624, 0 2px 8px #1a271614;
     --shadow: 0 2px 4px #1a27160d, 0 8px 22px #1a27160d;
@@ -64,6 +68,8 @@
   --tint-memory: color-mix(in srgb, var(--memory) 11%, transparent);
   --danger: #b3261e;
   --tint-danger: color-mix(in srgb, var(--danger) 9%, transparent);
+  --turned: #51634a;
+  --on-turned: #ffffff;
   --pop: #ffffff;
   --pop-shadow: 0 18px 48px #1a271624, 0 2px 8px #1a271614;
   --shadow: 0 2px 4px #1a27160d, 0 8px 22px #1a27160d;

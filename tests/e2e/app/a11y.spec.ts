@@ -94,6 +94,7 @@ const PAGES = [
   'games/speed-math/',
   'games/trail-making/',
   'games/visual-search/',
+  'games/rule-switch/',
   'games/word-list/',
 ];
 
