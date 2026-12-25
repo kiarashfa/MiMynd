@@ -2,6 +2,8 @@
 // moments, mute holds, reading aloud is silent and the theme is chosen under You.
 
 import { expect, test, type Page } from '@playwright/test';
+import { MOMENTS } from '../../../src/lib/sound/moments.ts';
+import { THEME_IDS } from '../../../src/lib/sound/themes/index.ts';
 import { serveSource } from '../helpers/source.ts';
 
 test.beforeEach(async ({ page }) => {
@@ -16,37 +18,46 @@ test.beforeEach(async ({ page }) => {
 const heard = (page: Page) =>
   page.evaluate(() => (window as unknown as { heard: string[] }).heard.slice());
 
-test('every theme plays every moment, audibly and without clipping', async ({ page }) => {
-  await page.goto('practice/');
-  test.skip(
-    !(await page.evaluate(() => 'OfflineAudioContext' in window)),
-    'this build of the browser comes without sound (WebKit for Windows)',
-  );
-  const results = await page.evaluate(async () => {
-    const load = (path: string) => import(new URL(`__src__/${path}`, document.baseURI).href);
-    const { buildTheme } = await load('lib/sound/engine.ts');
-    const { MOMENTS } = await load('lib/sound/moments.ts');
-    const { THEME_IDS, loadTheme } = await load('lib/sound/themes/index.ts');
-    const out: { theme: string; moment: string; peak: number }[] = [];
-    for (const id of THEME_IDS as string[]) {
+// A page for each theme: Safari's engine on Linux can crash when one page renders all fifty sounds.
+test('there are five themes with ten moments each', () => {
+  expect(THEME_IDS).toHaveLength(5);
+  expect(MOMENTS).toHaveLength(10);
+});
+
+for (const theme of THEME_IDS)
+  test(`${theme} plays every moment, audibly and without clipping`, async ({ page }) => {
+    await page.goto('practice/');
+    test.skip(
+      !(await page.evaluate(() => 'OfflineAudioContext' in window)),
+      'this build of the browser comes without sound (WebKit for Windows)',
+    );
+    const peaks = await page.evaluate(async (id) => {
+      const load = (path: string) => import(new URL(`__src__/${path}`, document.baseURI).href);
+      const { buildTheme } = await load('lib/sound/engine.ts');
+      const { MOMENTS } = await load('lib/sound/moments.ts');
+      const { loadTheme } = await load('lib/sound/themes/index.ts');
       const cues = buildTheme(await loadTheme(id));
+      const out: Record<string, number> = {};
+      // Kept until the page closes, so none is cleaned up while another one renders.
+      const kept: OfflineAudioContext[] = [];
+      (window as unknown as { kept: unknown }).kept = kept;
       for (const moment of MOMENTS as string[]) {
         const ctx = new OfflineAudioContext(2, 44100 * 6, 44100);
+        kept.push(ctx);
         cues[moment](ctx, ctx.destination, 0.02);
         const data = (await ctx.startRendering()).getChannelData(0);
         let peak = 0;
         for (const v of data) peak = Math.max(peak, Math.abs(v));
-        out.push({ theme: id, moment, peak });
+        out[moment] = peak;
       }
+      return out;
+    }, theme);
+    expect(Object.keys(peaks)).toEqual([...MOMENTS]);
+    for (const [moment, peak] of Object.entries(peaks)) {
+      expect(peak, moment).toBeGreaterThan(0.01);
+      expect(peak, moment).toBeLessThan(1);
     }
-    return out;
   });
-  expect(results).toHaveLength(50);
-  for (const r of results) {
-    expect(r.peak, `${r.theme} ${r.moment}`).toBeGreaterThan(0.01);
-    expect(r.peak, `${r.theme} ${r.moment}`).toBeLessThan(1);
-  }
-});
 
 test('a worksheet ticks, starts, answers right and wrong, and ends', async ({ page }) => {
   await page.goto('games/speed-math/');
