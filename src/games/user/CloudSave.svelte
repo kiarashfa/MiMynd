@@ -1,6 +1,7 @@
 <script lang="ts">
   // Cloud save on the You page: connect Google Drive or Dropbox, see whether everything is saved,
   // save now, disconnect. The cloud code loads only when it is needed.
+  import { returnInThisLanguage } from '../../lib/language.ts';
   import { onMount } from 'svelte';
   import Icon from '../../components/Icon.svelte';
   import { cloudErrorText } from '../../lib/cloud-text.ts';
@@ -99,7 +100,10 @@
     try {
       const c = await load();
       if (provider === 'google') report(await c.connectGoogle());
-      else await c.connectDropbox();
+      else {
+        returnInThisLanguage();
+        await c.connectDropbox();
+      }
     } catch (error) {
       fail(error);
     } finally {

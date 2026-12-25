@@ -17,7 +17,7 @@ test('Persian pages read from right to left and keep to their language', async (
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('[data-today]')).toHaveText(/[۰-۹]/);
   const links = await page
-    .locator('header a, main a, footer a, .bottom-tabs a')
+    .locator('header a:not([data-language]), main a, footer a, .bottom-tabs a')
     .evaluateAll((all) => all.map((a) => new URL((a as HTMLAnchorElement).href).pathname));
   expect(links.length).toBeGreaterThan(5);
   for (const link of links) expect(link).toContain('/MiMynd/fa/');
@@ -209,15 +209,15 @@ const SCREENS = [
 ];
 /** Names and keys that stay in Latin letters. */
 const LATIN =
-  /Google Drive|Google Analytics|Dropbox|TMDB|image\.tmdb\.org|Xefy|eXir|Markey|PayPal|kiarashfa[\w.@/]*|github\.com\S*|THIRD_PARTY\.md|Train Your Brain: 60 Days to a Better Brain|API|Enter|Tab|Backspace|Esc|PDF|A4|Letter|JPEG|PNG|WebP|MiMynd|\b[MNY]\b/g;
+  /Add to Home Screen|Share|Google Drive|Google Analytics|Dropbox|TMDB|image\.tmdb\.org|Xefy|eXir|Markey|PayPal|kiarashfa[\w.@/]*|github\.com\S*|THIRD_PARTY\.md|Train Your Brain: 60 Days to a Better Brain|API|Enter|Tab|Backspace|Esc|PDF|A4|Letter|JPEG|PNG|WebP|MiMynd|\b[MNY]\b/g;
 
 /** English words, Latin digits and dots between facts that a screen still shows. */
 async function leftovers(page: Page): Promise<string[]> {
   const text = await page.locator('body').evaluate((body) => {
     const copy = body.cloneNode(true) as HTMLElement;
-    // The cookie bar is English on purpose, and the digits setting shows 123.
+    // The digits setting shows 123, and the way back to English is named in English.
     for (const el of copy.querySelectorAll(
-      'script, style, template, [data-consent], label:has([name="u-digits"])',
+      'script, style, template, [data-language], label:has([name="u-digits"])',
     ))
       el.remove();
     const labels = [...copy.querySelectorAll('[aria-label], [placeholder], [alt]')].map((el) =>

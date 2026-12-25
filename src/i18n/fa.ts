@@ -40,6 +40,18 @@ export default {
   'menu.open': 'منو',
   'menu.settings': 'نمایه و تنظیمات',
   'menu.data': 'داده‌های شما',
+  'install.title': 'نصب برنامه',
+  'install.note': 'بدون اینترنت هم کار می‌کند و در پنجره‌ی خودش باز می‌شود',
+  'install.dismiss': 'فعلاً نه',
+  // An iPhone shows these two names in English: its system has no Persian.
+  'install.hint': 'دکمه‌ی Share را بزنید و بعد Add to Home Screen را انتخاب کنید.',
+  'consent.label': 'اجازه‌ی کوکی',
+  'consent.lead': 'این سایت آمار بازدید را به‌واسطه‌ی گوگل آنالیتیک می‌سنجد.',
+  'consent.text':
+    'کوکی فقط با اجازه‌ی شما ذخیره می‌شود و هر وقت بخواهید می‌توانید نظرتان را عوض کنید.',
+  'consent.privacy': 'حریم خصوصی',
+  'consent.no': 'نمی‌پذیرم',
+  'consent.yes': 'می‌پذیرم',
   'picture.title': 'تصویر و نام شما',
   'picture.close': 'بستن',
   'picture.kind': 'نوع تصویر',

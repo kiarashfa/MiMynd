@@ -125,5 +125,22 @@ test.describe('first visit', () => {
       }
       expect(found).toEqual([]);
     });
+
+    test.describe('in a browser set to Persian', () => {
+      test.use({ locale: 'fa-IR' });
+      test(`the offer of Persian passes axe, ${scheme}`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+        await page.goto('./');
+        await expect(page.locator('[data-offer]')).toBeVisible();
+        expect(await audit(page)).toEqual([]);
+        await page.locator('[data-offer] a').click();
+        await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
+        await expect(page.locator('[data-consent]')).toBeVisible();
+        expect(await audit(page)).toEqual([]);
+        await page.locator('[data-consent-choice="denied"]').click();
+        await page.locator('[data-menu-button]').click();
+        expect(await audit(page)).toEqual([]);
+      });
+    });
   }
 });

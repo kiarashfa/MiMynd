@@ -1,6 +1,7 @@
 <script lang="ts">
   // The first visit to the You page: choose a picture and a name and start, or bring a save from
   // Google Drive, Dropbox or a file. After a save comes in, a short "welcome back" says what arrived.
+  import { returnInThisLanguage } from '../../lib/language.ts';
   import { onMount } from 'svelte';
   import Avatar from '../../components/Avatar.svelte';
   import Icon from '../../components/Icon.svelte';
@@ -93,7 +94,10 @@
     try {
       const c = await load();
       if (provider === 'google') await arrived(provider, await c.connectGoogle());
-      else await c.connectDropbox();
+      else {
+        returnInThisLanguage();
+        await c.connectDropbox();
+      }
     } catch (error) {
       phase = 'start';
       fail(error);

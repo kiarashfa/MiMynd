@@ -54,7 +54,14 @@ export default defineConfig({
       styleDirective: { resources: ["'self'", { resource: "'unsafe-inline'", kind: 'attribute' }] },
     },
   },
-  integrations: [sitemap({ filter: (page) => !page.endsWith('/404/') }), svelte(), mdx()],
+  integrations: [
+    sitemap({
+      filter: (page) => !page.endsWith('/404/'),
+      i18n: { defaultLocale, locales: Object.fromEntries(locales.map((l) => [l, l])) },
+    }),
+    svelte(),
+    mdx(),
+  ],
   i18n: {
     locales: [...locales],
     defaultLocale,

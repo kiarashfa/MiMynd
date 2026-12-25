@@ -162,7 +162,7 @@
 
 /* MiMynd: the install button is one more row of the avatar menu (same height, icon and type as the
    other rows), on a computer and on a phone. */
-.me-menu [data-install-slot]:empty {
+.me-menu [data-install-slot]:has([data-install-box][hidden]) {
   display: none;
 }
 .me-menu .pwa-install-box {
@@ -172,6 +172,7 @@
 .me-menu .pwa-install {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 0.875rem;
   width: 100%;
   min-height: 3rem;
@@ -183,6 +184,19 @@
   font-size: 1rem;
   font-weight: 700;
   text-align: start;
+}
+/* In a menu there is room for the name on a phone too, and for the hint under it. */
+.me-menu .pwa-install-title {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}
+.me-menu .pwa-hint {
+  position: static;
+  width: auto;
+  max-width: none;
 }
 .me-menu .pwa-install:hover {
   background: var(--surface-2);

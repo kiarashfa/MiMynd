@@ -1,12 +1,22 @@
 ---
-// Cookie bar for Google Analytics. Nothing from Google loads until the visitor accepts.
+// Cookie bar for Google Analytics, in the language of the page. Nothing from Google loads until the
+// visitor accepts.
+import { localePath, type Locale } from '../i18n/config.ts';
+import { useT } from '../i18n/server.ts';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useT(locale);
+const about = localePath(locale, 'about/', import.meta.env.BASE_URL);
 ---
 
 <div
   class="consent consent--edge consent--bd-topAccent consent--emph consent--lead-caps"
   data-consent
   role="region"
-  aria-label="Cookie consent"
+  aria-label={t('consent.label')}
   hidden
 >
   <div class="consent-in">
@@ -27,21 +37,17 @@
       </svg>
     </span>
     <p class="consent-text">
-      <strong class="consent-lead">This website uses Google Analytics to measure traffic.</strong>{' '}
-      The cookie is set only with your consent, and you can change your choice at any time.{' '}
-      <a
-        class="consent-link"
-        href={`${(import.meta.env.BASE_URL + '/').replace('//', '/')}about/#privacy`}
-      >
-        Privacy
+      <strong class="consent-lead">{t('consent.lead')}</strong> {t('consent.text')}{' '}
+      <a class="consent-link" href={`${about}#privacy`}>
+        {t('consent.privacy')}
       </a>
     </p>
     <div class="consent-btns">
       <button type="button" class="consent-b" data-consent-choice="denied">
-        Reject
+        {t('consent.no')}
       </button>
       <button type="button" class="consent-b" data-consent-choice="granted">
-        Accept
+        {t('consent.yes')}
       </button>
     </div>
   </div>
@@ -49,9 +55,15 @@
 
 <script>
   import { GA_MEASUREMENT_ID } from '../config/measurement-id';
-  import { initConsent } from '../lib/consent';
+  import { initConsent, readConsent } from '../lib/consent';
+  import { offerLanguage } from '../lib/language-offer';
 
-  initConsent(GA_MEASUREMENT_ID, document.querySelector<HTMLElement>('[data-consent]'));
+  const start = () =>
+    initConsent(GA_MEASUREMENT_ID, document.querySelector<HTMLElement>('[data-consent]'));
+  // The two questions never stand on top of each other: first the language, then the cookie.
+  const offered = offerLanguage();
+  if (readConsent()) start();
+  else void offered.then(start);
 </script>
 
 <style is:global>
@@ -72,7 +84,7 @@
     text-shadow: var(--c-tsh);
     box-shadow: var(--c-shadow);
     border-radius: var(--c-rad);
-    text-align: left;
+    text-align: start;
   }
   .consent[hidden] {
     display: none;

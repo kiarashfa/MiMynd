@@ -2,6 +2,7 @@
 // the avatar menu, on a computer and on a phone.
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import fa from '../../../src/i18n/fa.ts';
 
 async function offerInstall(page: Page) {
   await page.evaluate(() => {
@@ -47,6 +48,8 @@ test.describe('on a phone', () => {
     await expect(item).toBeVisible();
     const box = await item.boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(48);
+    // With its name, like the other rows, not only the icon.
+    expect((await item.getByText('Install app').boundingBox())!.width).toBeGreaterThan(40);
   });
 
   test('the update note sits above the tab bar', async ({ page }) => {
@@ -59,5 +62,46 @@ test.describe('on a phone', () => {
       page.locator('nav.bottom-tabs').boundingBox(),
     ]);
     expect(note!.y + note!.height).toBeLessThanOrEqual(tabs!.y);
+  });
+});
+
+test('without an offer from the browser the menu has no install row', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === 'webkit', 'an iPhone can always install');
+  await page.goto('./');
+  await page.locator('[data-menu-button]').click();
+  await expect(page.locator('#me-menu .menu-links a').first()).toBeVisible();
+  await expect(page.locator('[data-install-slot]')).toBeHidden();
+  await expect(page.locator('[data-install-box]')).toBeHidden();
+});
+
+test.describe('on an iPhone, in Persian', () => {
+  test.use({
+    viewport: { width: 390, height: 664 },
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+  });
+  test('the row and the way to install are in Persian', async ({ page }) => {
+    await page.goto('fa/');
+    await page.locator('[data-menu-button]').click();
+    const row = page
+      .locator('#me-menu')
+      .getByRole('button', { name: fa['install.title'] as string });
+    await expect(row).toBeVisible();
+    await expect(page.locator('[data-install-box]')).toHaveCount(1);
+    await row.click();
+    // The name stands beside the icon, and the hint opens inside the screen.
+    expect(
+      (await row.getByText(fa['install.title'] as string).boundingBox())!.width,
+    ).toBeGreaterThan(40);
+    const hint = page.getByText(fa['install.hint'] as string);
+    await expect
+      .poll(async () => {
+        const box = (await hint.boundingBox())!;
+        return box.y + box.height;
+      })
+      .toBeLessThanOrEqual(664.5);
   });
 });

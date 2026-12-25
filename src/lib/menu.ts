@@ -1,8 +1,11 @@
 // The avatar menu in the top bar: a popover on wider screens, a bottom sheet on a phone. It holds
-// the quick display settings (theme, text size, high contrast) and links to the You page.
+// the way to the other language, the quick display settings (theme, text size, high contrast) and
+// links to the You page.
 // A change is saved like any setting (an event, so it travels with the save) and applied at once.
 
 import type { Settings } from '../data/settings.ts';
+import { isLocale } from '../i18n/config.ts';
+import { chooseLanguage, samePageIn } from './language.ts';
 import { readPrefs, storePrefs } from './prefs.ts';
 
 /** Fired on window when a display setting changes from the menu, so an open You page can follow. */
@@ -66,6 +69,23 @@ export function initMenu(): void {
     const on = contrast.getAttribute('aria-checked') !== 'true';
     contrast.setAttribute('aria-checked', String(on));
     void save('contrast', on ? 'more' : 'normal');
+  });
+  // The same page in the other language, with whatever stands behind the ? and the # by now.
+  for (const link of menu.querySelectorAll<HTMLAnchorElement>('[data-language]'))
+    link.addEventListener('click', () => {
+      const locale = link.dataset['language'] ?? '';
+      if (!isLocale(locale)) return;
+      chooseLanguage(locale);
+      link.href = samePageIn(locale);
+    });
+  // On an iPhone installing opens a hint under its row, the last one of the menu: bring it into view.
+  menu.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('[data-install]'))
+      setTimeout(() =>
+        menu
+          .querySelector('[data-install-hint]:not([hidden])')
+          ?.scrollIntoView({ block: 'nearest' }),
+      );
   });
   addEventListener(PREFS_EVENT, sync);
 }
