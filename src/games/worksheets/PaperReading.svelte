@@ -10,9 +10,9 @@
 
 <div class={['reading', large && 'large']} data-passage={passage.id}>
   <div class="column">
-    <h2>{passage.title}</h2>
+    <h2>{passage.title ?? book.title}</h2>
     <p class="by">
-      {book.title}{t('app.dot')}{book.translator
+      {#if passage.title}{book.title}{t('app.dot')}{/if}{book.translator
         ? t('read.by.translated', { author: book.author, translator: book.translator })
         : book.author}
     </p>

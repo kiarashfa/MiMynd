@@ -40,6 +40,8 @@ This website uses TMDB and the TMDB APIs but is not endorsed, certified, or othe
 
 ### Read Aloud passages
 
+#### English
+
 The 210 passages in `src/content/passages/en.ts` are excerpts from books in the public domain in the United States. Each excerpt is copied word for word from the edition listed below and cut only at sentence ends; the app shows the book, author, year and chapter with every passage. Whether a book is in the public domain can differ outside the United States.
 
 | Book | Author | First published | Edition used | Passages |
@@ -89,6 +91,43 @@ The 210 passages in `src/content/passages/en.ts` are excerpts from books in the 
 | The Great Gatsby | F. Scott Fitzgerald | 1925 | [Project Gutenberg eBook #64317](https://www.gutenberg.org/ebooks/64317) | 4 |
 | Winnie-the-Pooh | A. A. Milne | 1926 | [Project Gutenberg eBook #67098](https://www.gutenberg.org/ebooks/67098) | 5 |
 | The House at Pooh Corner | A. A. Milne | 1928 | [Project Gutenberg eBook #73011](https://www.gutenberg.org/ebooks/73011) | 5 |
+
+#### Persian
+
+The 150 passages in `src/content/passages/fa.ts` are short excerpts from original Persian prose. Most of these books are still protected by copyright. Every excerpt remains the property of its author or their rights holders, is not covered by the license of MiMynd and may not be reused from here. The app names the book, its author and, where known, the year and chapter with every passage. The words are as printed; spacing and the spelling of the ezafe are made uniform. Longer excerpts (180 to 215 words) come only from authors who died before 1976. If you hold the rights to one of these texts and want it changed or removed, please open an issue in the repository.
+
+| Book | Author | First published | Passages |
+| --- | --- | --- | --- |
+| آبنبات هل‌دار | مهرداد صدقی | Not certain | 5 |
+| لبخند انار | هوشنگ مرادی کرمانی | 1378 (1999) | 7 |
+| درخت انجیر معابد | احمد محمود | 1379 (2000) | 3 |
+| دیدار بلوچ | محمود دولت‌آبادی | Not certain | 2 |
+| بامداد خمار | فتانه حاج سید جوادی | 1374 (1995) | 5 |
+| بار دیگر، شهری که دوست می‌داشتم | نادر ابراهیمی | 1345 (1966) | 3 |
+| قصه‌های بهرنگ | صمد بهرنگی | Not certain | 13 |
+| چهل نامه‌ی کوتاه به همسرم | نادر ابراهیمی | Not certain | 5 |
+| چراغ‌ها را من خاموش می‌کنم | زویا پیرزاد | 1380 (2001) | 11 |
+| چشم‌هایش | بزرگ علوی | 1331 (1952) | 3 |
+| دایی‌جان ناپلئون | ایرج پزشکزاد | Not certain | 4 |
+| خانه‌ی ادریسی‌ها | غزاله علیزاده | Not certain | 3 |
+| جایی دیگر | گلی ترقی | 1379 (2000) | 6 |
+| کلیدر | محمود دولت‌آبادی | 1357 (1978) | 6 |
+| کی‌خسرو | آرش حجازی | Not certain | 3 |
+| خسی در میقات | جلال آل‌احمد | 1345 (1966) | 3 |
+| ماهی سیاه کوچولو | صمد بهرنگی | 1347 (1968) | 6 |
+| قصه‌های مجید | هوشنگ مرادی کرمانی | 1358 (1979) | 10 |
+| حتی وقتی می‌خندیم | فریبا وفی | 1378 (1999) | 5 |
+| مدیر مدرسه | جلال آل‌احمد | 1337 (1958) | 8 |
+| اتاق آبی | سهراب سپهری | 1369 (1990) | 5 |
+| پنج داستان | جلال آل‌احمد | 1350 (1971) | 6 |
+| از پرنده‌های مهاجر بپرس | سیمین دانشور | 1376 (1997) | 2 |
+| سووشون | سیمین دانشور | 1348 (1969) | 7 |
+| سه قطره خون | صادق هدایت | 1311 (1932) | 2 |
+| شادکامان دره‌ی قره‌سو | علی‌محمد افغانی | 1345 (1966) | 3 |
+| شلوارهای وصله‌دار | رسول پرویزی | 1336 (1957) | 4 |
+| از مسافر تا تب‌خال | احمد محمود | 1371 (1992) | 2 |
+| تاتار خندان | غلامحسین ساعدی | 1373 (1994) | 6 |
+| رویای تبت | فریبا وفی | 1384 (2005) | 2 |
 
 ### Picture Recall
 

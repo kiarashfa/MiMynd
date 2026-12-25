@@ -79,7 +79,7 @@
     body: string;
     len: ReadKind;
     /** Where a passage comes from: the author line and the chapter. */
-    source?: { by: string; chapter: string };
+    source?: { by: string; chapter?: string };
   } | null>(null);
   let elapsed = $state(0);
   let result = $state<{
@@ -193,7 +193,7 @@
       const book = books[p.book];
       text = {
         id: p.id,
-        title: book?.title ?? p.title,
+        title: book?.title ?? p.title ?? '',
         body: p.text,
         len: choice,
         source: book ? { by: byline(book), chapter: p.title } : undefined,
@@ -359,7 +359,9 @@
     <article class="card passage" aria-labelledby="ra-title">
       <h2 id="ra-title" bind:this={heading} tabindex="-1" class="outline-none">{text.title}</h2>
       {#if text.source}
-        <p class="by">{text.source.by}{t('app.dot')}{text.source.chapter}</p>
+        <p class="by">
+          {text.source.by}{#if text.source.chapter}{t('app.dot')}{text.source.chapter}{/if}
+        </p>
       {/if}
       <p class="body" style:font-size={SIZES[size]}>{text.body}</p>
     </article>

@@ -131,7 +131,8 @@
   const pages = $derived(print?.leaves.length ?? 0);
 
   const pageLine = $derived.by(() => {
-    const count = options.sheets;
+    // A length and difficulty can have fewer passages than the sheets asked for.
+    const count = id === 'read-aloud' && print ? pages - (options.answers ? 1 : 0) : options.sheets;
     if (id === 'trail-making')
       return options.large
         ? t('paper.count.two', { pages: count * 2 })

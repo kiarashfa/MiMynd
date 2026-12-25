@@ -65,6 +65,22 @@ test('a reading is stored under the language of its passage', async ({ page }) =
   expect((await stored(page, 'read-aloud'))[0]!.r.c).not.toHaveProperty('lg');
 });
 
+test('Persian pages give a Persian passage and store the reading as Persian', async ({ page }) => {
+  await serveSource(page);
+  await page.clock.install();
+  await page.goto('fa/games/read-aloud/');
+  await page.getByRole('button', { name: 'نمایش متن' }).click();
+  await expect(page.locator('.passage .body')).toHaveText(/^[^A-Za-z]{200,}$/);
+  // The author stands under the title of the book, with an Iranian year or none.
+  await expect(page.locator('.passage .by')).toHaveText(/^[^A-Za-z0-9]+$/);
+  await page.clock.fastForward(90_000);
+  await page.getByRole('button', { name: 'تمام', exact: true }).click();
+  await expect.poll(async () => (await stored(page, 'read-aloud')).length).toBe(1);
+  const { c } = (await stored(page, 'read-aloud'))[0]!.r;
+  expect(c['lg']).toBe('fa');
+  expect(c['p']).toMatch(/^fa-/);
+});
+
 test('the Persian pages carry the Persian name and fonts, English pages load neither', async ({
   page,
 }) => {

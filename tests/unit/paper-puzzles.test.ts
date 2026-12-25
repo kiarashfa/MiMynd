@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import { expect } from '@playwright/test';
 import { passages } from '../../src/content/passages/en.ts';
+import { passages as persian } from '../../src/content/passages/fa.ts';
 import {
   leaves,
   patternSheet,
@@ -101,7 +102,7 @@ test('passages: none twice in a print, whatever the numbers', () => {
 });
 
 test('the time table reaches every passage', () => {
-  for (const p of passages) {
+  for (const p of [...passages, ...persian]) {
     const { words } = TIMES[p.length];
     const count = countWords(p.text);
     expect(Math.min(...words.map((w) => Math.abs(w - count)))).toBeLessThanOrEqual(2);
@@ -114,7 +115,7 @@ test('the time table reaches every passage', () => {
 });
 
 test('every passage has a comfortable type size', () => {
-  for (const p of passages) {
+  for (const p of [...passages, ...persian]) {
     expect(readingType(p.text, false)).toBeGreaterThanOrEqual(13);
     if (p.length !== 'long') expect(readingType(p.text, true)).toBeGreaterThanOrEqual(18);
   }

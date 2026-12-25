@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { test } from 'node:test';
 import { expect } from '@playwright/test';
 import { names } from '../../src/content/names/fa.ts';
+import { books, passages } from '../../src/content/passages/fa.ts';
 import { words } from '../../src/content/words/fa.ts';
 import { buildFamousRound, typedName, type Person } from '../../src/engine/famous.ts';
 import { normalize, withinOne } from '../../src/engine/recall.ts';
@@ -34,6 +35,34 @@ test('Persian words: plenty, one word each, none a typo away from another', () =
   expect(words.length).toBeGreaterThan(400);
   for (const w of words) expect(w).toMatch(/^[\u0621-\u06cc\u200c]+$/);
   expect(twins(words)).toEqual([]);
+});
+
+test('Persian passages: enough of every length and difficulty, spelled the same way', () => {
+  const count = (length: string, level?: number) =>
+    passages.filter((p) => p.length === length && (!level || p.level === level)).length;
+  expect(count('short')).toBeGreaterThanOrEqual(40);
+  expect(count('medium')).toBeGreaterThanOrEqual(65);
+  expect(count('long')).toBeGreaterThanOrEqual(15);
+  // Whatever length and difficulty are chosen, there is a passage.
+  for (const length of ['short', 'medium', 'long'])
+    for (const level of [1, 2, 3]) expect(count(length, level)).toBeGreaterThan(0);
+
+  const problems: string[] = [];
+  for (const p of passages) {
+    expect(p.lang).toBe('fa');
+    const text = [books[p.book]!.title, p.title, p.text].filter(Boolean).join('\n');
+    // The ezafe after a silent he is a ye, and the letters are the Persian ones.
+    if (/\u06c0|\u0647\u0654|[\u064a\u0643\u0640]/.test(text)) problems.push(`${p.id}: letters`);
+    if (/[A-Za-z0-9]/.test(text)) problems.push(`${p.id}: Latin letters or digits`);
+    if (/ [،؛؟!.:»]|« |  |\u200c\u200c|\u200c[ ،.]| \u200c/.test(text))
+      problems.push(`${p.id}: spacing`);
+    if ((text.match(/«/g) ?? []).length !== (text.match(/»/g) ?? []).length)
+      problems.push(`${p.id}: quotation marks`);
+  }
+  expect(problems).toEqual([]);
+  // Iranian years.
+  for (const { year } of Object.values(books))
+    if (year) expect(year > 1290 && year < 1410).toBe(true);
 });
 
 test('Persian names: enough for both, none a typo away from another', () => {

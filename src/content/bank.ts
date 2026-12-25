@@ -27,7 +27,11 @@ export interface PassageBank {
 }
 
 /** Read Aloud. */
-export const loadPassages = () => load<PassageBank>({ en: () => import('./passages/en.ts') });
+export const loadPassages = () =>
+  load<PassageBank>({
+    en: () => import('./passages/en.ts'),
+    fa: () => import('./passages/fa.ts'),
+  });
 
 /** Word List and the self-check. */
 export const loadWords = () =>
