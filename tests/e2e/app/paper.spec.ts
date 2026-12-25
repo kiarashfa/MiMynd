@@ -3,12 +3,16 @@
 
 import { expect, test, type Page } from '@playwright/test';
 
+// Many long tests that share nothing: they run side by side.
+test.describe.configure({ mode: 'parallel' });
+
 const choose = (page: Page, exercise: string) =>
   page.getByRole('group', { name: 'Exercise' }).getByText(exercise, { exact: true }).click();
 const pick = (page: Page, group: string, choice: string) =>
   page.getByRole('group', { name: group, exact: true }).getByText(choice, { exact: true }).click();
 const preview = (page: Page) => page.getByRole('img', { name: 'Preview of the first sheet' });
-const go = (page: Page, exercise: string) => page.goto(`worksheets/?exercise=${exercise}`);
+const go = (page: Page, exercise: string, lang = '') =>
+  page.goto(`${lang}worksheets/?exercise=${exercise}`);
 
 /** For every sheet number: what `item` reads from the puzzles, and `answer` from the answers. */
 const read = (page: Page, item: string, answer: string) =>
@@ -192,6 +196,64 @@ test('Practice has the worksheets beside its title, in reach on every screen', a
   }
 });
 
+test('Persian sheets: sums and rows run from left to right, all in Persian digits', async ({
+  page,
+}) => {
+  /** Whether the parts of every match stand in this order from the left. */
+  const inOrder = (row: string, ...parts: string[]) =>
+    page.locator(row).evaluateAll(
+      (rows, parts) =>
+        rows.length > 0 &&
+        rows.every((r) => {
+          const at = parts.flatMap((p) =>
+            [...r.querySelectorAll(p)].map((x) => x.getBoundingClientRect().left),
+          );
+          return at.length >= parts.length && at.every((x, i) => i === 0 || x > at[i - 1]!);
+        }),
+      parts,
+    );
+  const text = () => page.locator('.print').evaluate((el) => el.textContent ?? '');
+  await go(page, 'speed-math', 'fa/');
+  await expect(page.locator('.print .paper').first()).toBeAttached();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.print .brand').first()).toHaveText('ذهن من');
+  await expect(page.locator('.print .foot').first()).toContainText('kiarashfa.github.io/MiMynd/fa');
+  // The number of the problem stands on the right, where a Persian line starts.
+  expect(
+    await inOrder(
+      '.print [data-problem]',
+      '.a',
+      '.sign:not(.equals)',
+      '.b',
+      '.equals',
+      '.box',
+      '.badge',
+    ),
+  ).toBe(true);
+  // Every sum is right, read from the left.
+  const value = (s: string) => Number(s.replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) & 0xf)));
+  const sums = await page.locator('.print .sum').allInnerTexts();
+  const answers = await page.locator('.print [data-answer] em').allInnerTexts();
+  expect(sums).toHaveLength(answers.length);
+  sums.forEach((sum, i) => {
+    const [, a, sign, b] = /^([۰-۹]+)\s*([+−×÷])\s*([۰-۹]+)\s*=$/.exec(sum) ?? [];
+    const [x, y] = [value(a!), value(b!)];
+    const right = { '+': x + y, '−': x - y, '×': x * y, '÷': x / y }[sign!];
+    expect(value(answers[i]!), sum).toBe(right);
+  });
+
+  await go(page, 'pattern', 'fa/');
+  await expect(page.locator('.print .chain').first()).toBeAttached();
+  expect(await inOrder('.print .chain', '.node', '.end', '.badge')).toBe(true);
+  expect(await inOrder('.print .answer', '.rule', '.shown > span', 'em')).toBe(true);
+  await go(page, 'target', 'fa/');
+  await expect(page.locator('.print [data-item]').first()).toBeAttached();
+  expect(await inOrder('.print [data-item]', '.tile', '.line', '.goal b', '.badge')).toBe(true);
+  // The steps follow each other from the left too.
+  expect(await inOrder('.print .steps', 'span')).toBe(true);
+  expect(await text()).not.toMatch(/[0-9]/);
+});
+
 const PAPER = { A4: [190, 277], Letter: [195.9, 259.4] } as const;
 /** Every choice that changes how a page is laid out. */
 const LAYOUTS: Record<string, [string, string][]> = {
@@ -208,6 +270,8 @@ const LAYOUTS: Record<string, [string, string][]> = {
     ['Level', 'Hard'],
   ],
   'trail-making': [['Large print', 'Off']],
+  // Speed Math has a test of its own in English (worksheets.spec.ts).
+  'speed-math': [['Large print', 'Off']],
   'read-aloud': [
     ['Length', 'Short'],
     ['Length', 'Medium'],
@@ -215,11 +279,40 @@ const LAYOUTS: Record<string, [string, string][]> = {
   ],
 };
 
-for (const paper of ['A4', 'Letter'] as const)
+/** The same choices on the Persian page. */
+const PERSIAN: Record<string, string> = {
+  Size: 'اندازه',
+  '6 by 6': '۶ در ۶',
+  '4 by 4': '۴ در ۴',
+  Level: 'سطح',
+  Easy: 'آسان',
+  Hard: 'سخت',
+  Length: 'طول متن',
+  Short: 'کوتاه',
+  Medium: 'متوسط',
+  Long: 'بلند',
+  'Large print': 'چاپ درشت',
+  Off: 'خاموش',
+  On: 'روشن',
+  Sheets: 'تعداد برگه',
+  '1': '۱',
+  '10': '۱۰',
+};
+
+for (const [paper, lang] of [
+  ['A4', 'en'],
+  ['Letter', 'en'],
+  ['A4', 'fa'],
+  ['Letter', 'fa'],
+] as const)
   for (const [exercise, layouts] of Object.entries(LAYOUTS))
-    test(`${exercise}: nothing cut off or touching, on ${paper}`, async ({ page, browserName }) => {
+    test(`${exercise}: nothing cut off or touching, on ${paper}, ${lang}`, async ({
+      page,
+      browserName,
+    }) => {
       test.slow();
-      await go(page, exercise);
+      const own = (word: string) => (lang === 'fa' ? PERSIAN[word]! : word);
+      await go(page, exercise, lang === 'fa' ? 'fa/' : '');
       const px = (mm: number) => Math.floor((mm * 96) / 25.4);
       const usual = page.viewportSize()!;
       for (const large of ['Off', 'On'])
@@ -227,9 +320,9 @@ for (const paper of ['A4', 'Letter'] as const)
           for (const sheets of ['1', '10']) {
             if (large === 'On' && choice === 'Long') continue;
             const where = `${choice}, large print ${large}, ${sheets} sheets`;
-            await pick(page, group, choice);
-            await pick(page, 'Large print', large);
-            await pick(page, 'Sheets', sheets);
+            await pick(page, own(group), own(choice));
+            await pick(page, own('Large print'), own(large));
+            await pick(page, own('Sheets'), own(sheets));
             await expect(page.locator('.print .paper').first()).toBeAttached();
             const count = await page.locator('.print-page').count();
             // Only Chrome can write a PDF from a test.

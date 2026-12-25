@@ -23,8 +23,10 @@
     {#each sheet.items as s, i (i)}
       <div class="chain" data-item={i + 1}>
         <PaperBadge n={i + 1} />
-        {#each s.shown as v, k (k)}<span class="node">{num(v)}</span><i></i>{/each}
-        <span class="end"></span>
+        <span class="numbers" dir="ltr">
+          {#each s.shown as v, k (k)}<span class="node">{num(v)}</span><i></i>{/each}
+          <span class="end"></span>
+        </span>
       </div>
     {/each}
   </div>
@@ -32,12 +34,14 @@
   <PaperKeys sheets={answers} {large}>
     {#snippet answer(s, wide)}
       <span class={['answer', wide && 'wide', large && 'large']}>
-        {#if wide}
-          <span class="shown"
-            >{#each s.shown as v, k (k)}<span>{num(v)}</span>{/each}</span
-          >
-        {/if}
-        <em>{num(s.next)}</em>
+        <span class="row" dir={wide ? 'ltr' : undefined}>
+          {#if wide}
+            <span class="shown"
+              >{#each s.shown as v, k (k)}<span>{num(v)}</span>{/each}</span
+            >
+          {/if}
+          <em>{num(s.next)}</em>
+        </span>
         <span class="rule">{t(`puzzle.pattern.rule.${s.rule}` as MessageKey)}</span>
       </span>
     {/snippet}
@@ -52,9 +56,14 @@
     flex: 1;
     grid-auto-rows: minmax(0, 1fr);
   }
-  .chain {
+  /* Rows of numbers run from left to right in every language. */
+  .chain,
+  .numbers {
     display: flex;
     align-items: center;
+  }
+  .numbers {
+    flex: 1;
   }
   .node,
   .end {
@@ -91,9 +100,13 @@
     height: 20mm;
   }
 
-  .answer {
+  .answer,
+  .row {
     display: flex;
     align-items: center;
+  }
+  .row {
+    flex: none;
   }
   em {
     width: 8.5mm;
@@ -107,6 +120,10 @@
     font-weight: 600;
     line-height: 1.2;
   }
+  /* The row of numbers ends beside the rule where text runs from the right. */
+  :global([dir='rtl']) .answer.wide .rule {
+    padding-inline-start: 4mm;
+  }
   .answer.large em {
     width: 11mm;
     font-size: 13pt;
@@ -115,6 +132,9 @@
     font-size: 9pt;
     line-height: 1.1;
     text-wrap: balance;
+  }
+  .answer.large .rule:lang(fa) {
+    font-size: 8.5pt;
   }
   .shown {
     display: flex;

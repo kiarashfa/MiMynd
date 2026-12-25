@@ -3,10 +3,11 @@
   // single sheet stand where its puzzles stood; those to several sheets are small, a row a sheet.
   import type { Numbered } from '../../engine/paper.ts';
   import type { Size, Sudoku } from '../../engine/puzzle/sudoku.ts';
-  import { useT } from '../../i18n/index.ts';
+  import { num, useT } from '../../i18n/index.ts';
   import PaperBadge from './PaperBadge.svelte';
   import PaperGrid from './PaperGrid.svelte';
   import PaperHow from './PaperHow.svelte';
+  import { sheetName } from './print.ts';
 
   interface Props {
     size: Size;
@@ -47,11 +48,11 @@
   <div class={['keys', large && 'half']}>
     {#each answers as s (s.number)}
       <div data-key={s.number}>
-        <div class="key-name">{t('paper.sheet', { number: s.number })}</div>
+        <div class="key-name">{t('paper.sheet', { number: sheetName(s.number) })}</div>
         <div class="grids">
           {#each s.items as q, i (i)}
             <span class="small" data-answer={i + 1}>
-              <span class="n">{i + 1}</span>
+              <span class="n">{num(i + 1)}</span>
               <PaperGrid
                 {size}
                 values={q.solution}

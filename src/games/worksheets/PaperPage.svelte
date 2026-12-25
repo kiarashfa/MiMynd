@@ -5,6 +5,7 @@
   import { num, useT } from '../../i18n/index.ts';
   import PaperBadge from './PaperBadge.svelte';
   import PaperFrame from './PaperFrame.svelte';
+  import { sheetName } from './print.ts';
 
   interface Props {
     options: PaperOptions;
@@ -46,11 +47,15 @@
             {#each column as { n, problem } (n)}
               <div class="row" data-problem={n}>
                 <PaperBadge {n} />
-                <span class="sum">
-                  <span class="a">{num(problem.a)}</span><span class="sign">{SIGN[problem.op]}</span
-                  ><span class="b">{num(problem.b)}</span><span class="sign equals">=</span>
+                <!-- Sums run from left to right in every language. -->
+                <span class="work-line" dir="ltr">
+                  <span class="sum">
+                    <span class="a">{num(problem.a)}</span><span class="sign"
+                      >{SIGN[problem.op]}</span
+                    ><span class="b">{num(problem.b)}</span><span class="sign equals">=</span>
+                  </span>
+                  <span class="box"></span>
                 </span>
-                <span class="box"></span>
               </div>
             {/each}
           </div>
@@ -60,7 +65,7 @@
       <div class="keys">
         {#each sheets as s (s.number)}
           <div data-key={s.number}>
-            <div class="key-name">{t('paper.sheet', { number: s.number })}</div>
+            <div class="key-name">{t('paper.sheet', { number: sheetName(s.number) })}</div>
             <div class="key-columns">
               {#each columns(s) as column, c (c)}
                 <div>
@@ -114,13 +119,17 @@
     border-inline-start: 0.5pt solid #bbb;
   }
   .row,
+  .work-line,
   .sum {
     display: flex;
     white-space: nowrap;
   }
+  .row,
+  .work-line {
+    align-items: center;
+  }
   .row {
     --badge-gap: 2.3mm;
-    align-items: center;
     font-size: var(--type);
   }
   .sum {
@@ -132,6 +141,9 @@
   }
   .b {
     width: 1ch;
+  }
+  .b:lang(fa) {
+    width: 1.25ch;
   }
   .sign {
     width: var(--sign);

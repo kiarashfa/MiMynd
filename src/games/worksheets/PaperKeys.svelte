@@ -1,9 +1,10 @@
 <script lang="ts" generics="T">
-  // Answers to a few sheets: one block for each, numbered like the sheet. The numbers stand left of
+  // Answers to a few sheets: one block for each, numbered like the sheet. The numbers stand before
   // a thin line, as on the answers page of Speed Math.
   import type { Snippet } from 'svelte';
   import type { Numbered } from '../../engine/paper.ts';
   import { num, useT } from '../../i18n/index.ts';
+  import { sheetName } from './print.ts';
 
   interface Props {
     sheets: Numbered<T>[];
@@ -22,7 +23,7 @@
 <div class={['keys', wide && 'wide', large && 'large']} style:--rows={Math.ceil(sheets.length / 2)}>
   {#each sheets as s (s.number)}
     <div data-key={s.number}>
-      <div class="key-name">{t('paper.sheet', { number: s.number })}</div>
+      <div class="key-name">{t('paper.sheet', { number: sheetName(s.number) })}</div>
       {#each s.items as item, i (i)}
         <div class="line" data-answer={i + 1}>
           <span class="n">{num(i + 1)}</span>

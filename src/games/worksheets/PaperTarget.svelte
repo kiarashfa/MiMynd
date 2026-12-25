@@ -3,7 +3,7 @@
   // give one way for each.
   import type { Numbered, SolvedTarget } from '../../engine/paper.ts';
   import type { Op } from '../../engine/puzzle/target.ts';
-  import { useT } from '../../i18n/index.ts';
+  import { num, useT } from '../../i18n/index.ts';
   import PaperBadge from './PaperBadge.svelte';
   import PaperHow from './PaperHow.svelte';
   import PaperKeys from './PaperKeys.svelte';
@@ -24,11 +24,14 @@
     {#each sheet.items as p, i (i)}
       <div class="row" data-item={i + 1}>
         <PaperBadge n={i + 1} />
-        <span class="tiles">
-          {#each p.numbers as v, k (k)}<span class="tile">{v}</span>{/each}
+        <!-- Sums run from left to right in every language. -->
+        <span class="work" dir="ltr">
+          <span class="tiles">
+            {#each p.numbers as v, k (k)}<span class="tile">{num(v)}</span>{/each}
+          </span>
+          <span class="line"></span>
+          <span class="goal">= <b>{num(p.target)}</b></span>
         </span>
-        <span class="line"></span>
-        <span class="goal">= <b>{p.target}</b></span>
       </div>
     {/each}
   </div>
@@ -36,9 +39,11 @@
   <PaperKeys sheets={answers} {large} note={t('paper.target.way')}>
     {#snippet answer(p, wide)}
       <!-- A long way wraps between two steps, never inside one. -->
-      <span class={['steps', wide && 'wide', large && 'large']}>
+      <span class={['steps', wide && 'wide', large && 'large']} dir="ltr">
         {#each p.steps as s, k (k)}<span
-            >{s.a} {SIGN[s.op]} {s.b} = {s.result}{k < p.steps.length - 1 ? ',' : ''}</span
+            >{num(s.a)}
+            {SIGN[s.op]}
+            {num(s.b)} = {num(s.result)}{k < p.steps.length - 1 ? t('app.comma').trim() : ''}</span
           >{' '}{/each}
       </span>
     {/snippet}
@@ -53,9 +58,15 @@
     flex: 1;
     grid-auto-rows: minmax(0, 1fr);
   }
-  .row {
+  .row,
+  .work {
     display: flex;
     align-items: center;
+  }
+  .work {
+    flex: 1;
+  }
+  .row {
     border-bottom: 0.4pt solid #ccc;
   }
   .row:last-child {
@@ -95,11 +106,14 @@
     font-weight: 900;
   }
   /* Large print: the line has a row of its own under the numbers. */
-  .large .row {
+  .large .work {
     display: grid;
-    align-content: center;
-    grid-template-columns: auto auto 1fr auto;
+    grid-template-columns: auto 1fr auto;
     row-gap: 3mm;
+  }
+  /* The number of the problem stands beside the tiles, not between the two rows. */
+  .large .row > :global(.badge) {
+    margin-bottom: 19mm;
   }
   .large .tile {
     width: 15mm;
@@ -108,7 +122,7 @@
   }
   .large .line {
     height: 16mm;
-    grid-column: 2 / 4;
+    grid-column: 1 / 3;
     grid-row: 2;
     margin-inline: 0 3mm;
   }
@@ -116,7 +130,7 @@
     width: auto;
     align-self: end;
     font-size: 24pt;
-    grid-column: 4;
+    grid-column: 3;
     grid-row: 2;
   }
   .large .goal b {
@@ -129,7 +143,12 @@
     line-height: 1.25;
   }
   .steps span {
+    /* A box of its own keeps the steps in order beside a Persian comma. */
+    display: inline-block;
     white-space: nowrap;
+  }
+  .steps:lang(fa) span {
+    margin-inline-end: 1.2mm;
   }
   .steps.large,
   .steps.wide {

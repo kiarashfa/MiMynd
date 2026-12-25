@@ -31,7 +31,7 @@
     <section data-trail={trail.part}>
       <PaperHow text={t(`paper.trail.how.${trail.part}`)} {large}>
         <span class="aside">
-          <span class="example">
+          <span class="example" dir="ltr">
             {#each EXAMPLE[trail.part] as [shape, n], i (i)}
               {#if i}<i></i>{/if}<span class={['small', shape]}>{num(n)}</span>
             {/each}

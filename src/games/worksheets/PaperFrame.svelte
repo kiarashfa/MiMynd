@@ -2,8 +2,9 @@
   // The frame of every printed page: header, the fields to fill in, footer. Black on white in every
   // theme, and measured in millimeters and points, because it is made for paper.
   import type { Snippet } from 'svelte';
-  import { num, useT } from '../../i18n/index.ts';
+  import { num, pageHref, useT } from '../../i18n/index.ts';
   import PaperMark from './PaperMark.svelte';
+  import { sheetName } from './print.ts';
 
   type Field = 'date' | 'time' | 'right' | 'wpm';
   interface Props {
@@ -39,12 +40,14 @@
 
   const t = useT();
   const WIDTH: Record<Field, number> = { date: 33, time: 25, right: 27, wpm: 45 };
-  const middle = $derived(number ? t('paper.sheet', { number }) : name);
+  /** Where the sheets come from, in the language of the page. */
+  const address = `kiarashfa.github.io${pageHref('').replace(/\/$/, '')}`;
+  const middle = $derived(number ? t('paper.sheet', { number: sheetName(number) }) : name);
 </script>
 
 <div class="paper" data-sheet={number}>
   <div class="top">
-    <div class="brand"><PaperMark /><span>MiMynd</span></div>
+    <div class="brand"><PaperMark /><span>{t('app.name')}</span></div>
     <div class="number">{number ? middle : corner}</div>
   </div>
   <div class="head">
@@ -70,7 +73,7 @@
   </div>
   {@render children()}
   <div class="foot">
-    <span>kiarashfa.github.io/MiMynd</span>
+    <span><bdi dir="ltr">{address}</bdi></span>
     <span>{middle}</span>
     <span>{t('paper.page', { page, pages })}</span>
   </div>
@@ -94,6 +97,11 @@
     text-align: start;
   }
 
+  /* At one width each, the Persian digits and the signs between them stand far apart. */
+  .paper:lang(fa) {
+    font-variant-numeric: normal;
+  }
+
   /* Header and footer: two strong rules frame the problems. */
   .top {
     display: flex;
@@ -109,6 +117,13 @@
     gap: 1.8mm;
     letter-spacing: 0.01em;
   }
+  /* The Persian name has a font of its own, with one weight (see Wordmark.astro). */
+  .brand span:lang(fa) {
+    font-family: 'Lalezar', 'Estedad Variable', sans-serif;
+    font-size: 14pt;
+    font-weight: 400;
+    line-height: 1.3;
+  }
   .head {
     display: flex;
     align-items: flex-end;
@@ -122,6 +137,10 @@
     font-weight: 900;
     letter-spacing: -0.015em;
     line-height: 1;
+  }
+  /* The longest Persian name still fits beside the fields. */
+  .name:lang(fa) {
+    font-size: 25pt;
   }
   .what {
     margin-top: 2mm;

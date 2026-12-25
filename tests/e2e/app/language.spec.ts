@@ -195,7 +195,9 @@ const SCREENS = [
   'learn/glossary/',
   'about/',
   'puzzle/',
-  'worksheets/',
+  ...['speed-math', 'sudoku', 'pattern', 'target', 'trail-making', 'read-aloud'].map(
+    (g) => `worksheets/?exercise=${g}`,
+  ),
   '404/',
   ...['speed-math', 'read-aloud', 'n-back', 'spatial-span', 'word-list', 'name-face'].map(
     (g) => `games/${g}/`,
@@ -213,9 +215,9 @@ const LATIN =
 async function leftovers(page: Page): Promise<string[]> {
   const text = await page.locator('body').evaluate((body) => {
     const copy = body.cloneNode(true) as HTMLElement;
-    // The cookie bar is English on purpose, the paper comes later, and the digits setting shows 123.
+    // The cookie bar is English on purpose, and the digits setting shows 123.
     for (const el of copy.querySelectorAll(
-      'script, style, template, [data-consent], .paper, label:has([name="u-digits"])',
+      'script, style, template, [data-consent], label:has([name="u-digits"])',
     ))
       el.remove();
     const labels = [...copy.querySelectorAll('[aria-label], [placeholder], [alt]')].map((el) =>
